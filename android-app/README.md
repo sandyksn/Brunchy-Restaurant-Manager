@@ -102,3 +102,12 @@ Validation after Level 8: `npx tsc --noEmit`, `npx expo export --platform androi
 - Existing menu rows are preserved; matching names are not inserted again. New custom menu items now accept a category instead of always being stored as Custom.
 - Important: this is the complete set of dish names and prices available in the recorded project context, not a claim that every item from any unprovided final menu image has been imported. Please verify final menu completeness and prices in the app before live billing.
 - APK build and device testing remain pending.
+
+
+### Level 12 — Menu editing and price management
+- Owner/Manager can now edit an existing menu item's name, category and rupee price without creating a duplicate row.
+- Updates preserve the menu item ID, so linked recipes and historical order references remain attached to the same record.
+- Every edit is written to the audit log with the actor role and updated values.
+- Half/Full and Regular/Large variants remain separately editable menu records.
+- Combo items can be renamed/repriced like other menu entries; editing the actual list of dishes contained inside a combo is not yet implemented.
+- Syntax check completed on the sandbox checkout; full TypeScript/Expo validation and APK/device testing remain pending.
