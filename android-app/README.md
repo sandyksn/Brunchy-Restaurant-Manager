@@ -26,8 +26,17 @@ Validation performed: `npx tsc --noEmit` passed and `npx expo export --platform 
 ## Security and production readiness
 Staff PIN values currently use salted SHA-256 in the local database. This is preliminary and not sufficient as a production credential scheme by itself. Add attempt throttling, a stronger password derivation approach, server-backed identity for multi-device use, and tested recovery before broad staff rollout.
 
+## Level 4 — POS payment and bill adjustments
+- Cash, UPI and Card tender selection.
+- Split tender across Cash, UPI and Card with exact payable-total validation.
+- Bill-level fixed-amount discount and configurable tax percentage (defaults to 0; owner must set applicable tax).
+- Payment breakdown, discount and tax saved on each order and displayed in order history.
+- Existing orders are upgraded with SQLite columns on app startup.
+
+Validation performed after Level 4: `npx tsc --noEmit`, `npx expo export --platform android` and `npx expo-doctor` (20/20) passed in the development sandbox. No real-device payment or database migration test has been performed.
+
 ## Still pending
-Payment/split tender, tax configuration, fully enforced authorization, automatic recipe-based stock deduction on checkout, KOT screens/printer routing, printer adapters, CRM, sync/conflict resolution, verified backup/restore and full financial reporting remain pending. Seed menu is a starter subset and requires owner review before live use.
+Fully enforced authorization, stronger PIN credential derivation and attempt throttling, automatic recipe-based stock deduction on checkout, KOT printing/printer adapters, CRM, sync/conflict resolution, verified backup/restore and full financial reporting remain pending. Seed menu is a starter subset and requires owner review before live use.
 
 ## Build
 Run `eas build --platform android --profile preview` from this directory.
