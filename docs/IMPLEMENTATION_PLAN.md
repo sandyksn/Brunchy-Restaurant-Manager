@@ -149,3 +149,14 @@ Build an Android-first restaurant operations app for Brunchy Restaurant. The And
 - WhatsApp mode: **both**. Implement free, staff-initiated Android PDF share-sheet handoff first; plan WhatsApp Business Platform Cloud API as a later optional integration after Meta onboarding, consent, credentials and pricing are verified.
 - Website mode: **Google Sites guide**. Owner will create/publish the free Google Sites primary landing site using their own Google account. Provide phone-first instructions; Google’s official editor instructions currently describe creation/editing on a computer, so Android browser Desktop site mode may be attempted but is not guaranteed to expose every editor control.
 - Do not create or publish a site, register a domain, enable paid API messaging, or send real customer messages without the owner's account-side action and explicit approval.
+
+
+## Superseding website decision (2026-12-05)
+- Owner requested that the assistant create the landing page using a free open-source approach rather than requiring Google Sites.
+- Implemented an original, dependency-free, responsive static landing page at repository root: `index.html`.
+- Added MIT license and a GitHub Actions workflow at `.github/workflows/deploy-pages.yml` to publish through GitHub Pages.
+- GitHub Pages is available for public repositories on GitHub Free. Repository Pages publishing source still needs to be enabled as **GitHub Actions** in Settings → Pages if it is not already enabled. Do not state the site is live until the workflow completes successfully and the public URL is verified.
+- Expected URL after successful deployment: `https://sandyksn.github.io/Brunchy-Restaurant-Manager/`.
+- Landing page currently uses only confirmed brand, tagline, city/region and menu-category context. Exact phone number, street address, hours, live offers, menu prices and order/payment links are intentionally omitted until verified.
+- The landing page is a public brochure site only; it does not implement POS, live stock, online payment, order backend or WhatsApp API.
+- Google Sites is no longer the selected primary landing-page host unless the owner later changes this decision.
