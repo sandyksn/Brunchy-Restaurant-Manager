@@ -21,7 +21,7 @@ Native Expo / React Native application. Android APK is the required deliverable.
 - SQLite schema for menu-item recipes and ingredient-based recipe cost calculation.
 - Audit events for stock movements and kitchen status changes.
 
-Validation performed: `npx tsc --noEmit` passed and `npx expo export --platform android` completed successfully in the development sandbox. No real-device workflow test has been performed. Manual stock ledger is connected; recipe setup UI, recipe-cost screens and automatic ingredient deduction on checkout are still pending.
+Validation performed: `npx tsc --noEmit` passed and `npx expo export --platform android` completed successfully in the development sandbox. No real-device workflow test has been performed. Manual stock ledger is connected. Recipe setup, recipe costing and automatic configured-recipe stock deduction were added in Level 5.
 
 ## Security and production readiness
 Staff PIN values currently use salted SHA-256 in the local database. This is preliminary and not sufficient as a production credential scheme by itself. Add attempt throttling, a stronger password derivation approach, server-backed identity for multi-device use, and tested recovery before broad staff rollout.
@@ -36,7 +36,17 @@ Staff PIN values currently use salted SHA-256 in the local database. This is pre
 Validation performed after Level 4: `npx tsc --noEmit`, `npx expo export --platform android` and `npx expo-doctor` (20/20) passed in the development sandbox. No real-device payment or database migration test has been performed.
 
 ## Still pending
-Fully enforced authorization, stronger PIN credential derivation and attempt throttling, automatic recipe-based stock deduction on checkout, KOT printing/printer adapters, CRM, sync/conflict resolution, verified backup/restore and full financial reporting remain pending. Seed menu is a starter subset and requires owner review before live use.
+Fully enforced authorization, stronger PIN credential derivation and attempt throttling, KOT printing/printer adapters, CRM, sync/conflict resolution, verified backup/restore and full financial reporting remain pending. Seed menu is a starter subset and requires owner review before live use.
 
 ## Build
 Run `eas build --platform android --profile preview` from this directory.
+## Level 5 — Recipe management, costing and sale-based stock deduction
+- Owner/Manager Recipe screen links each menu item to ingredient quantities per serving.
+- Saved recipe lines display ingredient usage, unit cost, and estimated ingredient cost per menu item.
+- Checkout checks configured recipes against available stock before deducting ingredients.
+- Stock validation aggregates ingredient demand across the entire cart, preventing overselling caused by the same ingredient appearing in multiple recipes.
+- Insufficient configured ingredient stock blocks the sale; no order remains saved after a failed stock check.
+- Successful recipe usage is recorded as `sale` stock movements with order reference and audit event.
+- Menu items without a recipe are explicitly reported after checkout; no stock is deducted for those items. Configure recipes before relying on automated inventory.
+
+Validation after Level 5: `npx tsc --noEmit`, `npx expo export --platform android`, and `npx expo-doctor` (20/20) passed. Real-device testing of recipe setup, insufficient-stock checkout, and SQLite migration/recovery is still required.
