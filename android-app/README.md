@@ -61,3 +61,13 @@ Validation after Level 5: `npx tsc --noEmit`, `npx expo export --platform androi
 - Added Expo FileSystem and DocumentPicker native modules for backup/restore flows.
 
 Validation after Level 6: `npx tsc --noEmit`, `npx expo export --platform android`, `npx expo-doctor` (20/20), and `git diff --check` passed. Backup/restore and PDF sharing have not yet been exercised on a physical Android device; test with a separate backup copy before using restore on live data.
+## Level 7 — Customer CRM and loyalty tracking
+- Added a local SQLite customer directory with unique 10-digit mobile number, customer name, lifetime spend, visit count and loyalty points.
+- Customer profiles can be created/updated from the Customer CRM screen; name/mobile search is available.
+- POS supports attaching an existing customer to a bill. Customer name and phone are snapshotted on the order for historical reference.
+- Successful linked bills increment visit count and lifetime spend. Loyalty accrual is currently fixed at 1 point per completed ₹100 paid (whole ₹100 blocks); point redemption/reward catalogue is not enabled.
+- Customer CRM shows repeat-customer status, total visits, lifetime spend, points and last 100 linked orders.
+- Customer profile writes are included in the audit log. Customer data stays on the device's local SQLite database and is included in the full database backup.
+- Customer mobile number is treated as personal data; restrict device access and protect backup files. No cloud sync or WhatsApp message sending is implemented.
+
+Validation after Level 7: `npx tsc --noEmit`, `npx expo export --platform android`, `npx expo-doctor` (20/20) and `git diff --check` passed. Physical-device checkout/customer linkage and loyalty accrual tests are still required.
