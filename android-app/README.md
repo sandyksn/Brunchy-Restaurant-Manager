@@ -94,3 +94,11 @@ Validation after Level 8: `npx tsc --noEmit`, `npx expo export --platform androi
 - Purchase entries include ingredient, quantity, unit cost, total amount, timestamp and staff role; data is included in the existing full-database backup because it resides in SQLite.
 - Current UI associates purchases with the first saved supplier automatically; supplier selection per transaction, supplier balances/payables, invoice attachment and a dedicated purchase-history screen are not included yet.
 - Owner/Manager only. APK build and on-device validation remain pending.
+
+
+### Level 11 — Expanded menu catalogue
+- Added an idempotent first-run menu import for the known Brunchy dishes across burgers, momos, noodles, Maggi, pizza, rice, pasta, rolls, soups, egg specials, beverages, mojitos and combos.
+- Includes current confirmed prices such as Lemon Soda Mojito ₹80, Burger + Momos Combo ₹189, Veg Burger ₹30, and known half/full or regular/large price variants.
+- Existing menu rows are preserved; matching names are not inserted again. New custom menu items now accept a category instead of always being stored as Custom.
+- Important: this is the complete set of dish names and prices available in the recorded project context, not a claim that every item from any unprovided final menu image has been imported. Please verify final menu completeness and prices in the app before live billing.
+- APK build and device testing remain pending.
