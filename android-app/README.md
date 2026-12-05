@@ -86,3 +86,11 @@ Validation after Level 8: `npx tsc --noEmit`, `npx expo export --platform androi
 - Existing PDF save/share and WhatsApp handoff remain available.
 - This is system print-dialog support only. Direct Bluetooth discovery/pairing, printer-specific ESC/POS commands, cutter/drawer control and physical printer validation are not implemented or verified; compatibility depends on an installed Android print service/printer plugin.
 - No new native dependency added. APK build and physical printer test are pending.
+
+
+### Level 10 — Supplier directory and purchase capture
+- Added a local SQLite supplier directory with supplier name and optional mobile number.
+- Inventory now accepts purchase quantity and unit cost; saving a purchase increases ingredient stock, updates its current unit cost, and writes a supplier-linked purchase entry when a supplier exists.
+- Purchase entries include ingredient, quantity, unit cost, total amount, timestamp and staff role; data is included in the existing full-database backup because it resides in SQLite.
+- Current UI associates purchases with the first saved supplier automatically; supplier selection per transaction, supplier balances/payables, invoice attachment and a dedicated purchase-history screen are not included yet.
+- Owner/Manager only. APK build and on-device validation remain pending.
