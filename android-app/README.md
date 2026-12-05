@@ -146,3 +146,11 @@ Validation after Level 8: `npx tsc --noEmit`, `npx expo export --platform androi
 - Existing combo stock deduction remains based on the same component definitions. Combos without configured components continue to appear as a single KOT line.
 - This level does not add component substitution, customer choice/customization, per-component preparation status, or a separate KOT screen workflow for combo groups.
 - Validation: TSX syntax transpilation and `git diff --check` passed in the sandbox. Full Expo TypeScript validation, APK build and physical-device kitchen workflow testing remain pending.
+
+
+### Level 17 — Login lockout and security audit
+- Owner PIN setup and staff PIN creation now require at least six numeric digits.
+- Login failures are counted per normalized username in Android SecureStore. Five failed attempts trigger a 60-second lockout that survives an app restart; a successful login clears that username's failure counter and lockout.
+- Failed authentication attempts are recorded in the SQLite audit log without storing the submitted PIN. Staff enable/disable actions are also audited with the affected account and acting Owner role.
+- Existing staff PIN hashes remain on the current salted SHA-256 scheme for compatibility. A memory-hard KDF migration, comprehensive action-by-action authorization review, device-integrity controls and server-side identity enforcement are not included; this remains an offline, local-device app.
+- Validation: esbuild TSX syntax transpilation and `git diff --check` passed. Full Expo TypeScript validation, APK build and physical-device login/lockout testing remain pending.
