@@ -143,3 +143,9 @@ Build an Android-first restaurant operations app for Brunchy Restaurant. The And
 - Phase 2/3: add local bill-PDF generation and Android share-sheet WhatsApp handoff alongside billing and printer failover.
 - Phase 6: establish the Google Sites primary landing page, then connect the verified public menu/QR ordering service if required.
 - Later optional integration: WhatsApp Business Cloud API after the owner completes Meta business setup and approves any applicable charges.
+
+
+## Confirmed owner choices (2026-12-05)
+- WhatsApp mode: **both**. Implement free, staff-initiated Android PDF share-sheet handoff first; plan WhatsApp Business Platform Cloud API as a later optional integration after Meta onboarding, consent, credentials and pricing are verified.
+- Website mode: **Google Sites guide**. Owner will create/publish the free Google Sites primary landing site using their own Google account. Provide phone-first instructions; Google’s official editor instructions currently describe creation/editing on a computer, so Android browser Desktop site mode may be attempted but is not guaranteed to expose every editor control.
+- Do not create or publish a site, register a domain, enable paid API messaging, or send real customer messages without the owner's account-side action and explicit approval.
