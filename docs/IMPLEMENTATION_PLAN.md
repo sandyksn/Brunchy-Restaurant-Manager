@@ -117,3 +117,29 @@ Build an Android-first restaurant operations app for Brunchy Restaurant. The And
 - Restricted Staff price edit is denied and logged.
 - Offline sale syncs without duplicate orders.
 - Shift cash reconciliation and daily/monthly report export.
+
+
+## Additional owner-approved requirements: WhatsApp and primary website
+
+### WhatsApp bill delivery
+- Generate a finalized bill PDF locally on the Android device; PDF creation must not depend on a working receipt printer or internet connection.
+- Save the PDF in app-managed storage with a stable bill ID and provide Android share-sheet handoff to WhatsApp, including a prefilled message where supported.
+- Provide explicit actions: Save PDF, Share PDF, Print, Retry Print, and Resend. The operator selects/confirms the customer and destination before sharing.
+- Record delivery intent/status separately from payment status. A bill is not marked as delivered merely because WhatsApp was opened; mark shared only when the share flow returns a reliable result, otherwise show status as user action required/unknown.
+- If the business later enables WhatsApp Business Platform Cloud API, add a server-side integration for sending PDF documents and tracking message IDs/status webhooks. Keep API tokens on the server, never in the APK or Git repository.
+- Cloud API activation depends on the owner's WhatsApp Business Account, registered phone number, Meta configuration, customer opt-in/consent, applicable messaging rules and current Meta pricing. Do not promise fully automatic sending until these dependencies are completed.
+- Default workflow is user-initiated share from the phone; automatic API sending is an optional later phase. Never send a customer's bill without an authorized staff action and correct recipient confirmation.
+
+### Primary public website — Google Sites first
+- If Brunchy has no existing approved website, use a free Google Sites site as the primary public brand/landing website, subject to the owner creating/publishing it under an account they control.
+- Suggested pages: Home, Menu, Offers, About Brunchy, Contact & Location, and Order/QR Menu.
+- Publish with public viewing enabled and verify the published URL on a second phone before printing QR codes or distributing links.
+- A custom domain is optional and requires a domain the owner owns; do not purchase one or change DNS without explicit approval.
+- Google Sites is a public information/landing layer only. It is not the POS backend, database, staff portal, inventory engine or real-time order server.
+- If live QR menu/cart/order submission needs capabilities Google Sites cannot provide, host that specific app/API on a suitable service and link or embed it from the Google Sites primary website. Do not pretend a static landing page implements live ordering.
+- Create/publish the Google Site only while signed into the owner's Google account or through an explicitly authorized connected workflow. Never claim it is published without verifying the live URL.
+
+## Updated delivery sequence
+- Phase 2/3: add local bill-PDF generation and Android share-sheet WhatsApp handoff alongside billing and printer failover.
+- Phase 6: establish the Google Sites primary landing page, then connect the verified public menu/QR ordering service if required.
+- Later optional integration: WhatsApp Business Cloud API after the owner completes Meta business setup and approves any applicable charges.
