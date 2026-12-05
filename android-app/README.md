@@ -111,3 +111,13 @@ Validation after Level 8: `npx tsc --noEmit`, `npx expo export --platform androi
 - Half/Full and Regular/Large variants remain separately editable menu records.
 - Combo items can be renamed/repriced like other menu entries; editing the actual list of dishes contained inside a combo is not yet implemented.
 - Syntax check completed on the sandbox checkout; full TypeScript/Expo validation and APK/device testing remain pending.
+
+
+### Level 13 — Combo Builder and component stock handling
+- Owner/Manager can create a combo with a name, selling price, component menu items and whole-number quantities.
+- Nested combos are blocked. Saving an existing combo name in the Combos category replaces its component list and updates its price; otherwise a new combo menu item is created.
+- Combo definitions are stored in SQLite in `combo_components`, linked to stable menu item IDs and included in the full database backup.
+- POS checkout expands sold combos into their component quantities for recipe-based stock deduction. Kitchen ticket still shows the combo as one ordered line.
+- Audit log records combo creation/updates. Saved combo contents are displayed in Menu Manager.
+- Limitation: combo components do not yet automatically generate separate KOT preparation lines, and no component-level choice/substitution rules are supported. Combo items need recipes configured on each constituent dish for ingredient stock deduction.
+- Syntax transpilation and `git diff --check` passed. Full TypeScript/Expo build, APK build and device testing remain pending.
