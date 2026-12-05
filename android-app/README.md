@@ -79,3 +79,10 @@ Validation after Level 7: `npx tsc --noEmit`, `npx expo export --platform androi
 - Reward catalogues, custom reward campaigns, automatic WhatsApp sending and cloud messaging are not included.
 
 Validation after Level 8: `npx tsc --noEmit`, `npx expo export --platform android`, `npx expo-doctor` (20/20) and `git diff --check` passed. Physical-device PDF rendering, share-sheet target selection, WhatsApp handoff and loyalty redemption require testing.
+
+### Level 9 — Receipt print layouts
+- Added compact thermal-style receipt HTML layouts for 58mm and 80mm paper widths.
+- Order History exposes separate Print 58mm and Print 80mm actions using the Android system print dialog (`expo-print`).
+- Existing PDF save/share and WhatsApp handoff remain available.
+- This is system print-dialog support only. Direct Bluetooth discovery/pairing, printer-specific ESC/POS commands, cutter/drawer control and physical printer validation are not implemented or verified; compatibility depends on an installed Android print service/printer plugin.
+- No new native dependency added. APK build and physical printer test are pending.
