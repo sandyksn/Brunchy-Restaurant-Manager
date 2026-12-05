@@ -220,3 +220,48 @@ export async function getRecipeCostPaise(db: SQLiteDatabase, menuItemId: number)
   );
   return Math.round(row?.cost || 0);
 }
+
+export async function getRecipeLines(db: SQLiteDatabase, menuItemId?: number) {
+  return db.getAllAsync<{ menu_item_id: number; menu_name: string; ingredient_id: number; ingredient_name: string; unit: string; quantity: number; unit_cost_paise: number }>(
+    `SELECT r.menu_item_id,m.name AS menu_name,rl.ingredient_id,i.name AS ingredient_name,i.unit,rl.quantity,i.cost_per_unit_paise AS unit_cost_paise
+     FROM recipes r JOIN menu_items m ON m.id=r.menu_item_id JOIN recipe_lines rl ON rl.recipe_id=r.id
+     JOIN ingredients i ON i.id=rl.ingredient_id WHERE i.active=1 ${menuItemId ? 'AND r.menu_item_id=?' : ''}
+     ORDER BY m.name,i.name`, ...(menuItemId ? [menuItemId] : []),
+  );
+}
+
+/** Deducts every configured recipe ingredient atomically. Missing recipes are reported, not silently treated as zero-cost recipes. */
+export async function deductRecipeStockForSale(
+  db: SQLiteDatabase,
+  items: { menuItemId: number; quantity: number }[],
+  reference: string,
+  actorRole: string,
+) {
+  const missing: string[] = [];
+  const now = new Date().toISOString();
+  await db.withTransactionAsync(async () => {
+    const totals = new Map<number, { quantity: number; unitCost: number; name: string; unit: string; available: number }>();
+    for (const item of items) {
+      if (!Number.isInteger(item.menuItemId) || !Number.isInteger(item.quantity) || item.quantity < 1) throw new Error('Sale quantities must be positive whole numbers.');
+      const recipe = await db.getFirstAsync<{ id: number }>('SELECT id FROM recipes WHERE menu_item_id=?', item.menuItemId);
+      const menu = await db.getFirstAsync<{ name: string }>('SELECT name FROM menu_items WHERE id=?', item.menuItemId);
+      if (!recipe) { missing.push(menu?.name || `Menu item ${item.menuItemId}`); continue; }
+      const lines = await db.getAllAsync<{ ingredient_id: number; name: string; unit: string; quantity: number; current_qty: number; cost_per_unit_paise: number }>(
+        `SELECT i.id AS ingredient_id,i.name,i.unit,rl.quantity,i.current_qty,i.cost_per_unit_paise FROM recipe_lines rl JOIN ingredients i ON i.id=rl.ingredient_id WHERE rl.recipe_id=? AND i.active=1`, recipe.id,
+      );
+      if (!lines.length) { missing.push(menu?.name || `Menu item ${item.menuItemId}`); continue; }
+      for (const line of lines) {
+        const prev = totals.get(line.ingredient_id);
+        totals.set(line.ingredient_id, { quantity: (prev?.quantity || 0) + line.quantity * item.quantity, unitCost: line.cost_per_unit_paise, name: line.name, unit: line.unit, available: line.current_qty });
+      }
+    }
+    const shortages = [...totals.values()].filter(x => x.available + 1e-9 < x.quantity).map(x => `${x.name}: need ${x.quantity} ${x.unit}, available ${x.available} ${x.unit}`);
+    if (shortages.length) throw new Error('Insufficient stock — sale not saved. ' + shortages.join('; '));
+    for (const [ingredientId, line] of totals) {
+      await db.runAsync('UPDATE ingredients SET current_qty=current_qty-?,updated_at=? WHERE id=?', line.quantity, now, ingredientId);
+      await db.runAsync('INSERT INTO stock_movements(ingredient_id,movement,quantity,unit_cost_paise,reference,note,created_at,actor_role) VALUES(?,?,?,?,?,?,?,?)', ingredientId,'sale',line.quantity,line.unitCost,reference,'Recipe usage for completed sale',now,actorRole);
+    }
+    await db.runAsync('INSERT INTO audit_log(action,detail,created_at,actor_role) VALUES(?,?,?,?)','recipe_stock_deducted',JSON.stringify({reference,items,missingRecipes:missing}),now,actorRole);
+  });
+  return { missingRecipes: missing };
+}
