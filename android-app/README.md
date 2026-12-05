@@ -138,3 +138,11 @@ Validation after Level 8: `npx tsc --noEmit`, `npx expo export --platform androi
 - Recent vendor payment history shows supplier, amount, method, note and timestamp (latest 50). Payment actions are written to the audit log.
 - Purchases recorded without a supplier do not appear in any supplier payable balance. This is a simple cash/payables ledger: invoice attachments, purchase returns, credit notes, supplier opening balances and formal accounting reconciliation are not included.
 - Validation: esbuild TSX syntax transpilation and `git diff --check` passed in the sandbox. The Expo TypeScript project check could not be completed because the sandbox checkout lacks the Expo base TypeScript config/dependencies. APK build and physical-device testing remain pending.
+
+
+### Level 16 — Combo Component Lines in Kitchen Tickets
+- POS checkout now writes the sold combo as a parent KOT line and expands its configured component list into additional kitchen lines, with each component quantity multiplied by the sold combo quantity.
+- Component lines carry a note identifying the parent combo (for example, “Included in Couple Combo”). KOT display includes line notes, so kitchen staff can distinguish combo components from separately sold dishes.
+- Existing combo stock deduction remains based on the same component definitions. Combos without configured components continue to appear as a single KOT line.
+- This level does not add component substitution, customer choice/customization, per-component preparation status, or a separate KOT screen workflow for combo groups.
+- Validation: TSX syntax transpilation and `git diff --check` passed in the sandbox. Full Expo TypeScript validation, APK build and physical-device kitchen workflow testing remain pending.
