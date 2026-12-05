@@ -50,3 +50,14 @@ Run `eas build --platform android --profile preview` from this directory.
 - Menu items without a recipe are explicitly reported after checkout; no stock is deducted for those items. Configure recipes before relying on automated inventory.
 
 Validation after Level 5: `npx tsc --noEmit`, `npx expo export --platform android`, and `npx expo-doctor` (20/20) passed. Real-device testing of recipe setup, insufficient-stock checkout, and SQLite migration/recovery is still required.
+## Level 6 — Reports, P&L estimates and database backup
+- Owner/Manager Reports screen provides Today, last 7 days, last 30 days and all-time views.
+- Sales totals, order counts and item-wise quantity/revenue are calculated from saved completed orders (up to the latest 5,000 locally loaded orders).
+- Estimated recipe COGS is calculated for items with configured recipe lines; items missing recipe costs are flagged.
+- Indicative balance subtracts known recipe COGS and recorded operating expenses from sales. It is explicitly not statutory net profit and excludes unknown recipe costs, tax treatment, wastage variance and unrecorded expenses.
+- PDF report export uses the native print/share flow.
+- Owner-only full SQLite backup export creates a `.db` file through the system share sheet.
+- Owner-only restore selects a SQLite backup, checks `PRAGMA integrity_check`, then copies it into the app database. Restore replaces current local data; make a backup first.
+- Added Expo FileSystem and DocumentPicker native modules for backup/restore flows.
+
+Validation after Level 6: `npx tsc --noEmit`, `npx expo export --platform android`, `npx expo-doctor` (20/20), and `git diff --check` passed. Backup/restore and PDF sharing have not yet been exercised on a physical Android device; test with a separate backup copy before using restore on live data.
