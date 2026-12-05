@@ -121,3 +121,11 @@ Validation after Level 8: `npx tsc --noEmit`, `npx expo export --platform androi
 - Audit log records combo creation/updates. Saved combo contents are displayed in Menu Manager.
 - Limitation: combo components do not yet automatically generate separate KOT preparation lines, and no component-level choice/substitution rules are supported. Combo items need recipes configured on each constituent dish for ingredient stock deduction.
 - Syntax transpilation and `git diff --check` passed. Full TypeScript/Expo build, APK build and device testing remain pending.
+
+
+### Level 14 — Purchase history and supplier selection
+- Purchase capture now lets Owner/Manager explicitly choose a saved supplier or record a purchase without a supplier.
+- Recent purchase history displays ingredient, quantity/unit, supplier, unit cost, total cost and timestamp (latest 100 entries).
+- Purchase history reloads after a purchase and on app initialization. Entries remain in SQLite and full database backup.
+- Supplier payable balances, vendor payments, invoice attachments and purchase returns are not implemented.
+- Syntax transpilation and `git diff --check` passed; full TypeScript/Expo validation, APK build and device testing remain pending.
