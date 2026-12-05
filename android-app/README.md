@@ -71,3 +71,11 @@ Validation after Level 6: `npx tsc --noEmit`, `npx expo export --platform androi
 - Customer mobile number is treated as personal data; restrict device access and protect backup files. No cloud sync or WhatsApp message sending is implemented.
 
 Validation after Level 7: `npx tsc --noEmit`, `npx expo export --platform android`, `npx expo-doctor` (20/20) and `git diff --check` passed. Physical-device checkout/customer linkage and loyalty accrual tests are still required.
+## Level 8 — Digital receipts, WhatsApp sharing and point redemption
+- Order History now offers a printable/shareable PDF receipt per bill, including restaurant branding, bill number, timestamp, customer snapshot, line items, discount, tax and paid total.
+- For bills linked to a customer mobile number, the WhatsApp action opens the official `wa.me` chat with a prefilled bill summary. A staff member must review and tap Send; no message is sent automatically. Ten-digit Indian numbers are prefixed with country code 91.
+- The PDF is shared separately through Android's system share sheet; the user can choose WhatsApp or another installed app. App availability and PDF delivery must be checked on a physical device.
+- POS supports redemption of whole loyalty points at ₹1 per point, limited to the customer's available points and bill subtotal. Redemption is recorded in the audit log and deducted from the customer's points after successful checkout; points are earned at 1 per full ₹100 of net paid amount.
+- Reward catalogues, custom reward campaigns, automatic WhatsApp sending and cloud messaging are not included.
+
+Validation after Level 8: `npx tsc --noEmit`, `npx expo export --platform android`, `npx expo-doctor` (20/20) and `git diff --check` passed. Physical-device PDF rendering, share-sheet target selection, WhatsApp handoff and loyalty redemption require testing.
