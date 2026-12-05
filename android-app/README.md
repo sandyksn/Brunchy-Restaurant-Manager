@@ -129,3 +129,12 @@ Validation after Level 8: `npx tsc --noEmit`, `npx expo export --platform androi
 - Purchase history reloads after a purchase and on app initialization. Entries remain in SQLite and full database backup.
 - Supplier payable balances, vendor payments, invoice attachments and purchase returns are not implemented.
 - Syntax transpilation and `git diff --check` passed; full TypeScript/Expo validation, APK build and device testing remain pending.
+
+
+### Level 15 — Supplier Payables and Vendor Payments
+- Added a SQLite vendor-payments ledger with supplier, amount (paise), payment method, optional reference/note, timestamp and actor role. Existing databases create the table through an additive, idempotent startup migration; the new table is part of the full SQLite backup.
+- Stock screen shows supplier-wise purchase totals, payments recorded and outstanding balance. Balances are calculated from purchases linked to that supplier minus vendor payments.
+- Owner/Manager can record Cash, UPI or Bank payments against the selected supplier. The app rejects zero/invalid amounts and payments greater than the current outstanding balance.
+- Recent vendor payment history shows supplier, amount, method, note and timestamp (latest 50). Payment actions are written to the audit log.
+- Purchases recorded without a supplier do not appear in any supplier payable balance. This is a simple cash/payables ledger: invoice attachments, purchase returns, credit notes, supplier opening balances and formal accounting reconciliation are not included.
+- Validation: esbuild TSX syntax transpilation and `git diff --check` passed in the sandbox. The Expo TypeScript project check could not be completed because the sandbox checkout lacks the Expo base TypeScript config/dependencies. APK build and physical-device testing remain pending.
