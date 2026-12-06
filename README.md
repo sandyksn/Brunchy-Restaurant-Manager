@@ -30,3 +30,7 @@ See [docs/IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md) for the approve
 - Android completed sales are stored locally first in `cloud_sync_outbox`; cloud delivery is retried from the Home dashboard after a staff cloud session is active.
 - `manager-dashboard` is an authenticated read-only sales dashboard API restricted to active owner/manager profiles.
 - Online payment secrets and printer hardware configuration remain separate deployment dependencies; no secrets are stored in this repository.
+
+
+## Supabase Auth redirect allow-list
+Before using the web manager dashboard, add the deployed GitHub Pages URL ending in `/manager.html` to **Authentication → URL Configuration → Redirect URLs**. Keep the Android redirect `brunchy://auth/callback` as well. The public Supabase publishable key in client code is intended for public clients; service-role credentials are never placed in the app or website.
