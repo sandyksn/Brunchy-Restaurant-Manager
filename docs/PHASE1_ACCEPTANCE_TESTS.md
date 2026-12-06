@@ -24,7 +24,8 @@
 | authenticated cannot execute RPC | PASS |
 | Edge Functions deployed and ACTIVE | PASS |
 | Android Metro bundle | PASS |
-| Android Gradle release build | IN PROGRESS |
+| TypeScript typecheck | PASS |
+| Android Gradle release build | IN PROGRESS — build 0.2.3 / 5 |
 
 The SQL authorization negative test is stored in supabase/tests/pos_order_cloud_sync_security.sql.
 
