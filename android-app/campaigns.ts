@@ -65,8 +65,8 @@ export async function createLocalCampaign(db: SQLiteDatabase, input: CampaignInp
 }
 
 export async function issueLocalSubscription(db: SQLiteDatabase, campaignId: number, customerName: string, customerPhone: string) {
-  const name = customerName.trim(), phone = customerPhone.replace(/\\D/g, '');
-  if (!name || !/^\\d{10}$/.test(phone)) throw new Error('Customer name and valid 10-digit mobile are required.');
+  const name = customerName.trim(), phone = customerPhone.replace(/\D/g, '');
+  if (!name || !/^\d{10}$/.test(phone)) throw new Error('Customer name and valid 10-digit mobile are required.');
   const campaign = await db.getFirstAsync<CampaignRow>('SELECT * FROM local_campaigns WHERE id=? AND active=1', campaignId);
   if (!campaign) throw new Error('Active campaign not found.');
   const now = new Date(), start = now.toISOString(), expiry = new Date(now.getTime() + campaign.duration_days * 86400000).toISOString();
