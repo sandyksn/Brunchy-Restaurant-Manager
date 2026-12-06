@@ -133,11 +133,36 @@ export default function App(){
  async function restoreDatabase(){if(role!=='owner'){Alert.alert('Permission denied','Only Owner can restore a database.');return;}Alert.alert('Restore database','Restore replaces current local restaurant data. First create a backup. Continue?', [{text:'Cancel',style:'cancel'},{text:'Choose Backup',style:'destructive',onPress:async()=>{setReportBusy(true);try{const picked=await DocumentPicker.getDocumentAsync({type:['application/octet-stream','application/x-sqlite3','application/vnd.sqlite3','*/*'],copyToCacheDirectory:true});if(picked.canceled||!picked.assets?.[0])return;const base64=await FileSystem.readAsStringAsync(picked.assets[0].uri,{encoding:FileSystem.EncodingType.Base64});const restored=await deserializeDatabaseAsync(base64ToBytes(base64));try{const check=await restored.getFirstAsync<{integrity_check:string}>('PRAGMA integrity_check');if(check?.integrity_check!=='ok')throw new Error('Backup database integrity check failed.');await backupDatabaseAsync({sourceDatabase:restored,destDatabase:await dbPromise});}finally{await restored.closeAsync();}await reload();await reloadOperations();Alert.alert('Restore complete','Database restored. Please verify menu, orders, stock and staff records.');}catch(e){Alert.alert('Restore failed',String(e));}finally{setReportBusy(false);}}}]);}
  async function saveCustomer(){if(!['owner','manager','cashier','waiter'].includes(role))return;const phone=customerPhone.replace(/\D/g,'');if(!customerName.trim()||!/^\d{10}$/.test(phone)){Alert.alert('Customer details required','Enter customer name and a valid 10-digit Indian mobile number.');return;}try{const db=await dbPromise;await db.runAsync('INSERT INTO customers(name,phone,created_at,updated_at) VALUES(?,?,?,?) ON CONFLICT(phone) DO UPDATE SET name=excluded.name,updated_at=excluded.updated_at',customerName.trim(),phone,new Date().toISOString(),new Date().toISOString());await db.runAsync('INSERT INTO audit_log(action,detail,created_at,actor_role) VALUES(?,?,?,?)','customer_saved',JSON.stringify({name:customerName.trim(),phone}),new Date().toISOString(),role);setCustomerName('');setCustomerPhone('');await reloadCustomers();Alert.alert('Customer saved','Customer profile saved.');}catch(e){Alert.alert('Could not save customer',String(e));}}
  async function openCustomer(c:any){setSelectedCustomer(c);const db=await dbPromise;setSelectedCustomerOrders(await db.getAllAsync<any>('SELECT id,total_paise,created_at,status,items_json FROM orders WHERE customer_id=? ORDER BY id DESC LIMIT 100',c.id));}
+ async function completeOwnerMagicLink(url:string){
+  try{
+   const fragment=url.includes('#')?url.split('#')[1]:'';
+   const query=url.includes('?')?url.split('?')[1].split('#')[0]:'';
+   const params=new URLSearchParams(fragment||query);
+   const access_token=params.get('access_token');
+   const refresh_token=params.get('refresh_token');
+   const errorDescription=params.get('error_description');
+   if(errorDescription)throw new Error(decodeURIComponent(errorDescription.replace(/\\+/g,' ')));
+   if(!access_token||!refresh_token)return;
+   setCloudBusy(true);
+   const {data,error}=await supabase.auth.setSession({access_token,refresh_token});
+   if(error||!data.session)throw error||new Error('No authenticated session returned from email link.');
+   const {data:profile,error:profileError}=await supabase.functions.invoke('bootstrap-owner',{headers:{Authorization:'Bearer '+data.session.access_token}});
+   if(profileError||!profile?.ok)throw profileError||new Error('Owner profile could not be verified.');
+   setRole('owner');setUnlocked(true);setPin('');setOtpSent(false);Alert.alert('Owner login successful','Your email link was verified. Cloud owner authentication is active.');
+  }catch(e){Alert.alert('Owner sign-in failed',String(e));}
+  finally{setCloudBusy(false);}
+ }
+ useEffect(()=>{
+  const handle=(url:string)=>{if(url.startsWith('brunchy://auth/callback'))completeOwnerMagicLink(url);};
+  const subscription=Linking.addEventListener('url',event=>handle(event.url));
+  Linking.getInitialURL().then(url=>{if(url)handle(url);}).catch(()=>{});
+  return ()=>subscription.remove();
+ },[]);
  async function sendOwnerOtp(){
   const email=ownerEmail.trim().toLowerCase();
   if(email!=='s91gupta@gmail.com'){Alert.alert('Owner email restricted','Use the registered Brunchy owner email.');return;}
   setCloudBusy(true);
-  try{const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:true}});if(error)throw error;setOtpSent(true);Alert.alert('OTP sent','Check your email for the one-time sign-in code.');}
+  try{const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:'brunchy://auth/callback'}});if(error)throw error;setOtpSent(true);Alert.alert('Sign-in link sent','Open the Supabase email on this phone and tap the sign-in link. It should return to Brunchy automatically.');}
   catch(e){Alert.alert('Could not send OTP',String(e));}
   finally{setCloudBusy(false);}
  }
@@ -168,10 +193,10 @@ export default function App(){
  if(!pinSet||!unlocked)return <SafeAreaView style={s.login}><StatusBar barStyle="light-content"/><Text style={s.brand}>BRUNCHY</Text><Text style={s.tag}>RESTAURANT MANAGER</Text><Text style={s.loginTitle}>{pinSet?'Secure Sign In':'Create Owner PIN'}</Text><Text style={s.sub}>Owner PIN and login lockout counters are stored in Android SecureStore. Staff use assigned username and PIN.</Text>{pinSet&&<TextInput value={loginUser} onChangeText={setLoginUser} placeholder="Username (owner or staff)" autoCapitalize="none" style={s.pin}/>}<TextInput value={pin} onChangeText={setPin} placeholder="6+ digit PIN" keyboardType="number-pad" secureTextEntry style={s.pin}/><Btn primary label={pinSet?'Sign In with Local PIN':'Create Local Owner PIN'} onPress={pinSet?login:savePin}/>
  <View style={{marginTop:26,borderTopWidth:1,borderTopColor:'#52627A',paddingTop:18}}>
  <Text style={{color:C.gold,fontSize:15,fontWeight:'800',marginBottom:8}}>SECURE CLOUD OWNER LOGIN</Text>
- <Text style={{color:'#E9D9B6',fontSize:12,marginBottom:8}}>Email OTP verifies the owner account for online campaign and server features.</Text>
+ <Text style={{color:'#E9D9B6',fontSize:12,marginBottom:8}}>Email sign-in link verifies the owner account for online campaign and server features.</Text>
  <TextInput value={ownerEmail} onChangeText={setOwnerEmail} placeholder="Owner email" keyboardType="email-address" autoCapitalize="none" style={s.pin}/>
- {otpSent&&<TextInput value={ownerOtp} onChangeText={setOwnerOtp} placeholder="6-digit email OTP" keyboardType="number-pad" style={s.pin}/>}
- <Btn primary label={cloudBusy?'Please wait…':otpSent?'Verify OTP & Sign In':'Send Owner Email OTP'} onPress={otpSent?verifyOwnerOtp:sendOwnerOtp}/>
+ {otpSent&&<TextInput value={ownerOtp} onChangeText={setOwnerOtp} placeholder="Email sign-in link (check inbox)" keyboardType="number-pad" style={s.pin}/>}
+ <Btn primary label={cloudBusy?'Please wait…':otpSent?'Verify OTP / Open Email Link':'Send Owner Email OTP'} onPress={otpSent?verifyOwnerOtp:sendOwnerOtp}/>
  </View></SafeAreaView>;
  return <SafeAreaView style={s.root}><StatusBar barStyle="light-content"/><View style={s.header}><View><Text style={s.brand}>BRUNCHY</Text><Text style={s.tag}>PREMIUM QUALITY, AFFORDABLE PRICE · {role.toUpperCase()}</Text></View><TouchableOpacity onPress={()=>{setUnlocked(false);setLoginUser('owner');setRole('owner');}}><Text style={s.headerAction}>LOCK</Text></TouchableOpacity></View><ScrollView contentContainerStyle={s.content}>
  {tab==='Home'&&<><Heading>Owner Dashboard</Heading><Text style={s.sub}>Padrauna · Restaurant Operations</Text><View style={s.metrics}><View style={s.metric}><Text style={s.metricLabel}>TODAY'S SALES</Text><Text style={s.metricValue}>{money(todaySales*100)}</Text></View><View style={s.metric}><Text style={s.metricLabel}>ORDERS SAVED</Text><Text style={s.metricValue}>{orders.length}</Text></View></View><Card><Text style={s.cardTitle}>Quick actions</Text><View style={s.wrap}>{(['POS','Menu','Orders','Customers','KOT','Stock','Recipes','Reports','Expenses'] as Tab[]).filter(x=>role==='owner'||role==='manager'?true:role==='kitchen'?x==='KOT':x!=='KOT'&&x!=='Stock').map(x=><Btn key={x} label={x} onPress={()=>setTab(x)}/>)}</View></Card><Card><Text style={s.cardTitle}>System status</Text><Text style={s.rowText}>● Offline-first SQLite database ready</Text><Text style={s.rowText}>● Owner PIN stored securely</Text><Text style={s.rowText}>● Kitchen tickets and manual stock ledger enabled</Text><Text style={s.rowText}>● Recipe costing and configured-recipe stock deduction enabled · System print dialog enabled for 58/80mm receipt layouts · direct Bluetooth pairing not yet implemented</Text></Card></>}
