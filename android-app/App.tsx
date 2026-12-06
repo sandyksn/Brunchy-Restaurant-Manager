@@ -18,7 +18,7 @@ import { initializeCloudSyncSchema, enqueueCloudOrder, getPendingCloudOrders, ma
 type Role='owner'|'manager'|'cashier'|'waiter'|'kitchen';
 type Tab='Home'|'POS'|'Orders'|'KOT'|'Stock'|'Recipes'|'Reports'|'Customers'|'Menu'|'Expenses'|'Staff'|'Owner'|'Campaigns';
 type Dish={id:number;name:string;category:string;price:number;available:number};
-type Order={id:number;total:number;created_at:string;status:string;items:string;discount_paise?:number;tax_paise?:number;payments_json?:string;customer_id?:number|null;customer_name?:string|null;customer_phone?:string|null};
+type Order={id:number;total:number;created_at:string;status:string;items:string;discount_paise?:number;tax_paise?:number;payments_json?:string;customer_id?:number|null;customer_name?:string|null;customer_phone?:string|null;fulfillment_type?:string;table_number?:string|null;notes?:string|null};
 const dbPromise=SQLite.openDatabaseAsync('brunchy.db');
 const C={navy:'#10233F',gold:'#C99A3B',cream:'#F7F2E8',white:'#FFFFFF',ink:'#172334',muted:'#718096',line:'#E7E0D4'};
 const money=(n:number)=>'₹'+(n/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
