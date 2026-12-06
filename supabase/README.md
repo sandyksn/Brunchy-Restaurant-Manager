@@ -7,6 +7,8 @@ Project ref: `qdvxjqebpheikvzxtbel` (ap-south-1)
 - `bootstrap-owner` v1 — JWT-protected first-owner bootstrap. Only the verified email `s91gupta@gmail.com` can create/update the owner staff profile.
 - `manage-campaigns` v2 — JWT + active staff role checks; syncs local menu items, creates versioned campaigns and eligible-item snapshots, issues QR subscriptions in pending-payment state, lists campaigns/subscriptions, and redeems passes through the server RPC.
 - `redeem-subscription` v2 — JWT + active staff role checks; hashes QR tokens and calls the database redemption RPC.
+- `create-subscription-payment` v1 — JWT + owner/manager checks; creates a Razorpay Payment Link for a pending subscription.
+- `razorpay-webhook` v2 — signature-verified Razorpay `payment_link.paid` handler; activates the subscription only after the exact expected amount is confirmed.
 
 All service-role operations remain inside Edge Functions. The Android app contains only the Supabase publishable key.
 
@@ -22,7 +24,7 @@ The two campaign migrations were applied directly to the linked Supabase project
 
 ## Payment activation
 
-Subscriptions issued by `manage-campaigns` are deliberately created with `payment_status=pending` and `status=pending_payment`. The database redemption RPC refuses to redeem them until a verified/complimentary payment status and active status are set by a trusted server-side payment flow. Do not change this from the mobile client. Razorpay checkout/webhook activation still requires the merchant's server credentials and webhook configuration.
+Subscriptions issued by `manage-campaigns` are deliberately created with `payment_status=pending` and `status=pending_payment`. The database redemption RPC refuses to redeem them until a verified/complimentary payment status and active status are set by a trusted server-side payment flow. Do not change this from the mobile client. Razorpay checkout/webhook activation still requires the merchant's server credentials and webhook configuration. Configure these Edge Function secrets in Supabase (never in the mobile app): `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET`. Configure a Razorpay webhook for `payment_link.paid` to call `https://qdvxjqebpheikvzxtbel.supabase.co/functions/v1/razorpay-webhook`. The app exposes the Payment Link when those secrets are present.
 
 ## App behavior
 
