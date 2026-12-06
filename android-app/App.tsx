@@ -194,10 +194,22 @@ export default function App(){
  async function sendOwnerOtp(){
   const email=ownerEmail.trim().toLowerCase();
   if(email!=='s91gupta@gmail.com'){Alert.alert('Owner email restricted','Use the registered Brunchy owner email.');return;}
+  if(cloudBusy)return;
   setCloudBusy(true);
-  try{const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:'brunchy://auth/callback'}});if(error)throw error;setOtpSent(true);Alert.alert('Sign-in link sent','Open the Supabase email on this phone and tap the sign-in link. It should return to Brunchy automatically.');}
-  catch(e){Alert.alert('Could not send OTP',String(e));}
-  finally{setCloudBusy(false);}
+  try{
+   const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:'brunchy://auth/callback'}});
+   if(error)throw error;
+   setOtpSent(true);
+   Alert.alert('Sign-in link sent','Check the owner inbox once. Do not request another link unless the previous one has expired.');
+  }catch(e){
+   const err=e as any;
+   const message=String(err?.message||e);
+   if(err?.status===429||/email rate limit exceeded|over_email_send_rate_limit/i.test(message)){
+    Alert.alert('Email limit reached','Supabase has temporarily blocked more owner emails. Do not tap Send again. Wait for the limit to reset, or configure Custom SMTP in Supabase Auth so owner sign-in emails can be delivered reliably.');
+   }else{
+    Alert.alert('Could not send sign-in link',message);
+   }
+  }finally{setCloudBusy(false);}
  }
  async function verifyOwnerOtp(){
   const email=ownerEmail.trim().toLowerCase();
