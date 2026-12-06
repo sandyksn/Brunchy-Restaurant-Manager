@@ -11,7 +11,7 @@ import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as DocumentPicker from 'expo-document-picker';
 import { deserializeDatabaseAsync, backupDatabaseAsync } from 'expo-sqlite';
-import { initializeCampaignTables, createLocalCampaign, issueLocalSubscription, listLocalCampaigns, listLocalSubscriptions, redeemLocalSubscription } from './campaigns';
+import { initializeCampaignTables, listLocalCampaigns, listLocalSubscriptions } from './campaigns';
 import { initializeOperationsSchema, createKitchenTicket, changeKitchenStatus, addIngredient, recordStockMovement, getLowStockIngredients, getRecipeLines, setRecipe, deductRecipeStockForSale, type KitchenStatus } from './operations';
 type Role='owner'|'manager'|'cashier'|'waiter'|'kitchen';
 type Tab='Home'|'POS'|'Orders'|'KOT'|'Stock'|'Recipes'|'Reports'|'Customers'|'Menu'|'Expenses'|'Staff'|'Owner'|'Campaigns';
