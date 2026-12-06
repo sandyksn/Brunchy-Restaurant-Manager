@@ -39,7 +39,7 @@ Subscriptions issued by `manage-campaigns` are deliberately created with `paymen
 
 - `sync-pos-order` v1 is deployed with JWT verification. It checks the authenticated user's active `staff_profiles` row before accepting a POS order.
 - `manager-dashboard` v1 is deployed with JWT verification and owner/manager-only access. It returns recent orders and 30-day paid-sales metrics.
-- Migration `20261206210000_pos_order_cloud_sync` adds the idempotent `orders.client_order_id`, `pos_order_payments`, `pos_sync_events`, and the service-role-only `record_pos_order` RPC.
+- Migration `20261206204737_pos_order_cloud_sync` adds the idempotent `orders.client_order_id`, `pos_order_payments`, `pos_sync_events`, and the service-role-only `record_pos_order` RPC.
 - The RPC is not executable by `authenticated` or `anon`; only `service_role` can call it. The Edge Function checks the user before invoking it.
 - The Android client stores completed-sale sync events in a local SQLite outbox and offers manual retry from the Home dashboard. End-to-end sync requires a real signed-in owner/staff account and remains pending that device test.
 - The public web manager page is `manager.html`; add its final HTTPS URL to Supabase Auth Redirect URLs after GitHub Pages deploys it.
