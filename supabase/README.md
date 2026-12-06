@@ -19,8 +19,9 @@ All service-role operations remain inside Edge Functions. The Android app contai
 - `20261205085857 owner_profit_loss_expenses`
 - `20261206061936 campaign_subscription_redemption_foundation`
 - `20261206061947 fix_redemption_rpc_idempotency`
+- `20261206101500 atomic_subscription_payment_activation`
 
-The two campaign migrations were applied directly to the linked Supabase project. Keep their SQL source under version control before recreating the project from scratch.
+The initial two campaign migrations were applied directly to the linked Supabase project; their original SQL source still needs to be checked into version control. The atomic payment activation RPC migration is checked in under `supabase/migrations/`.
 
 ## Payment activation
 
