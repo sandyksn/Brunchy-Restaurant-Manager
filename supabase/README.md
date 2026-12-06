@@ -1,0 +1,32 @@
+# Brunchy Restaurant Manager — Supabase campaign backend
+
+Project ref: `qdvxjqebpheikvzxtbel` (ap-south-1)
+
+## Deployed Edge Functions
+
+- `bootstrap-owner` v1 — JWT-protected first-owner bootstrap. Only the verified email `s91gupta@gmail.com` can create/update the owner staff profile.
+- `manage-campaigns` v2 — JWT + active staff role checks; syncs local menu items, creates versioned campaigns and eligible-item snapshots, issues QR subscriptions in pending-payment state, lists campaigns/subscriptions, and redeems passes through the server RPC.
+- `redeem-subscription` v2 — JWT + active staff role checks; hashes QR tokens and calls the database redemption RPC.
+
+All service-role operations remain inside Edge Functions. The Android app contains only the Supabase publishable key.
+
+## Applied database migrations
+
+- `20261205085738 brunchy_v6_pos_schema`
+- `20261205085802 harden_token_function_search_path`
+- `20261205085857 owner_profit_loss_expenses`
+- `20261206061936 campaign_subscription_redemption_foundation`
+- `20261206061947 fix_redemption_rpc_idempotency`
+
+The two campaign migrations were applied directly to the linked Supabase project. Keep their SQL source under version control before recreating the project from scratch.
+
+## Payment activation
+
+Subscriptions issued by `manage-campaigns` are deliberately created with `payment_status=pending` and `status=pending_payment`. The database redemption RPC refuses to redeem them until a verified/complimentary payment status and active status are set by a trusted server-side payment flow. Do not change this from the mobile client. Razorpay checkout/webhook activation still requires the merchant's server credentials and webhook configuration.
+
+## App behavior
+
+- Cloud owner sign-in uses email OTP and persists the Supabase session using Android SecureStore.
+- Campaign creation syncs the local menu to Supabase, then stores campaign terms and eligible item snapshots server-side.
+- QR token is shown once to the operator; only its SHA-256 hash is stored in the database.
+- Cloud QR redemption requires an authenticated staff session and an internet connection. Offline redemption is intentionally blocked to prevent double-spend.
