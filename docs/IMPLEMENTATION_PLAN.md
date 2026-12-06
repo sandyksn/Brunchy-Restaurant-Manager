@@ -1,6 +1,6 @@
 # Brunchy Restaurant Manager — Implementation Plan
 
-Status: requirements baseline only. This repository currently has no application source code; this document does not claim that any feature is implemented.
+Status: active implementation. Android Expo/React Native source, a public website, Supabase backend and EAS project are present. Features below distinguish existing code from acceptance-tested behavior.
 
 ## Product target
 Build an Android-first restaurant operations app for Brunchy Restaurant. The Android APK is the required deliverable. A separate public HTTPS customer menu may be deployed later for QR access; it is not a replacement for the APK.
@@ -65,14 +65,21 @@ Build an Android-first restaurant operations app for Brunchy Restaurant. The And
 
 ## Delivery phases and acceptance gates
 ### Phase 0 — Source and project recovery
-- Obtain the actual Expo/React Native project source.
-- Inspect package manifest, Expo config, EAS config, app identifiers, dependencies, Git history and secret-handling files.
-- Confirm Expo project linkage and Android application ID. Do not guess SDK version or create a build from an empty repository.
-- Gate: source tree and build configuration are present and reviewed.
+- [x] Expo/React Native source and existing public website inspected.
+- [x] Package manifest, Expo config, EAS config, app identifiers, dependencies, Git history and secret handling reviewed.
+- [x] Expo project linkage and Android application ID confirmed.
+- Gate: source tree and build configuration are present and reviewed — passed.
 
-### Phase 1 — Foundation
-- App navigation, theme, authentication, roles/permissions, local database, migrations, backup and audit events.
-- Gate: Admin and restricted Staff accounts demonstrate correct access boundaries.
+### Phase 1 — Foundation (in progress)
+- [x] Preserve current Android feature set and develop on `feat/phase1-custom-erp`.
+- [x] Add local offline-first cloud sync outbox for completed POS sales.
+- [x] Add idempotent cloud order ID, payment ledger and sync event schema.
+- [x] Add authenticated `sync-pos-order` Edge Function; service-role RPC checks active staff profile and only grants RPC execution to service role.
+- [x] Add authenticated read-only `manager-dashboard` Edge Function and web dashboard page.
+- [ ] Validate owner magic-link login and actual order sync with a real owner session.
+- [ ] Complete Android build and device smoke test.
+- [ ] Extend outbox to menu, inventory, expenses, customers and staff changes.
+- Gate: Admin and restricted Staff accounts demonstrate correct access boundaries; sales sync is idempotent and survives offline/reconnect.
 
 ### Phase 2 — Menu and POS
 - Categories, items, variants, modifiers, availability, cart, order types, discounts, bill totals and payment ledger.
