@@ -24,6 +24,8 @@ async function render(){
  const {data:{session}}=await client.auth.getSession();
  $("login").classList.toggle("hidden",!!session);$("dashboard").classList.toggle("hidden",!session);
  if(!session)return;
+ $("dataStatus").textContent="Checking staff access…";
+ if(session.user.email?.toLowerCase()==="s91gupta@gmail.com"){const {error:bootstrapError}=await client.functions.invoke("bootstrap-owner");if(bootstrapError){$("dataStatus").textContent="Owner profile setup failed: "+bootstrapError.message;$("dataStatus").className="error";return;}}
  $("dataStatus").textContent="Loading cloud sales…";
  const {data,error}=await client.functions.invoke("manager-dashboard");
  if(error||!data?.ok){$("dataStatus").textContent=error?.message||data?.error||"Could not load dashboard";$("dataStatus").className="error";return;}
@@ -32,7 +34,7 @@ async function render(){
  $("dataStatus").textContent="Showing latest "+data.orders.length+" synced orders";$("dataStatus").className="success";
  $("orderList").innerHTML=data.orders.map(o=>'<article class="order"><h3>Order '+escapeHtml(o.id.slice(0,8))+' · '+money(o.total_amount)+'</h3><div class="muted">'+escapeHtml(new Date(o.created_at).toLocaleString("en-IN"))+' · '+escapeHtml(o.customer_name)+' · '+escapeHtml(o.phone)+'</div><p>'+((o.order_items||[]).map(i=>escapeHtml(i.item_name)+' × '+escapeHtml(i.quantity)).join(' · '))+'</p><span class="pill">'+escapeHtml(o.status)+'</span><span class="pill">'+escapeHtml(o.payment_status)+'</span></article>').join("")||'<p class="muted">No cloud orders synced yet.</p>';
 }
-$("send").onclick=async()=>{const email=$("email").value.trim();if(!email){$("loginStatus").textContent="Enter your staff email.";return;} $("send").disabled=true;$("loginStatus").textContent="Sending secure sign-in link…";const redirectTo=location.href.split("#")[0];const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo}});$("loginStatus").textContent=error?error.message:"Sign-in link sent. Open it on this device to return to this dashboard.";$("loginStatus").className=error?"error":"success";$("send").disabled=false;};
+$("send").onclick=async()=>{const email=$("email").value.trim();if(!email){$("loginStatus").textContent="Enter your staff email.";return;} $("send").disabled=true;$("loginStatus").textContent="Sending secure sign-in link…";const redirectTo=location.origin+location.pathname;const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo}});$("loginStatus").textContent=error?error.message:"Sign-in link sent. Open it on this device to return to this dashboard.";$("loginStatus").className=error?"error":"success";$("send").disabled=false;};
 $("refresh").onclick=render;$("logout").onclick=async()=>{await client.auth.signOut();await render();};
 client.auth.onAuthStateChange(()=>{setTimeout(render,0);});render();
 </script></body></html>
