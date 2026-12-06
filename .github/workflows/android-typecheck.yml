@@ -1,0 +1,28 @@
+name: Android TypeScript validation
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-typecheck.yml"
+  push:
+    branches: ["feat/phase1-custom-erp"]
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-typecheck.yml"
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: android-app/package.json
+      - name: Install dependencies
+        working-directory: android-app
+        run: npm install --no-package-lock
+      - name: TypeScript check
+        working-directory: android-app
+        run: npm run typecheck
