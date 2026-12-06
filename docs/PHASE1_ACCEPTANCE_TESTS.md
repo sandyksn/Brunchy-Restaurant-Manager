@@ -3,6 +3,7 @@
 ## Delivered in this Phase 1 slice
 
 - Android local SQLite outbox for completed POS sales.
+- Explicit Home-screen menu sync plus automatic menu sync after dish, combo and availability changes when a cloud session is active.
 - Stable client-generated order event ID and retry-safe cloud delivery.
 - Additive Supabase order schema: client order ID, payment ledger and sync event audit.
 - Service-role-only record_pos_order RPC with active staff-profile guard.
@@ -32,9 +33,10 @@ The SQL authorization negative test is stored in supabase/tests/pos_order_cloud_
 1. Sign in on Android with the verified owner email link; confirm bootstrap-owner creates an active owner profile.
 2. Complete a small test sale while online; verify one cloud order, its items and payment rows appear in Supabase.
 3. Repeat the sync action; verify the same client_order_id does not create a second order.
-4. Complete a test sale offline; confirm it remains in the local outbox, reconnect and sync it once.
-5. Sign in to manager.html; verify owner can view recent orders and a cashier/staff account cannot access the manager dashboard.
-6. Restore a local backup to a test device/database and verify menu/orders/stock remain readable.
+4. Sign in and use Sync Menu to Cloud; change one test dish price and confirm the server menu snapshot updates.
+5. Complete a test sale offline; confirm it remains in the local outbox, reconnect and sync it once.
+6. Sign in to manager.html; verify owner can view recent orders and a cashier/staff account cannot access the manager dashboard.
+7. Restore a local backup to a test device/database and verify menu/orders/stock remain readable.
 
 Do not use real customer data for acceptance tests. Use a clearly identified test order and remove it only through an approved test-data cleanup process.
 
