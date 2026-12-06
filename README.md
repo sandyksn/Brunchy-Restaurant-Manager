@@ -34,3 +34,13 @@ See [docs/IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md) for the approve
 
 ## Supabase Auth redirect allow-list
 Before using the web manager dashboard, add the deployed GitHub Pages URL ending in `/manager.html` to **Authentication → URL Configuration → Redirect URLs**. Keep the Android redirect `brunchy://auth/callback` as well. The public Supabase publishable key in client code is intended for public clients; service-role credentials are never placed in the app or website.
+
+
+## Phase 2 — Menu & POS
+
+- `pos.html` is an authenticated, online-only staff POS for desktop/tablet/mobile browsers. It uses the `pos-catalog` Edge Function for available menu items and `sync-pos-order` for idempotent sale creation.
+- Android POS adds menu search, category filters, editable cart quantities, remove-line controls, order types (dine-in/takeaway/pickup/delivery), table/address and order notes. Completed sales retain these fields locally and send them in the cloud sync payload.
+- Supabase catalog foundation adds menu categories, modifier groups/options and item-to-modifier-group links. Modifier configuration UI and modifier price capture are planned for the next Phase 2 increment; no modifier options are seeded automatically.
+- Web POS requires an internet connection. Android remains the offline-first POS. Payment methods are recorded as cash/UPI/card split allocations; no online payment gateway is enabled by this work.
+- Tax defaults to 0 and remains unconfigured until the owner/accountant confirms applicable settings.
+- After GitHub Pages deployment, add `https://sandyksn.github.io/Brunchy-Restaurant-Manager/pos.html` to Supabase Auth Redirect URLs.
