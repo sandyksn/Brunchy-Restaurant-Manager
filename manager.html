@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10233f"><title>Brunchy Manager Dashboard</title>
+<style>
+:root{--navy:#10233f;--gold:#c99a3b;--cream:#f7f2e8;--ink:#172334;--muted:#718096;--line:#e7e0d4;--white:#fff}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{width:min(1100px,94%);margin:auto}.top{background:var(--navy);color:white;padding:18px 0}.brand{color:var(--gold);font-weight:900;letter-spacing:2px;font-size:22px}.sub{color:#d9c89e;font-size:12px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0;box-shadow:0 5px 20px #10233f0c}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.metric{background:var(--navy);color:white;border-radius:12px;padding:16px}.metric small{color:#d9c89e}.metric strong{display:block;font-size:25px;margin-top:6px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}input{padding:12px;border:1px solid var(--line);border-radius:9px;min-width:240px;max-width:100%}button{padding:12px 18px;border:0;border-radius:24px;background:var(--navy);color:white;font-weight:750;cursor:pointer}button.alt{background:var(--gold);color:var(--navy)}button:disabled{opacity:.5}.muted{color:var(--muted)}.hidden{display:none!important}.order{padding:14px 0;border-bottom:1px solid var(--line)}.order:last-child{border:0}.order h3{margin:0 0 4px;color:var(--navy)}.pill{display:inline-block;border-radius:20px;background:#f1eadb;padding:3px 9px;font-size:12px;margin-right:5px}.error{color:#9c2c2c}.success{color:#28633b}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:13px}@media(max-width:650px){.grid{grid-template-columns:1fr}.row input{width:100%}}
+</style></head><body>
+<header class="top"><div class="wrap"><div class="brand">BRUNCHY</div><div class="sub">RESTAURANT MANAGER · SECURE CLOUD DASHBOARD</div></div></header>
+<main class="wrap">
+<section id="login" class="card"><h1>Owner / Manager Sign In</h1><p class="muted">Sign in using the approved Brunchy staff email. A secure sign-in link will be sent to your inbox.</p><div class="row"><input id="email" type="email" value="s91gupta@gmail.com" autocomplete="email" aria-label="Email address"><button class="alt" id="send">Send Sign-In Link</button></div><p id="loginStatus" class="muted" role="status"></p></section>
+<section id="dashboard" class="hidden">
+<div class="card row" style="justify-content:space-between"><div><h1 id="welcome">Dashboard</h1><p class="muted">Latest synced POS sales · read-only view</p></div><div class="row"><button id="refresh">Refresh</button><button id="logout">Sign Out</button></div></div>
+<div class="grid"><div class="metric"><small>SALES · LAST 30 DAYS</small><strong id="sales">₹0.00</strong></div><div class="metric"><small>PAID ORDERS · LAST 30 DAYS</small><strong id="orders30">0</strong></div><div class="metric"><small>ORDERS RETURNED</small><strong id="ordersCount">0</strong></div></div>
+<div class="card"><h2>Recent Orders</h2><p id="dataStatus" class="muted" role="status">Loading…</p><div id="orderList"></div></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://qdvxjqebpheikvzxtbel.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function render(){
+ const {data:{session}}=await client.auth.getSession();
+ $("login").classList.toggle("hidden",!!session);$("dashboard").classList.toggle("hidden",!session);
+ if(!session)return;
+ $("dataStatus").textContent="Loading cloud sales…";
+ const {data,error}=await client.functions.invoke("manager-dashboard");
+ if(error||!data?.ok){$("dataStatus").textContent=error?.message||data?.error||"Could not load dashboard";$("dataStatus").className="error";return;}
+ $("welcome").textContent=(data.profile.displayName||"Manager")+" · "+data.profile.role;
+ $("sales").textContent=money(data.metrics.sales30d);$("orders30").textContent=data.metrics.orders30d;$("ordersCount").textContent=data.metrics.ordersReturned;
+ $("dataStatus").textContent="Showing latest "+data.orders.length+" synced orders";$("dataStatus").className="success";
+ $("orderList").innerHTML=data.orders.map(o=>'<article class="order"><h3>Order '+escapeHtml(o.id.slice(0,8))+' · '+money(o.total_amount)+'</h3><div class="muted">'+escapeHtml(new Date(o.created_at).toLocaleString("en-IN"))+' · '+escapeHtml(o.customer_name)+' · '+escapeHtml(o.phone)+'</div><p>'+((o.order_items||[]).map(i=>escapeHtml(i.item_name)+' × '+escapeHtml(i.quantity)).join(' · '))+'</p><span class="pill">'+escapeHtml(o.status)+'</span><span class="pill">'+escapeHtml(o.payment_status)+'</span></article>').join("")||'<p class="muted">No cloud orders synced yet.</p>';
+}
+$("send").onclick=async()=>{const email=$("email").value.trim();if(!email){$("loginStatus").textContent="Enter your staff email.";return;} $("send").disabled=true;$("loginStatus").textContent="Sending secure sign-in link…";const redirectTo=location.href.split("#")[0];const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo}});$("loginStatus").textContent=error?error.message:"Sign-in link sent. Open it on this device to return to this dashboard.";$("loginStatus").className=error?"error":"success";$("send").disabled=false;};
+$("refresh").onclick=render;$("logout").onclick=async()=>{await client.auth.signOut();await render();};
+client.auth.onAuthStateChange(()=>{setTimeout(render,0);});render();
+</script></body></html>
