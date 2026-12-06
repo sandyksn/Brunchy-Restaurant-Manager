@@ -6,7 +6,7 @@ on:
       - "android-app/**"
       - ".github/workflows/android-typecheck.yml"
   push:
-    branches: ["feat/phase1-custom-erp"]
+    branches: ["feat/phase1-custom-erp", "feat/phase2-menu-pos"]
     paths:
       - "android-app/**"
       - ".github/workflows/android-typecheck.yml"
@@ -21,6 +21,9 @@ jobs:
       - name: Install dependencies
         working-directory: android-app
         run: npm install --no-package-lock
+      - name: POS arithmetic tests
+        working-directory: android-app
+        run: npm run test:pos
       - name: TypeScript check
         working-directory: android-app
         run: npm run typecheck
