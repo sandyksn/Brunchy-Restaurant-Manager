@@ -81,9 +81,15 @@ Build an Android-first restaurant operations app for Brunchy Restaurant. The And
 - [ ] Extend outbox to menu, inventory, expenses, customers and staff changes.
 - Gate: Admin and restricted Staff accounts demonstrate correct access boundaries; sales sync is idempotent and survives offline/reconnect.
 
-### Phase 2 — Menu and POS
-- Categories, items, variants, modifiers, availability, cart, order types, discounts, bill totals and payment ledger.
-- Seed only verified Brunchy menu data; flag historical price conflicts for owner review.
+### Phase 2 — Menu and POS (implementation started)
+- [x] Add searchable/category-filtered Android POS menu and editable cart quantity controls.
+- [x] Add dine-in, takeaway, pickup and delivery selection, table/address and order notes to local sales and cloud sync.
+- [x] Add web staff POS at `pos.html` with authenticated catalog, cart, discounts, tax input (0 by default), split payments and idempotent cloud checkout.
+- [x] Add Supabase catalog foundation for categories and modifier groups/options.
+- [x] Strengthen cloud bill validation: subtotal - discount + tax must equal total; payment allocations must equal total.
+- [ ] Add Android/web modifier selection and variant grouping UI; existing portion/size entries remain separate menu items until owner approves consolidation.
+- [ ] Verify Brunchy menu data and resolve conflicting prices before replacing any seeded values.
+- [ ] Run Android and web sample-bill reconciliation, historical bill immutability and staff role acceptance tests.
 - Gate: sample bills reconcile exactly and historical bills remain unchanged after menu edits.
 
 ### Phase 3 — KOT and printer subsystem
