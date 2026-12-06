@@ -74,13 +74,14 @@ export default function App(){
    const data=await cloudCampaign({action:'issue_subscription',campaignId:selectedCampaignId,customerName:subCustomerName,customerPhone:subCustomerPhone});
    setIssuedToken(data.token);setPaymentUrl('');
    setSubCustomerName('');setSubCustomerPhone('');
+   let paymentLinkReady=false;
    try{
     const payment=await supabase.functions.invoke('create-subscription-payment',{body:{subscriptionId:data.subscriptionId}});
-    if(!payment.error&&payment.data?.paymentUrl)setPaymentUrl(payment.data.paymentUrl);
-    else Alert.alert('Pass pending payment','QR pass is created, but payment link is not ready. Configure Razorpay secrets in Supabase before collecting payment.');
-   }catch{Alert.alert('Pass pending payment','QR pass is created, but payment link is not ready. Configure Razorpay secrets in Supabase before collecting payment.');}
+    if(!payment.error&&payment.data?.paymentUrl){setPaymentUrl(payment.data.paymentUrl);paymentLinkReady=true;}
+   }catch{}
    await reloadCampaigns();
-   Alert.alert('Pass issued — payment pending','The QR is stored on the server. Redemption remains blocked until Razorpay confirms payment.');
+   Alert.alert(paymentLinkReady?'Pass issued — payment link ready':'Pass issued — payment setup pending',
+    paymentLinkReady?'Open the Razorpay link and complete payment. The QR becomes valid only after Razorpay confirms payment.':'QR is stored on the server, but the payment link is unavailable. Configure Razorpay secrets in Supabase. Redemption remains blocked.');
   }catch(e){Alert.alert('Subscription error',String(e));}
  }
  async function openQrScanner(){
