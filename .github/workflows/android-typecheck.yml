@@ -6,7 +6,7 @@ on:
       - "android-app/**"
       - ".github/workflows/android-typecheck.yml"
   push:
-    branches: ["feat/phase1-custom-erp", "feat/phase2-menu-pos", "feat/phase3-kot-printer", "feat/universal-printer-phase4"]
+    branches: ["feat/phase1-custom-erp", "feat/phase2-menu-pos", "feat/phase3-kot-printer", "feat/universal-printer-phase4", "release/prep-2027-01"]
     paths:
       - "android-app/**"
       - ".github/workflows/android-typecheck.yml"
