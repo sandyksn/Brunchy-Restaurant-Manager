@@ -98,11 +98,12 @@ Build an Android-first restaurant operations app for Brunchy Restaurant. The And
 - [x] Add KOT print and reprint actions, printer test page, profile enable/disable and print-job history.
 - [x] Preserve local bill PDF generation and Android share-sheet handoff for WhatsApp/customer sharing.
 - [x] Report system print-dialog handoff honestly; do not claim physical print success without device acknowledgement.
-- [ ] Add exact model-specific Bluetooth Classic/BLE, USB-host or LAN adapters after owner confirms printer model and connection.
+- [x] Add universal Android Print Service onboarding guidance for manufacturer services, Mopria/IPP and Android-supported USB/Wi-Fi printers.
+- [ ] Add exact model-specific Bluetooth Classic/BLE, USB-host or LAN ESC/POS adapters after a printer model is available for validation.
 - [ ] Verify copies, cutter, density, encoding, station routing and real paper output on physical hardware.
 - Gate: receipt and KOT tests pass on exact supported printer models; duplicate KOT test passes.
 
-### Phase 4 — Tables, reservations and kitchen workflow
+### Phase 4 — Tables, reservations and kitchen workflow (next implementation phase)
 - Floor plan, table status, reservation overlap warning, KOT queue, preparation states and table close.
 - Gate: complete dine-in lifecycle passes end-to-end.
 
