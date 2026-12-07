@@ -259,7 +259,7 @@ export default function App(){
  }
  async function signInOwnerWithPassword(){
   const email=ownerEmail.trim().toLowerCase();
-  if(!/^\\S+@\\S+\\.\\S+$/.test(email)||!ownerPassword){Alert.alert('Login details required','Enter your registered owner email and password.');return;}
+  if(!/^\S+@\S+\.\S+$/.test(email)||!ownerPassword){Alert.alert('Login details required','Enter your registered owner email and password.');return;}
   if(cloudBusy)return;
   setCloudBusy(true);
   try{
@@ -274,7 +274,7 @@ export default function App(){
  }
  async function sendPasswordReset(){
   const email=ownerEmail.trim().toLowerCase();
-  if(!/^\\S+@\\S+\\.\\S+$/.test(email)){Alert.alert('Invalid email','Enter your registered owner email first.');return;}
+  if(!/^\S+@\S+\.\S+$/.test(email)){Alert.alert('Invalid email','Enter your registered owner email first.');return;}
   if(cloudBusy)return;
   setCloudBusy(true);
   try{
