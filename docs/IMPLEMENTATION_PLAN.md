@@ -92,9 +92,15 @@ Build an Android-first restaurant operations app for Brunchy Restaurant. The And
 - [ ] Run Android and web sample-bill reconciliation, historical bill immutability and staff role acceptance tests.
 - Gate: sample bills reconcile exactly and historical bills remain unchanged after menu edits.
 
-### Phase 3 — KOT and printer subsystem
-- Printer profiles, connection adapters, station routing, test print, retry queue and reprint audit.
-- Gate: receipt and KOT tests pass on the exact supported printer models; duplicate KOT test passes.
+### Phase 3 — KOT and printer subsystem (implementation started)
+- [x] Add local receipt/hot-kitchen/beverage printer profiles with 58/80mm paper-width settings.
+- [x] Add idempotent print-job queue and explicit reprint IDs to prevent accidental duplicate KOT/receipt jobs.
+- [x] Add KOT print and reprint actions, printer test page, profile enable/disable and print-job history.
+- [x] Preserve local bill PDF generation and Android share-sheet handoff for WhatsApp/customer sharing.
+- [x] Report system print-dialog handoff honestly; do not claim physical print success without device acknowledgement.
+- [ ] Add exact model-specific Bluetooth Classic/BLE, USB-host or LAN adapters after owner confirms printer model and connection.
+- [ ] Verify copies, cutter, density, encoding, station routing and real paper output on physical hardware.
+- Gate: receipt and KOT tests pass on exact supported printer models; duplicate KOT test passes.
 
 ### Phase 4 — Tables, reservations and kitchen workflow
 - Floor plan, table status, reservation overlap warning, KOT queue, preparation states and table close.
