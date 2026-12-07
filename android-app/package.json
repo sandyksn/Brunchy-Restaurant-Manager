@@ -31,7 +31,9 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test:pos": "node --experimental-strip-types --test tests/posMath.test.mjs"
+    "test:pos": "node --experimental-strip-types --test tests/posMath.test.mjs",
+    "test:printer": "node --experimental-strip-types --test tests/printer.test.mjs",
+    "test": "npm run test:pos && npm run test:printer"
   },
   "private": true
 }
