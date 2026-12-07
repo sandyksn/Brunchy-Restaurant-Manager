@@ -32,5 +32,14 @@ GitHub Actions currently reports success for POS arithmetic tests, printer job k
 8. Verify print-job history shows handoff or failure and that failed jobs remain visible.
 9. Generate a bill PDF and share it to WhatsApp; verify the correct recipient and bill before tapping Send.
 
-## Hardware limitation
-The app currently hands print content to Android's system print dialog. It does not yet implement direct Bluetooth Classic/BLE, USB-host or LAN ESC/POS drivers. System dialog handoff is not a physical printer acknowledgement. Exact printer make/model, firmware, transport and paper width are required before selecting and validating a direct adapter.
+## Universal Android printer setup
+The default route is Android's system print framework. It can work with printers exposed by an installed Android Print Service, including supported manufacturer services, Mopria/IPP, network printers and Android-supported USB printers.
+
+1. Install the printer manufacturer's Android app or a compatible service such as Mopria Print Service.
+2. Connect the printer using the method supported by that printer (same Wi-Fi network, Android Bluetooth pairing, or supported USB/OTG).
+3. Enable the service in Android Settings → Printing (the exact menu label varies by Android version and manufacturer).
+4. Open Brunchy → Printer → Test Print.
+5. Select the detected printer in the Android print dialog and confirm that paper physically prints.
+
+## Compatibility limitation
+This is the broadest generic Android path, not a guarantee for every printer. ESC/POS-only Bluetooth Classic/BLE, USB-host and raw TCP/LAN thermal printers may not appear in Android Print Services. Those require dedicated model/protocol adapters and physical testing. Because no printer is currently available, no direct thermal transport can honestly be marked hardware-verified. A print-dialog handoff is not proof of physical output.
