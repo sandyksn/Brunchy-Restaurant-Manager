@@ -1,6 +1,9 @@
 name: Brunchy Restaurant Manager - Free Android APK
 
 on:
+  push:
+    branches:
+      - build-copy/codemagic-2026-12-08
   workflow_dispatch:
 
 permissions:
