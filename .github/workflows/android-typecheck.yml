@@ -6,7 +6,7 @@ on:
       - "android-app/**"
       - ".github/workflows/android-typecheck.yml"
   push:
-    branches: ["feat/phase1-custom-erp", "feat/phase2-menu-pos", "feat/phase3-kot-printer"]
+    branches: ["feat/phase1-custom-erp", "feat/phase2-menu-pos", "feat/phase3-kot-printer", "feat/universal-printer-phase4"]
     paths:
       - "android-app/**"
       - ".github/workflows/android-typecheck.yml"
@@ -27,6 +27,9 @@ jobs:
       - name: Printer queue tests
         working-directory: android-app
         run: npm run test:printer
+      - name: Reservation overlap tests
+        working-directory: android-app
+        run: npm run test:tables
       - name: TypeScript check
         working-directory: android-app
         run: npm run typecheck
