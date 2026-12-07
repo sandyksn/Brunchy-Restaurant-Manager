@@ -1,0 +1,35 @@
+name: Android TypeScript validation
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-typecheck.yml"
+  push:
+    branches: ["feat/phase1-custom-erp", "feat/phase2-menu-pos", "feat/phase3-kot-printer", "feat/universal-printer-phase4", "release/prep-2027-01"]
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-typecheck.yml"
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: android-app
+        run: npm install --no-package-lock
+      - name: POS arithmetic tests
+        working-directory: android-app
+        run: npm run test:pos
+      - name: Printer queue tests
+        working-directory: android-app
+        run: npm run test:printer
+      - name: Reservation overlap tests
+        working-directory: android-app
+        run: npm run test:tables
+      - name: TypeScript check
+        working-directory: android-app
+        run: npm run typecheck

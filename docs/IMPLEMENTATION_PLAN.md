@@ -1,6 +1,6 @@
 # Brunchy Restaurant Manager — Implementation Plan
 
-Status: requirements baseline only. This repository currently has no application source code; this document does not claim that any feature is implemented.
+Status: active implementation. Android Expo/React Native source, a public website, Supabase backend and EAS project are present. Features below distinguish existing code from acceptance-tested behavior.
 
 ## Product target
 Build an Android-first restaurant operations app for Brunchy Restaurant. The Android APK is the required deliverable. A separate public HTTPS customer menu may be deployed later for QR access; it is not a replacement for the APK.
@@ -65,26 +65,51 @@ Build an Android-first restaurant operations app for Brunchy Restaurant. The And
 
 ## Delivery phases and acceptance gates
 ### Phase 0 — Source and project recovery
-- Obtain the actual Expo/React Native project source.
-- Inspect package manifest, Expo config, EAS config, app identifiers, dependencies, Git history and secret-handling files.
-- Confirm Expo project linkage and Android application ID. Do not guess SDK version or create a build from an empty repository.
-- Gate: source tree and build configuration are present and reviewed.
+- [x] Expo/React Native source and existing public website inspected.
+- [x] Package manifest, Expo config, EAS config, app identifiers, dependencies, Git history and secret handling reviewed.
+- [x] Expo project linkage and Android application ID confirmed.
+- Gate: source tree and build configuration are present and reviewed — passed.
 
-### Phase 1 — Foundation
-- App navigation, theme, authentication, roles/permissions, local database, migrations, backup and audit events.
-- Gate: Admin and restricted Staff accounts demonstrate correct access boundaries.
+### Phase 1 — Foundation (in progress)
+- [x] Preserve current Android feature set and develop on `feat/phase1-custom-erp`.
+- [x] Add local offline-first cloud sync outbox for completed POS sales.
+- [x] Add idempotent cloud order ID, payment ledger and sync event schema.
+- [x] Add authenticated `sync-pos-order` Edge Function; service-role RPC checks active staff profile and only grants RPC execution to service role.
+- [x] Add authenticated read-only `manager-dashboard` Edge Function and web dashboard page.
+- [ ] Validate owner magic-link login and actual order sync with a real owner session.
+- [ ] Complete Android build and device smoke test.
+- [ ] Extend outbox to menu, inventory, expenses, customers and staff changes.
+- Gate: Admin and restricted Staff accounts demonstrate correct access boundaries; sales sync is idempotent and survives offline/reconnect.
 
-### Phase 2 — Menu and POS
-- Categories, items, variants, modifiers, availability, cart, order types, discounts, bill totals and payment ledger.
-- Seed only verified Brunchy menu data; flag historical price conflicts for owner review.
+### Phase 2 — Menu and POS (implementation started)
+- [x] Add searchable/category-filtered Android POS menu and editable cart quantity controls.
+- [x] Add dine-in, takeaway, pickup and delivery selection, table/address and order notes to local sales and cloud sync.
+- [x] Add web staff POS at `pos.html` with authenticated catalog, cart, discounts, tax input (0 by default), split payments and idempotent cloud checkout.
+- [x] Add Supabase catalog foundation for categories and modifier groups/options.
+- [x] Strengthen cloud bill validation: subtotal - discount + tax must equal total; payment allocations must equal total.
+- [ ] Add Android/web modifier selection and variant grouping UI; existing portion/size entries remain separate menu items until owner approves consolidation.
+- [ ] Verify Brunchy menu data and resolve conflicting prices before replacing any seeded values.
+- [ ] Run Android and web sample-bill reconciliation, historical bill immutability and staff role acceptance tests.
 - Gate: sample bills reconcile exactly and historical bills remain unchanged after menu edits.
 
-### Phase 3 — KOT and printer subsystem
-- Printer profiles, connection adapters, station routing, test print, retry queue and reprint audit.
-- Gate: receipt and KOT tests pass on the exact supported printer models; duplicate KOT test passes.
+### Phase 3 — KOT and printer subsystem (implementation started)
+- [x] Add local receipt/hot-kitchen/beverage printer profiles with 58/80mm paper-width settings.
+- [x] Add idempotent print-job queue and explicit reprint IDs to prevent accidental duplicate KOT/receipt jobs.
+- [x] Add KOT print and reprint actions, printer test page, profile enable/disable and print-job history.
+- [x] Preserve local bill PDF generation and Android share-sheet handoff for WhatsApp/customer sharing.
+- [x] Report system print-dialog handoff honestly; do not claim physical print success without device acknowledgement.
+- [x] Add universal Android Print Service onboarding guidance for manufacturer services, Mopria/IPP and Android-supported USB/Wi-Fi printers.
+- [ ] Add exact model-specific Bluetooth Classic/BLE, USB-host or LAN ESC/POS adapters after a printer model is available for validation.
+- [ ] Verify copies, cutter, density, encoding, station routing and real paper output on physical hardware.
+- Gate: receipt and KOT tests pass on exact supported printer models; duplicate KOT test passes.
 
-### Phase 4 — Tables, reservations and kitchen workflow
-- Floor plan, table status, reservation overlap warning, KOT queue, preparation states and table close.
+### Phase 4 — Tables, reservations and kitchen workflow (implementation started)
+- [x] Add local table master with capacity and available/occupied/reserved/cleaning status.
+- [x] Add reservation records with customer, party size, duration, optional table assignment and notes.
+- [x] Reject overlapping reservations for the same table and reject party sizes above table capacity.
+- [x] Add Android Tables screen for table status, reservation creation, seating, cancellation and completion.
+- [ ] Connect POS dine-in orders to table lifecycle and auto-update occupancy on bill close.
+- [ ] Add floor-plan layout, reservation reminders and stronger role/permission acceptance tests.
 - Gate: complete dine-in lifecycle passes end-to-end.
 
 ### Phase 5 — Inventory, reports and customers
