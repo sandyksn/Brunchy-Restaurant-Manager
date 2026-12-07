@@ -12,7 +12,11 @@
       "permissions": [
         "VIBRATE",
         "CAMERA"
-      ]
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#641C22"
+      }
     },
     "plugins": [
       "expo-sqlite",
@@ -23,6 +27,7 @@
       "eas": {
         "projectId": "537cdc32-1ab7-480c-bd45-eabdd9f3083d"
       }
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }
