@@ -1,0 +1,28 @@
+workflows:
+  brunchy-android-apk:
+    name: Brunchy Restaurant Manager - Android APK
+    max_build_duration: 120
+    instance_type: linux_x2
+    working_directory: android-app
+    environment:
+      node: v22.13.1
+    scripts:
+      - name: Install JavaScript dependencies
+        script: npm install
+      - name: Generate Android native project
+        script: npx expo prebuild --platform android --non-interactive
+      - name: Configure Android SDK path
+        script: echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/android-app/android/local.properties"
+      - name: Build Android release APK
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+    artifacts:
+      - android-app/android/app/build/outputs/apk/release/*.apk
+      - android-app/android/app/build/outputs/apk/debug/*.apk
+    publishing:
+      email:
+        notify:
+          success: true
+          failure: true
