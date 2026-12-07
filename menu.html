@@ -12,54 +12,45 @@
 <footer>© Brunchy Restaurant · Padrauna, Kushinagar · <a href="index.html">Home</a></footer>
 <script>
 const menuData=[
-{cat:"☕ Tea & Coffee",items:[["Kulhad Tea","₹15",15],["Lemon Tea","₹30",30],["Coffee","₹40",40],["Black Coffee","₹40",40],["Café Special Tea","₹50",50],["Cold Coffee","₹80",80]]},
-{cat:"🍹 Mojitos",items:[["Lemon Soda Mojito","₹80",80],["Strawberry Mojito","₹100",100],["Blackberry Mojito","₹100",100],["Blue Lagoon Mojito","₹100",100],["Orange Mojito","₹100",100],["Green Apple Mojito","₹100",100],["Mango Mojito","₹100",100]]},
-{cat:"🥤 Cold Drinks & Shakes",items:[["Cold Drink","₹25",25],["Lemon Chia Drink","₹30",30],["Lassi","₹60",60],["KitKat Shake","₹80",80],["Oreo Shake","₹80",80],["Banana Shake","₹80",80]]},
-{cat:"🍔 Burgers",items:[["Veg Burger","₹30",30],["Fully Loaded Burger","₹40",40],["Paneer Burger","₹50",50],["King Burger","₹60",60],["Veg Cheese Burger","₹70",70],["Chicken Burger","₹90",90],["Chicken Cheese Burger","₹100",100]]},
-{cat:"🥪 Sandwiches",items:[["Bun Maska","₹30",30],["Grilled Sandwich","₹50",50],["Double Layered Grilled Sandwich","₹90",90],["Cheesy Paneer Sandwich","₹100",100]]},
-{cat:"🌯 Rolls",items:[["Spring Roll","Half ₹35 / Full ₹60",35,[["Half",35],["Full",60]]],["Veg Roll","Half ₹60 / Full ₹110",60,[["Half",60],["Full",110]]],["Egg Roll","Half ₹70 / Full ₹130",70,[["Half",70],["Full",130]]],["Paneer Roll","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Chicken Roll","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]]]},
-{cat:"🥟 Momos",items:[["Veg Momos","Half ₹30 / Full ₹60",30,[["Half",30],["Full",60]]],["Veg Crispy / Fried Momos","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]],["Chicken Momos","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Paneer Momos","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Chicken Crispy / Fried Momos","Half ₹60 / Full ₹120",60,[["Half",60],["Full",120]]],["Paneer Crispy / Fried Momos","Half ₹60 / Full ₹120",60,[["Half",60],["Full",120]]]]},
-{cat:"🍟 Snacks & Starters",items:[["French Fries","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Veg Manchurian","Half ₹60 / Full ₹120",60,[["Half",60],["Full",120]]],["Chilli Paneer","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]]]},
-{cat:"🍲 Soups",items:[["Veg Soup","₹50",50],["Veg Manchow Soup","₹70",70],["Hot & Sour Soup","₹70",70],["Egg Soup","₹80",80],["Sweet Corn Soup","₹80",80],["Chicken Soup","₹100",100]]},
-{cat:"🍕 Pizza",items:[["Margherita Pizza","Regular ₹150 / Large ₹250",150,[["Regular",150],["Large",250]]],["Cheese & Corn Pizza","Regular ₹150 / Large ₹250",150,[["Regular",150],["Large",250]]],["Cheese & Onion Pizza","Regular ₹150 / Large ₹250",150,[["Regular",150],["Large",250]]],["Cheese & Tomato Pizza","Regular ₹150 / Large ₹250",150,[["Regular",150],["Large",250]]],["Cheese & Capsicum Pizza","Regular ₹150 / Large ₹250",150,[["Regular",150],["Large",250]]],["Cheese & Paneer Pizza","Regular ₹200 / Large ₹300",200,[["Regular",200],["Large",300]]],["Peppy Paneer Pizza","Regular ₹200 / Large ₹350",200,[["Regular",200],["Large",350]]],["Farmhouse Pizza","Regular ₹200 / Large ₹350",200,[["Regular",200],["Large",350]]],["Chicken Delight Pizza","Regular ₹250 / Large ₹350",250,[["Regular",250],["Large",350]]],["Brunchy Special Pizza","Regular ₹300 / Large ₹400",300,[["Regular",300],["Large",400]]]]},
-{cat:"🍚 Rice",items:[["Plain Rice","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Jeera Rice","Half ₹60 / Full ₹120",60,[["Half",60],["Full",120]]],["Veg Fried Rice","Half ₹70 / Full ₹140",70,[["Half",70],["Full",140]]],["Paneer Fried Rice","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Chicken Fried Rice","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Egg Fried Rice","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]]]},
-{cat:"🍜 Noodles",items:[["Veg Noodles","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Special Noodles","Half ₹70 / Full ₹130",70,[["Half",70],["Full",130]]],["Schezwan Noodles","Half ₹70 / Full ₹140",70,[["Half",70],["Full",140]]],["Egg Noodles","Half ₹80 / Full ₹160",80,[["Half",80],["Full",160]]],["Paneer Noodles","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Chicken Noodles","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]]]},
-{cat:"🍝 Maggi & Pasta",items:[["Plain Maggi","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]],["Veg Maggi","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Veg Pasta","Half ₹70 / Full ₹140",70,[["Half",70],["Full",140]]],["White Sauce Pasta","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Pasta in Hot Sauce","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]]]},
-{cat:"🥘 Manchurian",items:[["Veg Manchurian","Half ₹60 / Full ₹120",60,[["Half",60],["Full",120]]],["Paneer Manchurian","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Chicken Manchurian","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]]]},
-{cat:"🍳 Egg Specials",items:[["Boiled Egg","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]],["Fried Egg / Poached Egg","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]],["Egg Omelette","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]]]},
-{cat:"🍗 Chicken Specials",items:[["Chicken Chawal","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Chicken Biryani","Half ₹120 / Full ₹240",120,[["Half",120],["Full",240]]],["Leg Kebab","Half ₹120 / Full ₹240",120,[["Half",120],["Full",240]]],["Chicken Fried","Half ₹200 / Full ₹400",200,[["Half",200],["Full",400]]]]}
+{cat:"☕ Tea & Coffee",items:[["Kulhad Tea","₹15",15],["Lemon Tea","₹30",30],["Café Special Tea","₹50",50],["Coffee","₹40",40],["Black Coffee","₹40",40],["Cold Coffee","₹100",100]]},
+{cat:"🥤 Cold Drinks & Shakes",items:[["Cold Drink","₹25",25],["Lassi","₹60",60],["Banana Shake","₹80",80],["Lemon Chia Drink","₹30",30]]},
+{cat:"🍹 Mojitos",items:[["Strawberry Mojito","₹100",100],["Blackberry Mojito","₹100",100],["Blue Lagoon Mojito","₹100",100],["Orange Mojito","₹100",100],["Green Apple Mojito","₹100",100],["Lemon Soda Mojito","₹80",80],["Mango Mojito","₹100",100]]},
+{cat:"🍔 Burgers",items:[["Veg Burger","₹30",30],["Paneer Burger","₹50",50],["King Burger","₹60",60],["Veg Cheese Burger","₹70",70],["Chicken Burger","₹90",90],["Chicken Cheese Burger","₹100",100],["Fully Loaded Burger","₹40",40]]},
+{cat:"🥟 Momos",items:[["Veg Momos","Half ₹30 / Full ₹60",30,[["Half",30],["Full",60]]],["Chicken Momos","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Paneer Momos","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Veg Fried Momos","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]],["Chicken Fried Momos","Half ₹60 / Full ₹120",60,[["Half",60],["Full",120]]],["Paneer Fried Momos","Half ₹60 / Full ₹120",60,[["Half",60],["Full",120]]]]},
+{cat:"🍕 Pizza",items:[["Margherita Pizza","Regular ₹150 / Large ₹250",150,[["Regular",150],["Large",250]]],["Cheese & Corn Pizza","Regular ₹150 / Large ₹250",150,[["Regular",150],["Large",250]]],["Cheese & Onion Pizza","Regular ₹150 / Large ₹250",150,[["Regular",150],["Large",250]]],["Cheese & Capsicum Pizza","Regular ₹150 / Large ₹250",150,[["Regular",150],["Large",250]]],["Cheese & Paneer Pizza","Regular ₹200 / Large ₹300",200,[["Regular",200],["Large",300]]],["Starter Pizza","₹99",99],["All in One Pizza","Regular ₹250 / Large ₹350",250,[["Regular",250],["Large",350]]]]},
+{cat:"🍜 Noodles",items:[["Veg Chowmein","Half ₹80 / Full ₹160",80,[["Half",80],["Full",160]]],["Special Noodles","Half ₹70 / Full ₹130",70,[["Half",70],["Full",130]]],["Schezwan Noodles","Half ₹80 / Full ₹160",80,[["Half",80],["Full",160]]]]},
+{cat:"🍝 Maggi",items:[["Plain Maggi","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]]]},
+{cat:"🍚 Rice",items:[["Plain Rice","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Veg Fried Rice","Half ₹60 / Full ₹120",60,[["Half",60],["Full",120]]],["Paneer Fried Rice","Half ₹80 / Full ₹160",80,[["Half",80],["Full",160]]],["Chicken Fried Rice","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Egg Fried Rice","Half ₹80 / Full ₹160",80,[["Half",80],["Full",160]]]]},
+{cat:"🍝 Pasta",items:[["Veg Pasta","Half ₹70 / Full ₹140",70,[["Half",70],["Full",140]]],["Pasta in Hot Sauce","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Masala Pasta","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]]]},
+{cat:"🌯 Rolls",items:[["Spring Roll","Half ₹35 / Full ₹60",35,[["Half",35],["Full",60]]],["Veg Roll","Half ₹60 / Full ₹110",60,[["Half",60],["Full",110]]]]},
+{cat:"🍟 Snacks & Starters",items:[["French Fries","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Chilli Paneer","₹100",100]]},
+{cat:"🥘 Manchurian",items:[["Veg Manchurian","Half ₹60 / Full ₹120",60,[["Half",60],["Full",120]]]]},
+{cat:"🍲 Soups",items:[["Veg Soup","₹50",50],["Veg Manchow Soup","₹70",70],["Hot & Sour Soup","₹70",70],["Chicken Soup","₹100",100],["Sweet Corn Soup","₹80",80],["Egg Soup","₹80",80]]},
+{cat:"🍳 Egg Specials",items:[["Boiled Egg","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]],["Fried Egg / Poached Egg","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]],["Egg Omelette","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]]]}
 ];
 const combos=[
-["Mini Burger Combo","Veg Burger + French Fries (Half) + Cold Drink","₹105 + Tea Free",105],
-["Momo Snack Combo","Veg Momos (Half) + French Fries (Half) + Cold Drink","₹105 + Tea Free",105],
-["Brunchy Mini Feast","Veg Burger + Plain Maggi (Half) + Veg Momos (Half) + Cold Drink","₹125 + Tea Free",125],
-["Cheese Lover Mini Combo","Veg Cheese Burger + Veg Momos (Half) + Cold Drink","₹125 + Tea Free",125],
-["Crispy Snack Combo","Veg Crispy/Fried Momos (Half) + French Fries (Half) + Cold Drink","₹115 + Tea Free",115],
-["Burger Date (2 Persons)","2 Veg Burgers + French Fries (Full) + 2 Cold Drinks","₹189 (10% off included)",189],
-["Momo Love (2 Persons)","Veg Momos (Full) + French Fries (Full) + 2 Cold Drinks","₹189 (10% off included)",189],
-["Pizza Date (2 Persons)","Medium Pizza + French Fries (Full) + 2 Cold Drinks","₹360 (10% off included)",360],
-["Friends Pizza Feast (3 Persons)","Cheese & Corn Pizza (Large) + Veg Pasta (Full) + French Fries (Full) + 3 Cold Drinks","₹508.50",508.5],
-["Chinese Friends Combo (3 Persons)","Chicken Biryani (Full) + Chicken Noodles (Full) + Veg Manchurian (Full) + 3 Cold Drinks","₹571.50",571.5],
-["Family Feast (4 Persons)","Brunchy Special Pizza (Large) + Chicken Fried Rice (Full) + French Fries (Full) + 4 Cold Drinks","₹720",720],
-["Friends Grand Feast (5 Persons)","Brunchy Special Pizza (Large) + Chicken Biryani (Full) + Paneer Manchurian (Full) + French Fries (Full) + 5 Cold Drinks","₹958.50",958.5],
-["Royal Family Feast (5 Persons)","Brunchy Special Pizza (Large) + Chicken Delight Pizza (Large) + Chicken Biryani (Full) + Paneer Manchurian (Full) + 5 Cold Drinks","₹1,117.75",1117.75],
-["Brunchy Mega Feast (6 Persons)","Brunchy Special Pizza (Large) + Chicken Delight Pizza (Large) + Chicken Biryani (Full) + Chicken Fried (Full) + Paneer Manchurian (Full) + 6 Cold Drinks","₹1,479",1479],
-["Brunchy Celebration Feast (8 Persons)","Brunchy Special Pizza (Large) + Chicken Delight Pizza (Large) + Chicken Biryani (Full) × 2 + Chicken Fried (Full) + Paneer Manchurian (Full) + Chicken Noodles (Full) + French Fries (Full) + 8 Cold Drinks","₹1,980.50",1980.5]
+["Couple Combo","A sharing combo for two","₹349",349],
+["Friends Combo","A tasty combo for friends","₹499",499],
+["Group Combo","A sharing feast for a group","₹699",699],
+["Family First Combo","A family-sized Brunchy treat","₹999",999],
+["Burger Date & Momo Combo","A date-night combo with burgers and momos","₹189",189]
 ];
 let cart=[];
 const menu=document.getElementById('menu'),filters=document.getElementById('filters');
-const foodPhotoSets=[
-  {match:['burger','fries','snack','roll'],url:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=420&q=82'},
-  {match:['pizza'],url:'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=420&q=82'},
-  {match:['momo'],url:'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=420&q=82'},
-  {match:['noodle','maggi'],url:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=420&q=82'},
-  {match:['tea','coffee','drink','mojito','shake','lassi'],url:'https://images.unsplash.com/photo-1513558161293-cdaf765edfd47?auto=format&fit=crop&w=420&q=82'},
-  {match:['rice','chicken','egg','soup','manchurian','pasta','paneer'],url:'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=420&q=82'}
-];
+const dishPhotoIds={
+"kulhad tea":"photo-1571934811356-5cc061b6821f","lemon tea":"photo-1556679343-c7306c1976bc","café special tea":"photo-1576092768241-dec231879fc3","coffee":"photo-1495474472287-4d71bcdd2085","black coffee":"photo-1507914372368-b2b085b925a1","cold coffee":"photo-1461023058943-07fcbe16d735","cold drink":"photo-1543255006-d6395b6f1171","lassi":"photo-1553909489-cd47e0ef937f","banana shake":"photo-1572490122747-3968b75cc699","lemon chia drink":"photo-1513558161293-cdaf765edfd47","mojito":"photo-1513558161293-cdaf765edfd47","burger":"photo-1568901346375-23c9450c58cd","momos":"photo-1563245372-f21724e3856d","pizza":"photo-1513104890138-7c749659a591","noodles":"photo-1569718212165-3a8278d5f624","maggi":"photo-1569718212165-3a8278d5f624","rice":"photo-1512058564366-18510be2db19","pasta":"photo-1473093295043-cdd812d0e601","spring roll":"photo-1544025162-d76694265947","veg roll":"photo-1544025162-d76694265947","french fries":"photo-1573080496219-bb080dd4f877","chilli paneer":"photo-1567188040759-fb8a883dc6d8","manchurian":"photo-1547592180-85f173990554","soup":"photo-1547592180-85f173990554","egg":"photo-1525351484163-7529414344d8"
+};
+const photoFallback="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=480&q=85";
 function photoForDish(name,category){
-  const key=(name+' '+category).toLowerCase();
-  const match=foodPhotoSets.find(set=>set.match.some(word=>key.includes(word)));
-  return match?match.url:'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=420&q=82';
+ const n=name.toLowerCase();let key;
+ if(n.includes("mojito"))key="mojito";
+ else if(n.includes("fried rice")||n==="plain rice")key="rice";
+ else if(n.includes("pasta"))key="pasta";
+ else if(n.includes("soup"))key="soup";
+ else if(n.includes("egg"))key="egg";
+ else key=Object.keys(dishPhotoIds).find(k=>n.includes(k));
+ const id=key?dishPhotoIds[key]:null;
+ return id?"https://images.unsplash.com/"+id+"?auto=format&fit=crop&w=480&q=85":photoFallback;
 }
 function renderMenu(selected=-1,query=""){
  menu.innerHTML="";
