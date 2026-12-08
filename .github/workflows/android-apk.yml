@@ -1,0 +1,71 @@
+name: Brunchy Restaurant Manager - Free Android APK
+
+on:
+  push:
+    branches:
+      - build-copy/codemagic-2026-12-08
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK components
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Generate Brunchy app icon assets
+        working-directory: android-app
+        run: |
+          python -m pip install --user pillow cairosvg
+          python scripts/generate-icon.py
+
+      - name: Install dependencies
+        working-directory: android-app
+        run: npm install --no-audit --no-fund
+
+      - name: Install Expo browser auth dependency
+        working-directory: android-app
+        run: npx expo install expo-web-browser
+
+      - name: Generate Android native project
+        working-directory: android-app
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Build APK
+        working-directory: android-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: brunchy-restaurant-manager-apk
+          path: android-app/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
