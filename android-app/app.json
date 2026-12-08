@@ -8,7 +8,7 @@
     "scheme": "brunchy",
     "android": {
       "package": "in.befolksy.brunchyrestaurant",
-      "versionCode": 3,
+      "versionCode": 4,
       "permissions": [
         "VIBRATE",
         "CAMERA"
