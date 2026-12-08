@@ -56,6 +56,10 @@ jobs:
         working-directory: android-app
         run: npx expo install expo-web-browser
 
+      - name: Align Expo SDK native dependencies
+        working-directory: android-app
+        run: npx expo install react-native-svg
+
       - name: Generate Android native project
         working-directory: android-app
         run: npx expo prebuild --platform android --non-interactive

@@ -154,3 +154,12 @@ Validation after Level 8: `npx tsc --noEmit`, `npx expo export --platform androi
 - Failed authentication attempts are recorded in the SQLite audit log without storing the submitted PIN. Staff enable/disable actions are also audited with the affected account and acting Owner role.
 - Existing staff PIN hashes remain on the current salted SHA-256 scheme for compatibility. A memory-hard KDF migration, comprehensive action-by-action authorization review, device-integrity controls and server-side identity enforcement are not included; this remains an offline, local-device app.
 - Validation: esbuild TSX syntax transpilation and `git diff --check` passed. Full Expo TypeScript validation, APK build and physical-device login/lockout testing remain pending.
+
+
+### Level 18 — Loyalty reward catalogue
+- Owner/Manager can create a local reward catalogue with a reward name and required points.
+- Staff can select a customer, choose an available reward and redeem it when the customer's points balance is sufficient.
+- Redemption runs in a SQLite transaction, deducts points, stores a redemption history row and writes an audit event.
+- Reward catalogue and redemption history are stored in the local database and included in the full database backup.
+- This is an in-store points reward flow; it does not automatically create a bill discount or send a WhatsApp message.
+- TypeScript, Expo export and Android-device validation are pending in the non-APK validation workflow. The final APK build remains deliberately deferred until the feature audit and tests are complete.
