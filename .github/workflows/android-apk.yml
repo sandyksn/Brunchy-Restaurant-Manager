@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - build-copy/codemagic-2026-12-08
+      - fix/pin-setup-reset-options
   workflow_dispatch:
 
 concurrency:
