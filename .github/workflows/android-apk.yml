@@ -44,13 +44,13 @@ jobs:
           python -m pip install --user pillow cairosvg
           python scripts/generate-icon.py
 
-      - name: Install Expo browser auth dependency
-        working-directory: android-app
-        run: npx expo install expo-web-browser
-
       - name: Install dependencies
         working-directory: android-app
         run: npm install --no-audit --no-fund
+
+      - name: Install Expo browser auth dependency
+        working-directory: android-app
+        run: npx expo install expo-web-browser
 
       - name: Generate Android native project
         working-directory: android-app
