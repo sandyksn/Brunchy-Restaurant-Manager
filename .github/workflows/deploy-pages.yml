@@ -2,7 +2,7 @@ name: Deploy Brunchy landing page to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "build-copy/codemagic-2026-12-08"]
     paths:
       - "index.html"
       - "order.html"
