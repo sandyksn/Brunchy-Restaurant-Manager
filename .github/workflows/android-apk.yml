@@ -6,6 +6,10 @@ on:
       - build-copy/codemagic-2026-12-08
   workflow_dispatch:
 
+concurrency:
+  group: brunchy-android-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   actions: read
   contents: read
