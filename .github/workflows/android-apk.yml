@@ -5,6 +5,7 @@ on:
     branches:
       - build-copy/codemagic-2026-12-08
       - fix/pin-setup-reset-options
+      - feat/website-orders-kot
   workflow_dispatch:
 
 concurrency:
