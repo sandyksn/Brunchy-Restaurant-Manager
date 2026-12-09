@@ -53,6 +53,9 @@ Deno.serve(async (req: Request) => {
       if (terms.legal_review_required || campaign.campaign_type === "monthly_prize_draw") {
         return reply(409, { error: "legal_review_required_before_activation" });
       }
+      if (!["membership_discount", "free_item"].includes(String(terms.benefit_type || ""))) {
+        return reply(409, { error: "campaign_engine_not_ready_for_activation" });
+      }
       if (Number(version.selling_price_paise || 0) > 0 &&
           (!Deno.env.get("RAZORPAY_KEY_ID") || !Deno.env.get("RAZORPAY_KEY_SECRET") || !Deno.env.get("RAZORPAY_WEBHOOK_SECRET"))) {
         return reply(503, { error: "razorpay_secrets_not_configured" });
@@ -163,8 +166,6 @@ Deno.serve(async (req: Request) => {
     const eligible = items.map((item: any) => ({ campaign_version_id: version.id, menu_item_id: item.id, item_name_snapshot: item.name, benefit_type: "free_item", benefit_value: 0, max_quantity: 1 }));
     const { error: eligibleError } = await admin.from("campaign_eligible_items").insert(eligible);
     if (eligibleError) return reply(500, { error: "eligible_items_create_failed", campaignId: campaign.id });
-    const { error: activateError } = await admin.from("campaigns").update({ status: "active", updated_at: new Date().toISOString() }).eq("id", campaign.id);
-    if (activateError) return reply(500, { error: "campaign_activation_failed", campaignId: campaign.id });
     await admin.from("campaign_audit_logs").insert({ campaign_id: campaign.id, actor_user_id: userData.user.id, action: "campaign_created", details: { version: 1, eligible_items: eligible.length } });
     return reply(200, { ok: true, campaignId: campaign.id, versionId: version.id, eligibleItems: eligible.length });
   }
