@@ -7,7 +7,7 @@
 <div class="top">📍 Padrauna, Kushinagar, Uttar Pradesh · Premium Quality, Affordable Price</div>
 <header class="head"><div class="wrap nav"><a class="brand" href="index.html">BRUNCHY<small>RESTAURANT</small></a><a class="btn" href="#cart">🛒 Cart <span id="cartCount">0</span></a></div></header>
 <section class="hero"><div class="wrap"><div>BRUNCHY RESTAURANT · DIGITAL MENU</div><h1>अपना पसंदीदा खाना चुनें</h1><p>Choose dishes, portion and quantity. Add to cart and send your order on WhatsApp.</p></div></section>
-<main class="wrap"><nav class="filters" id="filters"></nav><div class="layout"><div id="menu"></div><aside class="cart" id="cart"><h2>🛒 Your Order</h2><div id="cartLines" class="cart-empty">अभी Cart खाली है।</div><div class="total"><span>Total</span><span id="total">₹0</span></div><div class="orderbox"><div><label for="orderType">Order Type</label><select id="orderType"><option>Dine-In</option><option>Takeaway</option><option>Home Delivery</option><option>Pickup</option></select></div><div><label for="custName">Customer Name</label><input id="custName" placeholder="आपका नाम"></div><div><label for="custPhone">Mobile Number</label><input id="custPhone" inputmode="numeric" placeholder="10-digit mobile number"></div><div><label for="table">Table / Address (optional)</label><input id="table" placeholder="Table no. या delivery address"></div><button class="btn alt" id="sendOrder">WhatsApp पर Order भेजें</button></div><p class="notice">Order WhatsApp पर आपके confirmation के लिए भेजा जाएगा। Restaurant की पुष्टि के बाद ही order स्वीकार माना जाएगा। Online payment अभी enabled नहीं है।</p></aside></div>
+<main class="wrap"><nav class="filters" id="filters"></nav><div class="layout"><div id="menu"></div><aside class="cart" id="cart"><h2>🛒 Your Order</h2><div id="cartLines" class="cart-empty">अभी Cart खाली है।</div><div class="total"><span>Total</span><span id="total">₹0</span></div><div class="orderbox"><div><label for="orderType">Order Type</label><select id="orderType"><option>Dine-In</option><option>Takeaway</option><option>Home Delivery</option><option>Pickup</option></select></div><div><label for="custName">Customer Name</label><input id="custName" placeholder="आपका नाम"></div><div><label for="custPhone">Mobile Number</label><input id="custPhone" inputmode="numeric" placeholder="10-digit mobile number"></div><div><label for="table">Table / Address (optional)</label><input id="table" placeholder="Table no. या delivery address"></div><button class="btn alt" id="sendOrder">ऑर्डर ऐप पर भेजें</button></div><p class="notice">ऑर्डर सीधे Brunchy Restaurant Manager ऐप पर जाएगा। टीम की पुष्टि के बाद ही ऑर्डर स्वीकार होगा। ऑनलाइन भुगतान अभी उपलब्ध नहीं है।</p></aside></div>
 <section class="category"><h2>🍱 Combo Offers</h2><div class="combos" id="comboGrid"></div></section></main>
 <footer>© Brunchy Restaurant · Padrauna, Kushinagar · <a href="index.html">Home</a></footer>
 <script>
@@ -52,5 +52,31 @@ menuData.forEach((c,i)=>{let id='cat'+i;let b=document.createElement('button');b
 const comboGrid=document.getElementById('comboGrid');combos.forEach(c=>{let d=document.createElement('article');d.className='combo';d.innerHTML='<h3>'+c[0]+'</h3><p>'+c[1]+'</p><b>'+c[2]+'</b><p><button class="add">Add Combo +</button></p>';d.querySelector('button').onclick=()=>{cart.push({name:c[0],variant:'Combo',price:c[3]});renderCart()};comboGrid.append(d)});
 function renderCart(){document.getElementById('cartCount').textContent=cart.length;document.getElementById('cartLines').innerHTML=cart.length?cart.map((x,i)=>'<div class="cartline"><span>'+x.name+' · '+x.variant+'<br>₹'+x.price+'</span><button onclick="removeItem('+i+')">Remove</button></div>').join(''):'अभी Cart खाली है।';document.getElementById('total').textContent='₹'+cart.reduce((s,x)=>s+x.price,0).toFixed(2)}
 function removeItem(i){cart.splice(i,1);renderCart()}
-document.getElementById('sendOrder').onclick=()=>{if(!cart.length){alert('पहले Cart में डिश जोड़ें।');return}let name=document.getElementById('custName').value.trim(),phone=document.getElementById('custPhone').value.trim(),type=document.getElementById('orderType').value,addr=document.getElementById('table').value.trim();if(!name||!/^\d{10}$/.test(phone)){alert('कृपया नाम और सही 10 अंकों का मोबाइल नंबर भरें।');return}let lines=cart.map((x,i)=>(i+1)+'. '+x.name+' ('+x.variant+') - ₹'+x.price).join('\n');let total=cart.reduce((s,x)=>s+x.price,0);let msg='Brunchy Restaurant Order%0AName: '+encodeURIComponent(name)+'%0AMobile: '+encodeURIComponent(phone)+'%0AOrder Type: '+encodeURIComponent(type)+'%0ADetails: '+encodeURIComponent(addr||'Not provided')+'%0AItems:%0A'+encodeURIComponent(lines)+'%0ATotal: ₹'+total.toFixed(2);window.open('https://wa.me/917905323625?text='+msg,'_blank')};
+const WEBSITE_API="https://qdvxjqebpheikvzxtbel.supabase.co/functions/v1/table-qr-orders";
+const WEBSITE_KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9";
+document.getElementById('sendOrder').onclick=async()=>{
+ if(!cart.length){alert('पहले Cart में डिश जोड़ें।');return}
+ const button=document.getElementById('sendOrder');
+ const name=document.getElementById('custName').value.trim();
+ const phone=document.getElementById('custPhone').value.trim();
+ const type=document.getElementById('orderType').value;
+ const addr=document.getElementById('table').value.trim();
+ if(!name||!/^[6-9]\\d{9}$/.test(phone)){alert('कृपया नाम और सही 10 अंकों का भारतीय मोबाइल नंबर भरें।');return}
+ if((type==='Home Delivery'&&addr.length<8)||(type==='Dine-In'&&!addr)){alert(type==='Home Delivery'?'कृपया पूरा डिलीवरी पता भरें।':'कृपया टेबल नंबर भरें।');return}
+ button.disabled=true;button.textContent='ऑर्डर भेजा जा रहा है…';
+ try{
+  const response=await fetch(WEBSITE_API,{method:'POST',headers:{'apikey':WEBSITE_KEY,'Content-Type':'application/json'},body:JSON.stringify({
+   action:'submit_website_order',clientOrderId:crypto.randomUUID(),customerName:name,phone,orderType:type,address:addr,
+   items:cart.map(x=>({name:x.name,variant:x.variant,quantity:1}))
+  })});
+  const data=await response.json();
+  if(!response.ok||data.error)throw new Error(data.error||'ऑर्डर सबमिट नहीं हुआ।');
+  alert('ऑर्डर सफलतापूर्वक Brunchy Restaurant ऐप पर भेज दिया गया!\\nOrder #'+(data.order.token_number||data.order.id.slice(0,8))+'\\nकृपया हमारी टीम की पुष्टि का इंतज़ार करें।');
+  cart=[];renderCart();button.textContent='ऑर्डर भेज दिया गया';
+ }catch(error){
+  alert('ऑर्डर नहीं भेजा गया: '+String(error.message||error));
+  button.disabled=false;button.textContent='ऑर्डर ऐप पर भेजें';
+ }
+};
+
 </script></body></html>
