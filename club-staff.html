@@ -178,7 +178,7 @@ $("issueBtn").onclick=async()=>{
   lastPassUrl=passUrl;
   $("passResult").classList.remove("hidden");
   $("passSummary").innerHTML='<strong>'+safe(name)+'</strong><br>Subscription: '+safe(issued.subscriptionId)+'<br>Payment status: Pending<br><span class="muted small">Payment verified होने पर ही pass active होगा।</span>';
-  $("paymentLink").href=pay.paymentUrl;$("paymentLink").textContent="Pay "+money(pay.amountPaise)+" via Razorpay";
+  $("paymentLink").parentElement.classList.remove("hidden");$("paymentLink").href=pay.paymentUrl;$("paymentLink").textContent="Pay "+money(pay.amountPaise)+" via Razorpay";
   $("customerPassLink").href=passUrl;
   $("passQr").hidden=true;
   $("sharePass").onclick=()=>{const text="Brunchy Club pass: "+passUrl+"\nPayment link: "+pay.paymentUrl+"\nPayment successful होने के बाद ही customer page पर QR दिखाई देगा।";window.open("https://wa.me/91"+phone+"?text="+encodeURIComponent(text),"_blank")};
