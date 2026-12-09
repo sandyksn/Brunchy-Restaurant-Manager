@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14263d"><title>Brunchy Club Staff | Brunchy Restaurant</title>
+<style>
+:root{--navy:#14263d;--navy2:#0c192a;--gold:#d8b66c;--cream:#fff8eb;--paper:#fffdf8;--ink:#241b19;--muted:#756966;--line:#eadcc6;--green:#276749;--red:#9b1c1c}
+*{box-sizing:border-box}body{margin:0;background:#f6f1e7;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}header{background:var(--navy);color:#fff;padding:16px 0;border-bottom:3px solid var(--gold)}.wrap{width:min(1000px,94%);margin:auto}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:900;letter-spacing:.1em}.brand small{display:block;color:var(--gold);font-size:11px}.btn{border:0;border-radius:10px;background:var(--navy);color:white;padding:11px 16px;font-weight:800;cursor:pointer}.btn.gold{background:var(--gold);color:var(--navy2)}.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn.red{background:#8f2525}.btn:disabled{opacity:.5;cursor:not-allowed}main{padding:24px 0 60px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 18px;box-shadow:0 8px 24px rgba(20,38,61,.05)}h1,h2,h3{color:var(--navy);margin-top:0}h1{font:700 28px Georgia,serif}h2{font:700 22px Georgia,serif}.muted{color:var(--muted)}label{display:block;font-weight:700;margin:10px 0 5px}input,select{width:100%;border:1px solid #d9cbb8;border-radius:9px;padding:12px;font:inherit;background:#fff}input[type=checkbox]{width:auto;margin-right:8px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row>*{flex:1}.tag{display:inline-block;border-radius:999px;padding:4px 10px;background:#edf4ef;color:var(--green);font-size:12px;font-weight:800}.tag.draft{background:#fff4d9;color:#72551d}.tag.paused{background:#f3e8e8;color:#8f2525}.notice{background:#fff4d9;border:1px solid #e9d39c;border-radius:10px;padding:12px;margin:12px 0;color:#624a1d}.error{color:var(--red);font-weight:700}.success{color:var(--green);font-weight:700}.hidden{display:none!important}.list{display:grid;gap:10px}.item{border:1px solid var(--line);border-radius:12px;padding:14px}.item strong{color:var(--navy)}.item small{display:block;color:var(--muted)}.item .row{margin-top:10px}.item .row>*{flex:initial}.qrbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.qrbox canvas{max-width:220px!important;height:auto!important;border:10px solid white;box-shadow:0 2px 16px #0001}.status{padding:10px 12px;border-radius:9px;background:#f5f2ec;margin:10px 0;white-space:pre-wrap}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.small{font-size:12px}.divider{border:0;border-top:1px solid var(--line);margin:16px 0}footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:16px}h1{font-size:24px}.qrbox{justify-content:center;text-align:center}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">BRUNCHY<small>CLUB · STAFF PORTAL</small></div><div class="row" style="flex:initial"><button id="refreshBtn" class="btn ghost hidden">Refresh</button><button id="logoutBtn" class="btn ghost hidden">Logout</button></div></div></header>
+<main class="wrap">
+<section id="loginPanel" class="panel">
+<h1>Staff Login</h1><p class="muted">Owner / Manager / Staff — registered email पर OTP भेजें।</p>
+<label for="email">Registered Email</label><input id="email" type="email" autocomplete="email" placeholder="your registered email">
+<div class="row"><button id="sendOtp" class="btn gold">Send Email OTP</button></div>
+<div id="otpArea" class="hidden"><label for="otp">6-digit OTP</label><input id="otp" inputmode="numeric" maxlength="6" placeholder="123456"><button id="verifyOtp" class="btn">Verify & Login</button></div>
+<div id="loginStatus" class="status">Login के लिए registered staff email का उपयोग करें।</div>
+</section>
+<div id="app" class="hidden">
+<section class="panel">
+<div class="section-title"><div><h1>Brunchy Club Operations</h1><div id="profileLine" class="muted"></div></div><span class="tag">Secure staff access</span></div>
+<div class="notice">सभी बिक्री से पहले ग्राहक को Terms Version 1.0 दिखाएँ और स्वीकृति लें। Marketing consent अलग और वैकल्पिक है। Payment verified होने के बाद ही Pass सक्रिय होगा।</div>
+<div id="topStatus" class="status">डेटा लोड हो रहा है…</div>
+</section>
+<section class="panel">
+<div class="section-title"><h2>Plans & Campaign Approval</h2><button class="btn ghost" id="reloadCampaigns">Reload</button></div>
+<div id="campaignList" class="list"></div>
+<p class="small muted">Lucky Bill कानूनी/टैक्स समीक्षा तक हमेशा बंद रहेगा। Paid plan activation से पहले Razorpay server secrets मौजूद होना आवश्यक है।</p>
+</section>
+<section class="panel">
+<h2>नया Membership / Pass जारी करें</h2>
+<div class="grid">
+<div><label for="campaignSelect">Active Plan / Pass</label><select id="campaignSelect"><option value="">पहले Plan Activate करें</option></select></div>
+<div><label for="customerName">ग्राहक का नाम</label><input id="customerName" maxlength="120" placeholder="Customer name"></div>
+<div><label for="customerPhone">मोबाइल नंबर</label><input id="customerPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile"></div>
+<div><label for="customerEmail">Email (वैकल्पिक)</label><input id="customerEmail" type="email" placeholder="customer@email.com"></div>
+</div>
+<label><input id="termsAccepted" type="checkbox"> ग्राहक ने Brunchy Club Terms & Conditions Version 1.0 पढ़कर स्वीकार किए हैं।</label>
+<label><input id="marketingConsent" type="checkbox"> ग्राहक ने Promotional WhatsApp/SMS के लिए अलग सहमति दी है (वैकल्पिक)।</label>
+<button id="issueBtn" class="btn gold">Create Pending Membership & Payment Link</button>
+<div id="issueStatus" class="status">पहले सक्रिय Plan चुनें। QR Pass Payment से पहले सक्रिय नहीं होगा।</div>
+<div id="passResult" class="hidden">
+<hr class="divider"><h3>Customer Payment & QR Pass</h3>
+<div class="qrbox"><canvas id="passQr" width="220" height="220"></canvas><div><div id="passSummary"></div><p><a id="paymentLink" target="_blank" rel="noopener">Open Razorpay Payment Link</a></p><p><a id="customerPassLink" target="_blank" rel="noopener">Open Customer Pass</a></p><button id="sharePass" class="btn">WhatsApp पर भेजें</button><p class="small muted">ग्राहक को payment link और personal pass link दें। Payment verification webhook से अपने आप होगा।</p></div></div>
+</div>
+</section>
+<section class="panel">
+<h2>Customer Memberships / Payment Status</h2>
+<div id="subscriptionList" class="list"></div>
+</section>
+<section class="panel">
+<h2>QR Pass Redemption — Chai Pass / Trial</h2>
+<div class="grid">
+<div><label for="qrToken">QR Token (Scan या Paste)</label><input id="qrToken" autocomplete="off" placeholder="QR scan करने पर token यहाँ आएगा"></div>
+<div><label for="redeemItem">Eligible Menu Item</label><select id="redeemItem"><option value="">Loading menu…</option></select></div>
+<div><label for="redeemQty">Quantity</label><input id="redeemQty" type="number" min="1" max="20" value="1"></div>
+<div><label for="orderRef">Bill / Order Reference (वैकल्पिक)</label><input id="orderRef" placeholder="Invoice / order number"></div>
+</div>
+<div class="row"><button id="startScan" class="btn ghost">Start Camera Scan</button><button id="stopScan" class="btn ghost" disabled>Stop Scan</button><button id="redeemBtn" class="btn gold">Verify & Redeem</button></div>
+<div id="scanner" class="hidden" style="max-width:420px;margin-top:12px"></div>
+<div id="redeemStatus" class="status">QR scan के बाद item और quantity verify करके redemption करें।</div>
+</section>
+<section class="panel">
+<h2>Membership Discount — Existing POS Bill</h2>
+<p class="muted small">पहले POS में ग्राहक के मोबाइल नंबर के साथ Pending Bill बनाएं। फिर नीचे Membership और उसी Bill ID को चुनें। Server combo items को eligible subtotal से बाहर रखेगा और cycle cap लागू करेगा।</p>
+<div class="grid"><div><label for="discountMembership">Active Membership</label><select id="discountMembership"><option value="">Select membership</option></select></div><div><label for="orderId">POS Order UUID</label><input id="orderId" placeholder="POS order ID"></div></div>
+<button id="applyDiscount" class="btn gold">Calculate & Apply Membership Discount</button>
+<div id="discountStatus" class="status">Discount application audit ledger में रिकॉर्ड होगा।</div>
+</section>
+</div>
+</main>
+<footer>BRUNCHY RESTAURANT · Premium Quality, Affordable Price · Staff access is audited.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+const SUPABASE_URL="https://qdvxjqebpheikvzxtbel.supabase.co";
+const SUPABASE_KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const $=id=>document.getElementById(id);
+let campaigns=[],subscriptions=[],menuItems=[],scanner=null,lastPassUrl="";
+const money=p=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format((Number(p)||0)/100);
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function msg(id,text,kind=""){ $(id).textContent=text; $(id).className="status "+kind; }
+async function invoke(name,body){const {data,error}=await sb.functions.invoke(name,{body});if(error)throw new Error(error.message||"Server request failed");if(data?.error)throw new Error(data.error);return data;}
+async function getCatalog(){const {data:{session}}=await sb.auth.getSession();const r=await fetch(SUPABASE_URL+"/functions/v1/pos-catalog",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY}});const d=await r.json();if(!r.ok)throw new Error(d.error||"Menu load failed");menuItems=d.catalog.items||[];$("redeemItem").innerHTML=menuItems.map(x=>'<option value="'+safe(x.id)+'">'+safe(x.name)+' · '+safe(x.category)+'</option>').join("");}
+async function loadData(){
+ msg("topStatus","Campaigns, subscriptions और menu load हो रहे हैं…");
+ try{
+  const [list]=await Promise.all([invoke("manage-campaigns",{action:"list"}),getCatalog()]);
+  campaigns=list.campaigns||[];subscriptions=list.subscriptions||[];
+  $("profileLine").textContent="Signed in · "+(await sb.auth.getUser()).data.user.email;
+  renderCampaigns();renderSubscriptions();msg("topStatus","डेटा सुरक्षित रूप से लोड हो गया।","success");
+ }catch(e){msg("topStatus",e.message,"error");}
+}
+function renderCampaigns(){
+ $("campaignList").innerHTML=campaigns.map(c=>{
+  const st=c.status||"draft", canManage=window.currentRole==="owner";
+  const action=canManage&&st!=="active"?'<button class="btn gold" data-activate="'+safe(c.id)+'">Activate</button>':(canManage&&st==="active"?'<button class="btn ghost" data-pause="'+safe(c.id)+'">Pause</button>':"");
+  return '<div class="item"><div class="row"><strong>'+safe(c.name)+'</strong><span class="tag '+safe(st)+'">'+safe(st.toUpperCase())+'</span></div><small>'+money(c.price_paise)+' · '+safe(c.duration_days)+' days · '+safe(c.interval_hours||0)+'h interval</small><div class="row">'+action+'</div></div>';
+ }).join("")||'<p class="muted">No campaigns found.</p>';
+ $("campaignList").querySelectorAll("[data-activate]").forEach(b=>b.onclick=()=>setCampaignStatus(b.dataset.activate,"active"));
+ $("campaignList").querySelectorAll("[data-pause]").forEach(b=>b.onclick=()=>setCampaignStatus(b.dataset.pause,"paused"));
+ const active=campaigns.filter(c=>c.status==="active"&&Number(c.price_paise)>0);
+ $("campaignSelect").innerHTML='<option value="">Select active plan</option>'+active.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.name)+' — '+money(c.price_paise)+'</option>').join("");
+}
+async function setCampaignStatus(id,status){
+ if(!confirm(status==="active"?"इस Plan/Campaign को staff sale के लिए activate करें?":"इस Campaign को pause करें?"))return;
+ try{await invoke("manage-campaigns",{action:"set_status",campaignId:id,status});msg("topStatus","Campaign status updated: "+status,"success");await loadData();}
+ catch(e){msg("topStatus",e.message,"error");}
+}
+function renderSubscriptions(){
+ $("subscriptionList").innerHTML=subscriptions.map(s=>'<div class="item"><div class="row"><strong>'+safe(s.customer_name)+'</strong><span class="tag '+(s.status==="active"?"":"draft")+'">'+safe(s.status)+' / '+safe(s.payment_status)+'</span></div><small>'+safe(s.campaign_name)+' · '+safe(s.customer_phone)+' · Remaining: '+safe(s.remaining)+' · Expires: '+(s.expires_at?new Date(s.expires_at).toLocaleDateString("en-IN"):"—")+'</small><small>ID: '+safe(s.id)+'</small></div>').join("")||'<p class="muted">अभी कोई Membership जारी नहीं हुई है।</p>';
+ const active=subscriptions.filter(s=>s.status==="active"&&s.payment_status==="verified"&&/Smart Monthly|Silver Annual|Gold Annual/.test(s.campaign_name));
+ $("discountMembership").innerHTML='<option value="">Select active membership</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.customer_name)+' · '+safe(s.campaign_name)+' · '+safe(s.customer_phone)+'</option>').join("");
+}
+$("sendOtp").onclick=async()=>{
+ const email=$("email").value.trim().toLowerCase();if(!email)return msg("loginStatus","Email भरें।","error");
+ msg("loginStatus","OTP भेजा जा रहा है…");
+ const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+ if(error)return msg("loginStatus",error.message,"error");
+ $("otpArea").classList.remove("hidden");msg("loginStatus","Email पर 6-digit OTP भेज दिया गया है।","success");
+};
+$("verifyOtp").onclick=async()=>{
+ const email=$("email").value.trim().toLowerCase(),token=$("otp").value.trim();
+ if(!/^\d{6}$/.test(token))return msg("loginStatus","6-digit OTP दर्ज करें।","error");
+ msg("loginStatus","OTP verify हो रहा है…");
+ const {data,error}=await sb.auth.verifyOtp({email,token,type:"email"});
+ if(error)return msg("loginStatus",error.message,"error");
+ try{
+  const boot=await invoke("bootstrap-owner",{});
+  window.currentRole=boot.role||"owner";
+ }catch(e){
+  const {data:{user}}=await sb.auth.getUser();
+  const {data:profile,error:profileError}=await sb.from("staff_profiles").select("role,is_active").eq("user_id",user.id).maybeSingle();
+  if(profileError||!profile?.is_active){await sb.auth.signOut();return msg("loginStatus",e.message,"error");}
+  window.currentRole=profile.role;
+ }
+ $("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("refreshBtn").classList.remove("hidden");await loadData();
+};
+$("logoutBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
+$("refreshBtn").onclick=loadData;$("reloadCampaigns").onclick=loadData;
+$("issueBtn").onclick=async()=>{
+ const campaignId=$("campaignSelect").value,name=$("customerName").value.trim(),phone=$("customerPhone").value.replace(/\D/g,""),email=$("customerEmail").value.trim();
+ if(!campaignId||name.length<2||!/^\d{10}$/.test(phone))return msg("issueStatus","Active plan, ग्राहक का नाम और 10-digit mobile जरूरी हैं।","error");
+ if(!$("termsAccepted").checked)return msg("issueStatus","ग्राहक की Terms acceptance आवश्यक है।","error");
+ $("issueBtn").disabled=true;msg("issueStatus","Pending Membership बनाई जा रही है…");
+ try{
+  const issued=await invoke("manage-campaigns",{action:"issue_subscription",campaignId,customerName:name,customerPhone:phone,customerEmail:email||null,termsAccepted:true,termsVersion:"1.0",marketingConsent:$("marketingConsent").checked});
+  const pay=await invoke("create-subscription-payment",{subscriptionId:issued.subscriptionId});
+  const passUrl="https://sandyksn.github.io/Brunchy-Restaurant-Manager/club-pass.html#"+issued.token;
+  lastPassUrl=passUrl;
+  $("passResult").classList.remove("hidden");
+  $("passSummary").innerHTML='<strong>'+safe(name)+'</strong><br>Subscription: '+safe(issued.subscriptionId)+'<br>Payment status: Pending<br><span class="muted small">Payment verified होने पर ही pass active होगा।</span>';
+  $("paymentLink").href=pay.paymentUrl;$("paymentLink").textContent="Pay "+money(pay.amountPaise)+" via Razorpay";
+  $("customerPassLink").href=passUrl;
+  await QRCode.toCanvas($("passQr"),issued.token,{width:220,margin:1,color:{dark:"#14263d",light:"#ffffff"}});
+  $("sharePass").onclick=()=>{const text="Brunchy Club pass: "+passUrl+"\nPayment link: "+pay.paymentUrl+"\nPayment successful होने के बाद ही pass active होगा।";window.open("https://wa.me/91"+phone+"?text="+encodeURIComponent(text),"_blank")};
+  msg("issueStatus","Pending Membership और Razorpay Payment Link तैयार है।","success");
+  $("customerName").value="";$("customerPhone").value="";$("customerEmail").value="";$("termsAccepted").checked=false;$("marketingConsent").checked=false;
+  await loadData();
+ }catch(e){msg("issueStatus",e.message,"error");}
+ finally{$("issueBtn").disabled=false;}
+};
+$("redeemBtn").onclick=async()=>{
+ const token=$("qrToken").value.trim(),item=menuItems.find(x=>x.id===$("redeemItem").value),quantity=Number($("redeemQty").value);
+ if(!token||!item||!Number.isInteger(quantity)||quantity<1)return msg("redeemStatus","QR token, item और सही quantity भरें।","error");
+ try{const result=await invoke("redeem-subscription",{qrToken:token,requestId:crypto.randomUUID(),menuItemId:item.id,itemName:item.name,quantity,orderReference:$("orderRef").value.trim()||null});
+ msg("redeemStatus","Redemption सफल। Remaining: "+(result.remaining_entitlement??"updated")+" · Next eligible: "+(result.next_eligible_at?new Date(result.next_eligible_at).toLocaleString("en-IN"):"—"),"success");$("qrToken").value="";await loadData();}
+ catch(e){msg("redeemStatus",e.message,"error");}
+};
+$("applyDiscount").onclick=async()=>{
+ const subscriptionId=$("discountMembership").value,orderId=$("orderId").value.trim();
+ if(!subscriptionId||!orderId)return msg("discountStatus","Membership और POS Order UUID दोनों जरूरी हैं。","error");
+ try{const result=await invoke("apply-membership-discount",{subscriptionId,orderId,requestId:crypto.randomUUID()});
+ msg("discountStatus","Discount applied: "+money(result.discount_paise)+" · Eligible subtotal: "+money(result.eligible_subtotal_paise)+" · Cycle remaining: "+money(result.remaining_cycle_cap_paise),"success");}
+ catch(e){msg("discountStatus",e.message,"error");}
+};
+$("startScan").onclick=async()=>{
+ try{
+  $("scanner").classList.remove("hidden");
+  if(!scanner)scanner=new Html5Qrcode("scanner");
+  await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},text=>{$("qrToken").value=text;scanner.stop();$("scanner").classList.add("hidden");$("stopScan").disabled=true;msg("redeemStatus","QR token scan हो गया। अब eligible item चुनकर Redeem करें।","success")});
+  $("stopScan").disabled=false;
+ }catch(e){msg("redeemStatus","Camera access नहीं मिला: "+e.message,"error")}
+};
+$("stopScan").onclick=async()=>{if(scanner&&scanner.isScanning){await scanner.stop()}$("scanner").classList.add("hidden");$("stopScan").disabled=true};
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(session){const {data:{user}}=await sb.auth.getUser();const {data:profile}=await sb.from("staff_profiles").select("role,is_active").eq("user_id",user.id).maybeSingle();if(profile?.is_active){window.currentRole=profile.role;$("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("refreshBtn").classList.remove("hidden");await loadData()}}})();
+</script>
+</body></html>
