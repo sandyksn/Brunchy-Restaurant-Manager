@@ -258,6 +258,6 @@ $("startScan").onclick=async()=>{
  }catch(e){msg("redeemStatus","Camera access नहीं मिला: "+e.message,"error")}
 };
 $("stopScan").onclick=async()=>{if(scanner&&scanner.isScanning){await scanner.stop()}$("scanner").classList.add("hidden");$("stopScan").disabled=true};
-(async()=>{const {data:{session}}=await sb.auth.getSession();if(session){const {data:{user}}=await sb.auth.getUser();const {data:profile}=await sb.from("staff_profiles").select("role,is_active").eq("user_id",user.id).maybeSingle();if(profile?.is_active){window.currentRole=profile.role;const record=pinRecord();if(record&&record.email===user.email.toLowerCase()){showPinUnlock(user.email);$("email").parentElement.classList.add("hidden");$("sendOtp").classList.add("hidden");$("otpArea").classList.add("hidden");}else{showPinSetup(user.email);}}}})();
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(session){const {data:{user}}=await sb.auth.getUser();const {data:profile}=await sb.from("staff_profiles").select("role,is_active").eq("user_id",user.id).maybeSingle();if(profile?.is_active){window.currentRole=profile.role;const record=pinRecord();if(record&&record.email===user.email.toLowerCase()){showPinUnlock(user.email);$("otpArea").classList.add("hidden");}else{showPinSetup(user.email);}}}})();
 </script>
 </body></html>
