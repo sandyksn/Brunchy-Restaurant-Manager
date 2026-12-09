@@ -21,7 +21,7 @@
 <div id="app" class="hidden">
 <section class="panel">
 <div class="section-title"><div><h1>Brunchy Club Operations</h1><div id="profileLine" class="muted"></div></div><span class="tag">Secure staff access</span></div>
-<div class="notice">सभी बिक्री से पहले ग्राहक को Terms Version 1.0 दिखाएँ और स्वीकृति लें। Marketing consent अलग और वैकल्पिक है। Payment verified होने के बाद ही Pass सक्रिय होगा।</div>
+<div class="notice">सभी बिक्री से पहले ग्राहक को Terms Version 1.0 दिखाएँ और स्वीकृति लें। Marketing consent अलग और वैकल्पिक है। ग्राहक का मोबाइल नंबर ग्राहक से पुष्टि करके ही दर्ज करें। Payment verified होने के बाद ही Pass सक्रिय होगा।</div>
 <div id="topStatus" class="status">डेटा लोड हो रहा है…</div>
 </section>
 <section class="panel">
@@ -29,7 +29,7 @@
 <div id="campaignList" class="list"></div>
 <p class="small muted">Lucky Bill कानूनी/टैक्स समीक्षा तक हमेशा बंद रहेगा। Paid plan activation से पहले Razorpay server secrets मौजूद होना आवश्यक है।</p>
 </section>
-<section class="panel">
+<section class="panel" id="issuePanel">
 <h2>नया Membership / Pass जारी करें</h2>
 <div class="grid">
 <div><label for="campaignSelect">Active Plan / Pass</label><select id="campaignSelect"><option value="">पहले Plan Activate करें</option></select></div>
@@ -46,7 +46,7 @@
 <div class="qrbox"><canvas id="passQr" width="220" height="220"></canvas><div><div id="passSummary"></div><p><a id="paymentLink" target="_blank" rel="noopener">Open Razorpay Payment Link</a></p><p><a id="customerPassLink" target="_blank" rel="noopener">Open Customer Pass</a></p><button id="sharePass" class="btn">WhatsApp पर भेजें</button><p class="small muted">ग्राहक को payment link और personal pass link दें। Payment verification webhook से अपने आप होगा।</p></div></div>
 </div>
 </section>
-<section class="panel">
+<section class="panel" id="subscriptionPanel">
 <h2>Customer Memberships / Payment Status</h2>
 <div id="subscriptionList" class="list"></div>
 </section>
@@ -62,7 +62,7 @@
 <div id="scanner" class="hidden" style="max-width:420px;margin-top:12px"></div>
 <div id="redeemStatus" class="status">QR scan के बाद item और quantity verify करके redemption करें।</div>
 </section>
-<section class="panel">
+<section class="panel" id="discountPanel">
 <h2>Membership Discount — Existing POS Bill</h2>
 <p class="muted small">पहले POS में ग्राहक के मोबाइल नंबर के साथ Pending Bill बनाएं। फिर नीचे Membership और उसी Bill ID को चुनें। Server combo items को eligible subtotal से बाहर रखेगा और cycle cap लागू करेगा।</p>
 <div class="grid"><div><label for="discountMembership">Active Membership</label><select id="discountMembership"><option value="">Select membership</option></select></div><div><label for="orderId">POS Order UUID</label><input id="orderId" placeholder="POS order ID"></div></div>
@@ -84,14 +84,23 @@ let campaigns=[],subscriptions=[],menuItems=[],scanner=null,lastPassUrl="";
 const money=p=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format((Number(p)||0)/100);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function msg(id,text,kind=""){ $(id).textContent=text; $(id).className="status "+kind; }
-async function invoke(name,body){const {data,error}=await sb.functions.invoke(name,{body});if(error)throw new Error(error.message||"Server request failed");if(data?.error)throw new Error(data.error);return data;}
+async function invoke(name,body){const {data,error}=await sb.functions.invoke(name,{body});if(error)throw new Error(data?.error||error.message||"Server request failed");if(data?.error)throw new Error(data.error);return data;}
 async function getCatalog(){const {data:{session}}=await sb.auth.getSession();const r=await fetch(SUPABASE_URL+"/functions/v1/pos-catalog",{headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY}});const d=await r.json();if(!r.ok)throw new Error(d.error||"Menu load failed");menuItems=d.catalog.items||[];$("redeemItem").innerHTML=menuItems.map(x=>'<option value="'+safe(x.id)+'">'+safe(x.name)+' · '+safe(x.category)+'</option>').join("");}
 async function loadData(){
  msg("topStatus","Campaigns, subscriptions और menu load हो रहे हैं…");
  try{
   const [list]=await Promise.all([invoke("manage-campaigns",{action:"list"}),getCatalog()]);
   campaigns=list.campaigns||[];subscriptions=list.subscriptions||[];
-  $("profileLine").textContent="Signed in · "+(await sb.auth.getUser()).data.user.email;
+  $("profileLine").textContent="Signed in · "+(await sb.auth.getUser()).data.user.email+" · "+window.currentRole;
+  if(window.currentRole==="staff"){
+    $("issuePanel").classList.add("hidden");
+    $("subscriptionPanel").classList.add("hidden");
+    $("discountPanel").classList.add("hidden");
+  } else {
+    $("issuePanel").classList.remove("hidden");
+    $("subscriptionPanel").classList.remove("hidden");
+    $("discountPanel").classList.remove("hidden");
+  }
   renderCampaigns();renderSubscriptions();msg("topStatus","डेटा सुरक्षित रूप से लोड हो गया।","success");
  }catch(e){msg("topStatus",e.message,"error");}
 }
