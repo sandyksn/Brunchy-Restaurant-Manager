@@ -12,7 +12,20 @@
 <header><div class="wrap"><div class="brand">BRUNCHY<small>CLUB · STAFF PORTAL</small></div><div class="row" style="flex:initial"><button id="refreshBtn" class="btn ghost hidden">Refresh</button><button id="logoutBtn" class="btn ghost hidden">Logout</button></div></div></header>
 <main class="wrap">
 <section id="loginPanel" class="panel">
-<h1>Staff Login</h1><p class="muted">Owner / Manager / Staff — registered email पर OTP भेजें।</p>
+<h1>Staff Login</h1><p class="muted">पहला विकल्प: इसी डिवाइस का 6-digit PIN। पहली बार PIN बनाने या डिवाइस बदलने के लिए Registered Email OTP इस्तेमाल करें।</p>
+<div id="pinUnlockArea" class="notice hidden">
+<strong>Quick Login · 6-digit PIN</strong>
+<label for="pinLoginEmail">Registered Staff Email</label><input id="pinLoginEmail" type="email" autocomplete="username" placeholder="your registered email">
+<label for="pinLoginValue">6-digit PIN</label><input id="pinLoginValue" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="••••••">
+<button id="unlockPinBtn" class="btn gold">Unlock Staff Portal</button>
+</div>
+<div id="pinSetupArea" class="notice hidden">
+<strong>इस डिवाइस के लिए 6-digit PIN सेट करें</strong>
+<p class="small">यह PIN इस डिवाइस पर पहले से सत्यापित Supabase session को जल्दी unlock करेगा। यह नए डिवाइस पर अकेले लॉगिन नहीं करेगा।</p>
+<label for="pinSetupValue">नया 6-digit PIN</label><input id="pinSetupValue" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="6 digits">
+<label for="pinSetupConfirm">PIN दोबारा दर्ज करें</label><input id="pinSetupConfirm" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Confirm PIN">
+<button id="savePinBtn" class="btn gold">Save PIN & Continue</button>
+</div>
 <label for="email">Registered Email</label><input id="email" type="email" autocomplete="email" placeholder="your registered email">
 <div class="row"><button id="sendOtp" class="btn gold">Send Email OTP</button></div>
 <div id="otpArea" class="hidden"><label for="otp">6-digit OTP</label><input id="otp" inputmode="numeric" maxlength="6" placeholder="123456"><button id="verifyOtp" class="btn">Verify & Login</button></div>
@@ -80,6 +93,16 @@ const SUPABASE_URL="https://qdvxjqebpheikvzxtbel.supabase.co";
 const SUPABASE_KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
+const PIN_STORE="brunchy_staff_device_pin_v1";
+async function pinDigest(pin,salt){
+ const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
+ const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:Uint8Array.from(atob(salt),x=>x.charCodeAt(0)),iterations:310000,hash:"SHA-256"},material,256);
+ return Array.from(new Uint8Array(bits)).map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+function pinRecord(){try{return JSON.parse(localStorage.getItem(PIN_STORE)||"null")}catch{return null}}
+function showPinUnlock(email){$("pinUnlockArea").classList.remove("hidden");$("pinLoginEmail").value=email||"";$("pinLoginEmail").readOnly=!!email;$("pinLoginValue").focus()}
+function showPinSetup(email){$("pinSetupArea").classList.remove("hidden");$("email").value=email||$("email").value}
+function enterStaffApp(role){window.currentRole=role;$("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("refreshBtn").classList.remove("hidden");loadData();}
 let campaigns=[],subscriptions=[],menuItems=[],scanner=null,lastPassUrl="";
 const money=p=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format((Number(p)||0)/100);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -147,6 +170,29 @@ $("sendOtp").onclick=async()=>{
  if(error)return msg("loginStatus",error.message,"error");
  $("otpArea").classList.remove("hidden");msg("loginStatus","Email पर 6-digit OTP भेज दिया गया है।","success");
 };
+$("savePinBtn").onclick=async()=>{
+ const pin=$("pinSetupValue").value.trim(),confirmPin=$("pinSetupConfirm").value.trim();
+ if(!/^\d{6}$/.test(pin))return msg("loginStatus","PIN ठीक 6 अंकों का होना चाहिए।","error");
+ if(pin!==confirmPin)return msg("loginStatus","दोनों PIN मेल नहीं खाते।","error");
+ const {data:{user}}=await sb.auth.getUser();if(!user)return msg("loginStatus","पहले Email OTP से लॉगिन करें।","error");
+ const salt=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+ const digest=await pinDigest(pin,salt);
+ localStorage.setItem(PIN_STORE,JSON.stringify({email:user.email.toLowerCase(),salt,digest,createdAt:new Date().toISOString()}));
+ $("pinSetupArea").classList.add("hidden");msg("loginStatus","इस डिवाइस का PIN सुरक्षित रूप से सेट हो गया।","success");enterStaffApp(window.currentRole||"staff");
+};
+$("unlockPinBtn").onclick=async()=>{
+ const record=pinRecord(),email=$("pinLoginEmail").value.trim().toLowerCase(),pin=$("pinLoginValue").value.trim();
+ if(!record||record.email!==email)return msg("loginStatus","इस डिवाइस पर इस ईमेल का PIN सेट नहीं है। Email OTP से लॉगिन करें।","error");
+ if(!/^\d{6}$/.test(pin))return msg("loginStatus","6-digit PIN दर्ज करें।","error");
+ const {data:{session}}=await sb.auth.getSession();if(!session)return msg("loginStatus","सुरक्षा सत्र समाप्त हो गया है। Email OTP से दोबारा लॉगिन करें।","error");
+ const digest=await pinDigest(pin,record.salt);
+ if(digest!==record.digest){const n=Number(sessionStorage.getItem("brunchy_pin_failures")||0)+1;sessionStorage.setItem("brunchy_pin_failures",String(n));$("pinLoginValue").value="";return msg("loginStatus",n>=5?"कई गलत प्रयास हुए। पेज बंद करके Email OTP से लॉगिन करें।":"गलत PIN। प्रयास "+n+"/5","error");}
+ sessionStorage.removeItem("brunchy_pin_failures");
+ const {data:{user}}=await sb.auth.getUser();
+ const {data:profile,error}=await sb.from("staff_profiles").select("role,is_active").eq("user_id",user.id).maybeSingle();
+ if(error||!profile?.is_active){await sb.auth.signOut();return msg("loginStatus","स्टाफ अनुमति सक्रिय नहीं है। Owner से संपर्क करें।","error");}
+ enterStaffApp(profile.role);
+};
 $("verifyOtp").onclick=async()=>{
  const email=$("email").value.trim().toLowerCase(),token=$("otp").value.trim();
  if(!/^\d{6}$/.test(token))return msg("loginStatus","6-digit OTP दर्ज करें।","error");
@@ -162,7 +208,8 @@ $("verifyOtp").onclick=async()=>{
   if(profileError||!profile?.is_active){await sb.auth.signOut();return msg("loginStatus",e.message,"error");}
   window.currentRole=profile.role;
  }
- $("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("refreshBtn").classList.remove("hidden");await loadData();
+ $("otpArea").classList.add("hidden");$("sendOtp").classList.add("hidden");
+ showPinSetup(email);
 };
 $("logoutBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
 $("refreshBtn").onclick=loadData;$("reloadCampaigns").onclick=loadData;
@@ -211,6 +258,6 @@ $("startScan").onclick=async()=>{
  }catch(e){msg("redeemStatus","Camera access नहीं मिला: "+e.message,"error")}
 };
 $("stopScan").onclick=async()=>{if(scanner&&scanner.isScanning){await scanner.stop()}$("scanner").classList.add("hidden");$("stopScan").disabled=true};
-(async()=>{const {data:{session}}=await sb.auth.getSession();if(session){const {data:{user}}=await sb.auth.getUser();const {data:profile}=await sb.from("staff_profiles").select("role,is_active").eq("user_id",user.id).maybeSingle();if(profile?.is_active){window.currentRole=profile.role;$("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("refreshBtn").classList.remove("hidden");await loadData()}}})();
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(session){const {data:{user}}=await sb.auth.getUser();const {data:profile}=await sb.from("staff_profiles").select("role,is_active").eq("user_id",user.id).maybeSingle();if(profile?.is_active){window.currentRole=profile.role;const record=pinRecord();if(record&&record.email===user.email.toLowerCase()){showPinUnlock(user.email);$("email").parentElement.classList.add("hidden");$("sendOtp").classList.add("hidden");$("otpArea").classList.add("hidden");}else{showPinSetup(user.email);}}}})();
 </script>
 </body></html>
