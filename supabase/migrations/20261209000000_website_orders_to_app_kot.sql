@@ -18,7 +18,9 @@ from (values
   ('Chilli Paneer', 'Starters', 100::numeric),
   ('Veg Manchurian Half', 'Manchurian', 60::numeric),
   ('Veg Manchurian Full', 'Manchurian', 120::numeric),
-  ('Burger Date & Momo Combo', 'Combos', 189::numeric)
+  ('Burger Date & Momo Combo', 'Combos', 189::numeric),
+  ('Schezwan Noodles Half', 'Noodles', 80::numeric),
+  ('Schezwan Noodles Full', 'Noodles', 160::numeric)
 ) as v(name, category, price)
 where not exists (
   select 1 from public.menu_items m where lower(m.name) = lower(v.name)
