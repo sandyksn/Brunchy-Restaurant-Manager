@@ -1,0 +1,47 @@
+name: Deploy Brunchy website to GitHub Pages
+
+on:
+  push:
+    branches:
+      - work/finalize-brunchy-2026-12-08
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Validate Brunchy Club configuration
+        run: |
+          python -m json.tool brunchy-club.json > /dev/null
+          test -f index.html
+          test -f club.html
+          test -f menu.html
+          test -d assets/brunchy-club
+          test "$(find assets/brunchy-club -name '*.svg' | wc -l)" -eq 11
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
