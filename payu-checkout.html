@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brunchy Secure Checkout</title>
+<style>body{font:16px system-ui;background:#14263d;color:#fff;display:grid;min-height:100vh;place-items:center;margin:0}.box{max-width:440px;margin:20px;padding:28px;border:1px solid #d8b66c;border-radius:18px;background:#fff8eb;color:#14263d;text-align:center}button{background:#14263d;color:#fff;border:0;border-radius:10px;padding:14px 22px;font-weight:700}small{color:#665}</style></head>
+<body><main class="box"><h2>Brunchy Restaurant</h2><p id="status">Securely preparing PayU checkout…</p><button id="retry" hidden>Continue to PayU</button><small><p>Payment is verified securely by Brunchy server. Do not close the page during payment.</p></small></main>
+<script>
+(()=>{const status=document.getElementById('status'),retry=document.getElementById('retry');let form;
+try{const raw=new URLSearchParams(location.search).get('data');if(!raw)throw Error('Payment details missing.');const data=JSON.parse(raw);if(data.method!=='POST'||!/^https:\/\/(test\.payu\.in|secure\.payu\.in)\/_payment$/.test(data.action)||!data.params||typeof data.params!=='object')throw Error('Invalid checkout request.');
+form=document.createElement('form');form.method='POST';form.action=data.action;form.acceptCharset='UTF-8';
+for(const [key,value] of Object.entries(data.params)){if(value===undefined||value===null)continue;const input=document.createElement('input');input.type='hidden';input.name=key;input.value=String(value);form.appendChild(input);}
+document.body.appendChild(form);status.textContent='Redirecting to PayU secure payment…';setTimeout(()=>form.submit(),250);
+retry.onclick=()=>form.submit();retry.hidden=false;
+}catch(e){status.textContent='Checkout could not start: '+e.message;retry.hidden=true;}
+})();
+</script></body></html>
