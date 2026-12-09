@@ -6,10 +6,6 @@ create index if not exists orders_website_created_idx
   on public.orders(order_source, created_at desc)
   where order_source = 'website';
 
-create unique index if not exists orders_client_order_id_unique
-  on public.orders(client_order_id)
-  where client_order_id is not null;
-
 insert into public.menu_items(name, category, price, is_available)
 select v.name, v.category, v.price, true
 from (values
