@@ -61,7 +61,7 @@
 <div id="issueStatus" class="status">पहले सक्रिय Plan चुनें। QR Pass Payment से पहले सक्रिय नहीं होगा।</div>
 <div id="passResult" class="hidden">
 <hr class="divider"><h3>Customer Payment & QR Pass</h3>
-<div class="qrbox"><canvas id="passQr" width="220" height="220"></canvas><div><div id="passSummary"></div><p><a id="paymentLink" target="_blank" rel="noopener">Open Razorpay Payment Link</a></p><p><a id="customerPassLink" target="_blank" rel="noopener">Open Customer Pass</a></p><button id="sharePass" class="btn">WhatsApp पर भेजें</button><p class="small muted">ग्राहक को payment link और personal pass link दें। Payment verification webhook से अपने आप होगा।</p></div></div>
+<div class="qrbox"><canvas id="passQr" width="220" height="220"></canvas><div><div id="passSummary"></div><p><a id="paymentLink" target="_blank" rel="noopener">Open PayU Secure Checkout</a></p><p><a id="customerPassLink" target="_blank" rel="noopener">Open Customer Pass</a></p><button id="sharePass" class="btn">WhatsApp पर भेजें</button><p class="small muted">ग्राहक को payment link और personal pass link दें। Payment verification webhook से अपने आप होगा।</p></div></div>
 </div>
 </section>
 <section class="panel" id="subscriptionPanel">
@@ -238,16 +238,18 @@ $("issueBtn").onclick=async()=>{
  $("issueBtn").disabled=true;msg("issueStatus","Pending Membership बनाई जा रही है…");
  try{
   const issued=await invoke("manage-campaigns",{action:"issue_subscription",campaignId,customerName:name,customerPhone:phone,customerEmail:email||null,termsAccepted:true,termsVersion:"1.0",marketingConsent:$("marketingConsent").checked});
-  const pay=await invoke("create-subscription-payment",{subscriptionId:issued.subscriptionId});
+  const pay=await invoke("payu-create-subscription-payment",{subscriptionId:issued.subscriptionId});
+  if(!pay.ok||pay.provider!=="payu"||pay.method!=="POST"||!pay.action||!pay.params)throw new Error(pay.error||"PayU checkout response incomplete");
+  const checkoutUrl="https://sandyksn.github.io/Brunchy-Restaurant-Manager/payu-checkout.html?data="+encodeURIComponent(JSON.stringify(pay));
   const passUrl="https://sandyksn.github.io/Brunchy-Restaurant-Manager/club-pass.html#"+issued.token;
   lastPassUrl=passUrl;
   $("passResult").classList.remove("hidden");
   $("passSummary").innerHTML='<strong>'+safe(name)+'</strong><br>Subscription: '+safe(issued.subscriptionId)+'<br>Payment status: Pending<br><span class="muted small">Payment verified होने पर ही pass active होगा।</span>';
-  $("paymentLink").parentElement.classList.remove("hidden");$("paymentLink").href=pay.paymentUrl;$("paymentLink").textContent="Pay "+money(pay.amountPaise)+" via Razorpay";
+  $("paymentLink").parentElement.classList.remove("hidden");$("paymentLink").href=checkoutUrl;$("paymentLink").textContent="Pay "+money(pay.amountPaise)+" via PayU (UPI / Cards / Net Banking / Wallets)";
   $("customerPassLink").href=passUrl;
   $("passQr").hidden=true;
   $("sharePass").onclick=()=>{const text="Brunchy Club pass: "+passUrl+"\nPayment link: "+pay.paymentUrl+"\nPayment successful होने के बाद ही customer page पर QR दिखाई देगा।";window.open("https://wa.me/91"+phone+"?text="+encodeURIComponent(text),"_blank")};
-  msg("issueStatus","Pending Membership और Razorpay Payment Link तैयार है।","success");
+  msg("issueStatus","Pending Membership और PayU Secure Checkout तैयार है।","success");
   $("customerName").value="";$("customerPhone").value="";$("customerEmail").value="";$("termsAccepted").checked=false;$("marketingConsent").checked=false;
   await loadData();
  }catch(e){msg("issueStatus",e.message,"error");}
