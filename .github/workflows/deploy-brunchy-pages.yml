@@ -28,6 +28,8 @@ jobs:
           python -m json.tool brunchy-club.json > /dev/null
           test -f index.html
           test -f club.html
+          test -f club-staff.html
+          test -f club-pass.html
           test -f menu.html
           test -d assets/brunchy-club
           test "$(find assets/brunchy-club -name '*.svg' | wc -l)" -eq 11
