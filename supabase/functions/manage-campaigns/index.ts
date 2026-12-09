@@ -54,7 +54,7 @@ Deno.serve(async (req: Request) => {
         return reply(409, { error: "legal_review_required_before_activation" });
       }
       if (Number(version.selling_price_paise || 0) > 0 &&
-          (!Deno.env.get("RAZORPAY_KEY_ID") || !Deno.env.get("RAZORPAY_KEY_SECRET"))) {
+          (!Deno.env.get("RAZORPAY_KEY_ID") || !Deno.env.get("RAZORPAY_KEY_SECRET") || !Deno.env.get("RAZORPAY_WEBHOOK_SECRET"))) {
         return reply(503, { error: "razorpay_secrets_not_configured" });
       }
       if (terms.benefit_type === "membership_discount") {
@@ -111,11 +111,20 @@ Deno.serve(async (req: Request) => {
   }
 
   if (action === "list") {
-    if (staff.role !== "owner" && staff.role !== "manager") return reply(403, { error: "manager_permission_required" });
-    const { data: campaigns, error: cError } = await admin.from("campaigns").select("id,name,status,campaign_versions(id,version,terms,selling_price_paise,valid_days,created_at)").order("created_at", { ascending: false });
+    const campaignQuery = admin.from("campaigns")
+      .select("id,name,status,campaign_versions(id,version,terms,selling_price_paise,valid_days,created_at)")
+      .order("created_at", { ascending: false });
+    if (staff.role === "staff") campaignQuery.eq("status", "active");
+    const { data: campaigns, error: cError } = await campaignQuery;
     if (cError) return reply(500, { error: "campaign_list_failed" });
-    const { data: subs, error: sError } = await admin.from("campaign_subscriptions").select("id,campaign_id,customer_name,customer_phone,status,payment_status,remaining_entitlement,expires_at,created_at").order("created_at", { ascending: false }).limit(500);
-    if (sError) return reply(500, { error: "subscription_list_failed" });
+    let subs: any[] = [];
+    if (staff.role !== "staff") {
+      const { data, error: sError } = await admin.from("campaign_subscriptions")
+        .select("id,campaign_id,customer_name,customer_phone,status,payment_status,remaining_entitlement,expires_at,created_at")
+        .order("created_at", { ascending: false }).limit(500);
+      if (sError) return reply(500, { error: "subscription_list_failed" });
+      subs = data || [];
+    }
     const mappedCampaigns = (campaigns || []).map((c: any) => {
       const v = (c.campaign_versions || []).sort((a: any,b: any) => b.version-a.version)[0];
       const terms = v?.terms || {};
