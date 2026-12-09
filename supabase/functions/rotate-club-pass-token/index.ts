@@ -1,0 +1,34 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json"};
+const reply=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:cors});
+const hex=(b:Uint8Array)=>Array.from(b).map(x=>x.toString(16).padStart(2,"0")).join("");
+const sha256=async(s:string)=>hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))));
+Deno.serve(async(req:Request)=>{
+ if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
+ if(req.method!=="POST")return reply(405,{error:"method_not_allowed"});
+ const auth=req.headers.get("Authorization");
+ if(!auth?.startsWith("Bearer "))return reply(401,{error:"authentication_required"});
+ const url=Deno.env.get("SUPABASE_URL"),anon=Deno.env.get("SUPABASE_ANON_KEY"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+ if(!url||!anon||!service)return reply(500,{error:"server_configuration_missing"});
+ const userClient=createClient(url,anon,{global:{headers:{Authorization:auth}},auth:{persistSession:false,autoRefreshToken:false}});
+ const {data:{user},error:userError}=await userClient.auth.getUser();
+ if(userError||!user)return reply(401,{error:"invalid_session"});
+ const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+ const {data:staff,error:staffError}=await admin.from("staff_profiles").select("role,is_active").eq("user_id",user.id).maybeSingle();
+ if(staffError)return reply(500,{error:"staff_lookup_failed"});
+ if(!staff?.is_active||!["owner","manager"].includes(staff.role))return reply(403,{error:"manager_permission_required"});
+ let body:any;try{body=await req.json()}catch{return reply(400,{error:"invalid_json"})}
+ const id=String(body.subscriptionId||"");
+ if(!/^[0-9a-f-]{36}$/i.test(id))return reply(400,{error:"invalid_subscription_id"});
+ const {data:sub,error:subError}=await admin.from("campaign_subscriptions").select("id,campaign_id,status,payment_status").eq("id",id).maybeSingle();
+ if(subError)return reply(500,{error:"subscription_lookup_failed"});
+ if(!sub)return reply(404,{error:"subscription_not_found"});
+ if(sub.status!=="active"||sub.payment_status!=="verified")return reply(409,{error:"pass_not_active"});
+ const token=hex(crypto.getRandomValues(new Uint8Array(32)));
+ const {error:updateError}=await admin.from("campaign_subscriptions").update({qr_token_hash:await sha256(token),updated_at:new Date().toISOString()}).eq("id",id);
+ if(updateError)return reply(500,{error:"pass_token_rotation_failed"});
+ await admin.from("campaign_audit_logs").insert({campaign_id:sub.campaign_id,subscription_id:id,actor_user_id:user.id,action:"pass_qr_token_rotated",details:{reason:"staff_reissue"}});
+ const passUrl="https://sandyksn.github.io/Brunchy-Restaurant-Manager/club-pass.html#"+token;
+ return reply(200,{ok:true,token,passUrl});
+});
