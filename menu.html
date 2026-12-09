@@ -61,7 +61,7 @@ document.getElementById('sendOrder').onclick=async()=>{
  const phone=document.getElementById('custPhone').value.trim();
  const type=document.getElementById('orderType').value;
  const addr=document.getElementById('table').value.trim();
- if(!name||!/^[6-9]\\d{9}$/.test(phone)){alert('कृपया नाम और सही 10 अंकों का भारतीय मोबाइल नंबर भरें।');return}
+ if(!name||!/^[6-9]\d{9}$/.test(phone)){alert('कृपया नाम और सही 10 अंकों का भारतीय मोबाइल नंबर भरें।');return}
  if((type==='Home Delivery'&&addr.length<8)||(type==='Dine-In'&&!addr)){alert(type==='Home Delivery'?'कृपया पूरा डिलीवरी पता भरें।':'कृपया टेबल नंबर भरें।');return}
  button.disabled=true;button.textContent='ऑर्डर भेजा जा रहा है…';
  try{
@@ -71,7 +71,7 @@ document.getElementById('sendOrder').onclick=async()=>{
   })});
   const data=await response.json();
   if(!response.ok||data.error)throw new Error(data.error||'ऑर्डर सबमिट नहीं हुआ।');
-  alert('ऑर्डर सफलतापूर्वक Brunchy Restaurant ऐप पर भेज दिया गया!\\nOrder #'+(data.order.token_number||data.order.id.slice(0,8))+'\\nकृपया हमारी टीम की पुष्टि का इंतज़ार करें।');
+  alert('ऑर्डर सफलतापूर्वक Brunchy Restaurant ऐप पर भेज दिया गया!\nOrder #'+(data.order.token_number||data.order.id.slice(0,8))+'\nकृपया हमारी टीम की पुष्टि का इंतज़ार करें।');
   cart=[];renderCart();button.disabled=false;button.textContent='ऑर्डर ऐप पर भेजें';
  }catch(error){
   alert('ऑर्डर नहीं भेजा गया: '+String(error.message||error));
