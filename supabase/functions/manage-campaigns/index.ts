@@ -57,8 +57,8 @@ Deno.serve(async (req: Request) => {
         return reply(409, { error: "campaign_engine_not_ready_for_activation" });
       }
       if (Number(version.selling_price_paise || 0) > 0 &&
-          (!Deno.env.get("RAZORPAY_KEY_ID") || !Deno.env.get("RAZORPAY_KEY_SECRET") || !Deno.env.get("RAZORPAY_WEBHOOK_SECRET"))) {
-        return reply(503, { error: "razorpay_secrets_not_configured" });
+          (!Deno.env.get("PAYU_MERCHANT_KEY") || !Deno.env.get("PAYU_MERCHANT_SALT"))) {
+        return reply(503, { error: "payu_secrets_not_configured" });
       }
       if (terms.benefit_type === "membership_discount") {
         const valid = Number(terms.discount_percent) > 0 &&
