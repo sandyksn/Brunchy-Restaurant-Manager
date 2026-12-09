@@ -181,6 +181,19 @@ Deno.serve(async (req: Request) => {
     const version = (campaign.campaign_versions || []).sort((a: any,b: any) => b.version-a.version)[0];
     if (!version) return reply(409, { error: "campaign_version_missing" });
     const terms = version.terms || {};
+    if (terms.one_per_customer === true) {
+      const { count, error: priorError } = await admin.from("campaign_subscriptions")
+        .select("id", { count: "exact", head: true })
+        .eq("campaign_id", campaign.id).eq("customer_phone", phone);
+      if (priorError) return reply(500, { error: "customer_trial_limit_check_failed" });
+      if ((count || 0) > 0) return reply(409, { error: "customer_already_used_trial" });
+    }
+    if (Number.isInteger(Number(terms.initial_issue_limit)) && Number(terms.initial_issue_limit) > 0) {
+      const { count, error: limitError } = await admin.from("campaign_subscriptions")
+        .select("id", { count: "exact", head: true }).eq("campaign_id", campaign.id);
+      if (limitError) return reply(500, { error: "campaign_issue_limit_check_failed" });
+      if ((count || 0) >= Number(terms.initial_issue_limit)) return reply(409, { error: "campaign_issue_limit_reached" });
+    }
     const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
     const token = Array.from(tokenBytes).map(x => x.toString(16).padStart(2,"0")).join("");
     const tokenHash = await sha256(token);
