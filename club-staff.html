@@ -120,8 +120,23 @@ async function setCampaignStatus(id,status){
  try{await invoke("manage-campaigns",{action:"set_status",campaignId:id,status});msg("topStatus","Campaign status updated: "+status,"success");await loadData();}
  catch(e){msg("topStatus",e.message,"error");}
 }
+async function reissuePass(id,name,phone){
+ try{
+  const data=await invoke("rotate-club-pass-token",{subscriptionId:id});
+  lastPassUrl=data.passUrl;$("passResult").classList.remove("hidden");$("passQr").hidden=true;
+  $("passSummary").innerHTML='<strong>'+safe(name)+'</strong><br>Active pass reissued.<br><span class="muted small">पुराना QR अब अमान्य है।</span>';
+  $("paymentLink").parentElement.classList.add("hidden");
+  $("customerPassLink").href=data.passUrl;
+  $("sharePass").onclick=()=>window.open("https://wa.me/91"+phone+"?text="+encodeURIComponent("आपका नया Brunchy Club Pass: "+data.passUrl),"_blank");
+  msg("topStatus","नया Pass Link जारी हो गया। पुराना QR अमान्य है।","success");
+ }catch(e){msg("topStatus",e.message,"error");}
+}
 function renderSubscriptions(){
- $("subscriptionList").innerHTML=subscriptions.map(s=>'<div class="item"><div class="row"><strong>'+safe(s.customer_name)+'</strong><span class="tag '+(s.status==="active"?"":"draft")+'">'+safe(s.status)+' / '+safe(s.payment_status)+'</span></div><small>'+safe(s.campaign_name)+' · '+safe(s.customer_phone)+' · Remaining: '+safe(s.remaining)+' · Expires: '+(s.expires_at?new Date(s.expires_at).toLocaleDateString("en-IN"):"—")+'</small><small>ID: '+safe(s.id)+'</small></div>').join("")||'<p class="muted">अभी कोई Membership जारी नहीं हुई है।</p>';
+ $("subscriptionList").innerHTML=subscriptions.map(s=>{
+  const reissue=s.status==="active"&&s.payment_status==="verified"?'<button class="btn ghost" data-reissue="'+safe(s.id)+'" data-name="'+safe(s.customer_name)+'" data-phone="'+safe(s.customer_phone)+'">Reissue Pass Link</button>':"";
+  return '<div class="item"><div class="row"><strong>'+safe(s.customer_name)+'</strong><span class="tag '+(s.status==="active"?"":"draft")+'">'+safe(s.status)+' / '+safe(s.payment_status)+'</span></div><small>'+safe(s.campaign_name)+' · '+safe(s.customer_phone)+' · Remaining: '+safe(s.remaining)+' · Expires: '+(s.expires_at?new Date(s.expires_at).toLocaleDateString("en-IN"):"—")+'</small><small>ID: '+safe(s.id)+'</small><div class="row">'+reissue+'</div></div>';
+ }).join("")||'<p class="muted">अभी कोई Membership जारी नहीं हुई है।</p>';
+ $("subscriptionList").querySelectorAll("[data-reissue]").forEach(b=>b.onclick=()=>reissuePass(b.dataset.reissue,b.dataset.name,b.dataset.phone));
  const active=subscriptions.filter(s=>s.status==="active"&&s.payment_status==="verified"&&/Smart Monthly|Silver Annual|Gold Annual/.test(s.campaign_name));
  $("discountMembership").innerHTML='<option value="">Select active membership</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.customer_name)+' · '+safe(s.campaign_name)+' · '+safe(s.customer_phone)+'</option>').join("");
 }
@@ -165,8 +180,8 @@ $("issueBtn").onclick=async()=>{
   $("passSummary").innerHTML='<strong>'+safe(name)+'</strong><br>Subscription: '+safe(issued.subscriptionId)+'<br>Payment status: Pending<br><span class="muted small">Payment verified होने पर ही pass active होगा।</span>';
   $("paymentLink").href=pay.paymentUrl;$("paymentLink").textContent="Pay "+money(pay.amountPaise)+" via Razorpay";
   $("customerPassLink").href=passUrl;
-  await QRCode.toCanvas($("passQr"),issued.token,{width:220,margin:1,color:{dark:"#14263d",light:"#ffffff"}});
-  $("sharePass").onclick=()=>{const text="Brunchy Club pass: "+passUrl+"\nPayment link: "+pay.paymentUrl+"\nPayment successful होने के बाद ही pass active होगा।";window.open("https://wa.me/91"+phone+"?text="+encodeURIComponent(text),"_blank")};
+  $("passQr").hidden=true;
+  $("sharePass").onclick=()=>{const text="Brunchy Club pass: "+passUrl+"\nPayment link: "+pay.paymentUrl+"\nPayment successful होने के बाद ही customer page पर QR दिखाई देगा।";window.open("https://wa.me/91"+phone+"?text="+encodeURIComponent(text),"_blank")};
   msg("issueStatus","Pending Membership और Razorpay Payment Link तैयार है।","success");
   $("customerName").value="";$("customerPhone").value="";$("customerEmail").value="";$("termsAccepted").checked=false;$("marketingConsent").checked=false;
   await loadData();
