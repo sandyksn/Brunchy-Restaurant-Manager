@@ -184,6 +184,7 @@ $("unlockPinBtn").onclick=async()=>{
  const record=pinRecord(),email=$("pinLoginEmail").value.trim().toLowerCase(),pin=$("pinLoginValue").value.trim();
  if(!record||record.email!==email)return msg("loginStatus","इस डिवाइस पर इस ईमेल का PIN सेट नहीं है। Email OTP से लॉगिन करें।","error");
  if(!/^\d{6}$/.test(pin))return msg("loginStatus","6-digit PIN दर्ज करें।","error");
+ if(Number(sessionStorage.getItem("brunchy_pin_failures")||0)>=5)return msg("loginStatus","PIN प्रयास सीमा पूरी हो गई। Email OTP से दोबारा सत्यापित करें।","error");
  const {data:{session}}=await sb.auth.getSession();if(!session)return msg("loginStatus","सुरक्षा सत्र समाप्त हो गया है। Email OTP से दोबारा लॉगिन करें।","error");
  const digest=await pinDigest(pin,record.salt);
  if(digest!==record.digest){const n=Number(sessionStorage.getItem("brunchy_pin_failures")||0)+1;sessionStorage.setItem("brunchy_pin_failures",String(n));$("pinLoginValue").value="";return msg("loginStatus",n>=5?"कई गलत प्रयास हुए। पेज बंद करके Email OTP से लॉगिन करें।":"गलत PIN। प्रयास "+n+"/5","error");}
