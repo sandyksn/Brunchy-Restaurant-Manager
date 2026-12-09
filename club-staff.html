@@ -171,7 +171,7 @@ function renderSubscriptions(){
  $("discountMembership").innerHTML='<option value="">Select active membership</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.customer_name)+' · '+safe(s.campaign_name)+' · '+safe(s.customer_phone)+'</option>').join("");
 }
 async function loadStaffList(){
- try{const {data,error}=await sb.from("staff_profiles").select("display_name,role,is_active,created_at").order("created_at",{ascending:true});if(error)throw error;$("staffList").innerHTML=(data||[]).map(s=>'<div class="item"><strong>'+safe(s.display_name||"Staff")+'</strong><small>'+safe(s.role)+' · '+(s.is_active?"Active":"Inactive")+'</small></div>').join("")||'<p class="muted">अभी कोई स्टाफ नहीं है।</p>';}catch(e){$("staffAdminStatus").textContent="Staff list load नहीं हुई: "+e.message;}
+ try{const result=await invoke("create-staff-account",{action:"list"});const data=result.staff||[];$("staffList").innerHTML=data.map(s=>'<div class="item"><strong>'+safe(s.display_name||"Staff")+'</strong><small>'+safe(s.email||"")+' · '+safe(s.role)+' · '+(s.is_active?"Active":"Inactive")+'</small></div>').join("")||'<p class="muted">अभी कोई स्टाफ नहीं है।</p>';}catch(e){$("staffAdminStatus").textContent="Staff list load नहीं हुई: "+e.message;}
 }
 $("addStaffBtn").onclick=async()=>{
  const displayName=$("newStaffName").value.trim(),email=$("newStaffEmail").value.trim().toLowerCase(),role=$("newStaffRole").value;
