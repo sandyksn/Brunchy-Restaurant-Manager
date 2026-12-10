@@ -42,6 +42,7 @@
 <div class="grid"><div><label for="newStaffName">स्टाफ का नाम</label><input id="newStaffName" maxlength="100" placeholder="पूरा नाम"></div><div><label for="newStaffEmail">स्टाफ का ईमेल</label><input id="newStaffEmail" type="email" maxlength="254" placeholder="staff@example.com"></div><div><label for="newStaffRole">Role</label><select id="newStaffRole"><option value="staff">Staff</option><option value="manager">Manager</option></select></div></div>
 <button id="addStaffBtn" class="btn gold">Create Staff Account</button><div id="staffAdminStatus" class="status">पहले Owner के रूप में लॉगिन करें।</div><div id="staffList" class="list"></div>
 </section>
+<section class="panel hidden" id="customerApprovalPanel"><div class="section-title"><h2>Customer Pass Approval Queue</h2><button class="btn ghost" id="refreshApplications">Refresh</button></div><p class="muted">OTP-verified customer applications. Owner approval is required before payment is enabled.</p><div id="customerApplications" class="list">Loading…</div><div id="customerApprovalStatus" class="status">Owner verification queue.</div></section>
 <section class="panel">
 <div class="section-title"><h2>Plans & Campaign Approval</h2><button class="btn ghost" id="reloadCampaigns">Reload</button></div>
 <div id="campaignList" class="list"></div>
@@ -122,6 +123,8 @@ async function loadData(){
   $("profileLine").textContent="Signed in · "+(await sb.auth.getUser()).data.user.email+" · "+window.currentRole;
   $("staffAdminPanel").classList.toggle("hidden",window.currentRole!=="owner");
   if(window.currentRole==="owner") await loadStaffList();
+  $("customerApprovalPanel").classList.toggle("hidden",window.currentRole!=="owner");
+  if(window.currentRole==="owner") await loadCustomerApplications();
   if(window.currentRole==="staff"){
     $("issuePanel").classList.add("hidden");
     $("subscriptionPanel").classList.add("hidden");
@@ -145,6 +148,22 @@ function renderCampaigns(){
  const active=campaigns.filter(c=>c.status==="active"&&Number(c.price_paise)>0);
  $("campaignSelect").innerHTML='<option value="">Select active plan</option>'+active.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.name)+' — '+money(c.price_paise)+'</option>').join("");\n const requested=new URLSearchParams(location.search).get("campaign");if(requested&&active.some(c=>c.id===requested))$("campaignSelect").value=requested;\n $("issueBtn").disabled=!($("campaignSelect").value&&["owner","manager"].includes(window.currentRole));$("issueBtn").setAttribute("aria-disabled",String($("issueBtn").disabled));
 }
+
+async function loadCustomerApplications(){
+ try{const d=await invoke("customer-pass-workflow",{action:"owner_queue"});const rows=d.applications||[];
+ $("customerApplications").innerHTML=rows.map(a=>{const v=(a.campaigns?.campaign_versions||[]).sort((x,y)=>y.version-x.version)[0];return '<div class="item"><strong>'+safe(a.customer_name)+'</strong><small>'+safe(a.customer_phone)+' · '+safe(a.customer_email||"No email")+'</small><small>'+safe(a.campaigns?.name||"Pass")+' · '+money(v?.selling_price_paise||0)+'</small><small>Application ID: '+safe(a.id)+'</small><div class="row"><button class="btn gold" data-approve="'+safe(a.id)+'">Approve</button><button class="btn red" data-reject="'+safe(a.id)+'">Reject</button></div></div>'}).join("")||'<p class="muted">कोई Pending Customer Application नहीं है।</p>';
+ $("customerApplications").querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>reviewCustomerApplication(b.dataset.approve,"approve"));
+ $("customerApplications").querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>reviewCustomerApplication(b.dataset.reject,"reject"));
+ msg("customerApprovalStatus",rows.length+" Pending applications.","success");
+ }catch(e){msg("customerApprovalStatus",e.message,"error");}
+}
+async function reviewCustomerApplication(id,decision){
+ let reason="";if(decision==="reject"){reason=prompt("अस्वीकृति का कारण लिखें")||"Owner verification failed";}
+ if(!confirm(decision==="approve"?"इस Customer Pass Application को Approve करें?":"इस Application को Reject करें?"))return;
+ try{await invoke("customer-pass-workflow",{action:"owner_review",applicationId:id,decision,reason});await loadCustomerApplications();msg("topStatus","Customer application "+decision+" हो गया।","success");}
+ catch(e){msg("customerApprovalStatus",e.message,"error");}
+}
+
 async function setCampaignStatus(id,status){
  if(!confirm(status==="active"?"इस Plan/Campaign को staff sale के लिए activate करें?":"इस Campaign को pause करें?"))return;
  try{await invoke("manage-campaigns",{action:"set_status",campaignId:id,status});msg("topStatus","Campaign status updated: "+status,"success");await loadData();}
@@ -231,6 +250,7 @@ let handlingMagicLink=false;\nsb.auth.onAuthStateChange((event,session)=>{\n if(
 };
 $("logoutBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
 $("refreshBtn").onclick=loadData;$("reloadCampaigns").onclick=loadData;
+$("refreshApplications").onclick=loadCustomerApplications;
 $("campaignSelect").addEventListener("change",()=>{const ok=!!$("campaignSelect").value&&["owner","manager"].includes(window.currentRole);$("issueBtn").disabled=!ok;$("issueBtn").setAttribute("aria-disabled",String(!ok));});\n$("issueBtn").onclick=async()=>{
  const campaignId=$("campaignSelect").value,name=$("customerName").value.trim(),phone=$("customerPhone").value.replace(/\D/g,""),email=$("customerEmail").value.trim();
  if(!campaignId||name.length<2||!/^\d{10}$/.test(phone))return msg("issueStatus","Active plan, ग्राहक का नाम और 10-digit mobile जरूरी हैं।","error");
