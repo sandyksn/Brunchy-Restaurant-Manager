@@ -146,7 +146,9 @@ function renderCampaigns(){
  $("campaignList").querySelectorAll("[data-activate]").forEach(b=>b.onclick=()=>setCampaignStatus(b.dataset.activate,"active"));
  $("campaignList").querySelectorAll("[data-pause]").forEach(b=>b.onclick=()=>setCampaignStatus(b.dataset.pause,"paused"));
  const active=campaigns.filter(c=>c.status==="active"&&Number(c.price_paise)>0);
- $("campaignSelect").innerHTML='<option value="">Select active plan</option>'+active.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.name)+' — '+money(c.price_paise)+'</option>').join("");\n const requested=new URLSearchParams(location.search).get("campaign");if(requested&&active.some(c=>c.id===requested))$("campaignSelect").value=requested;\n $("issueBtn").disabled=!($("campaignSelect").value&&["owner","manager"].includes(window.currentRole));$("issueBtn").setAttribute("aria-disabled",String($("issueBtn").disabled));
+ $("campaignSelect").innerHTML='<option value="">Select active plan</option>'+active.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.name)+' — '+money(c.price_paise)+'</option>').join("");
+ const requested=new URLSearchParams(location.search).get("campaign");if(requested&&active.some(c=>c.id===requested))$("campaignSelect").value=requested;
+ $("issueBtn").disabled=!($("campaignSelect").value&&["owner","manager"].includes(window.currentRole));$("issueBtn").setAttribute("aria-disabled",String($("issueBtn").disabled));
 }
 
 async function loadCustomerApplications(){
@@ -230,7 +232,17 @@ $("unlockPinBtn").onclick=async()=>{
  if(error||!profile?.is_active){await sb.auth.signOut();return msg("loginStatus","स्टाफ अनुमति सक्रिय नहीं है। Owner से संपर्क करें।","error");}
  enterStaffApp(profile.role);
 };
-let handlingMagicLink=false;\nsb.auth.onAuthStateChange((event,session)=>{\n if(event!=="SIGNED_IN"||!session||handlingMagicLink||!$("otpArea").classList.contains("hidden"))return;\n handlingMagicLink=true;\n setTimeout(async()=>{\n  try{const boot=await invoke("bootstrap-owner",{});window.currentRole=boot.role||"owner";}\n  catch(e){const {data:{user}}=await sb.auth.getUser();const {data:profile,error}=await sb.from("staff_profiles").select("role,is_active").eq("user_id",user.id).maybeSingle();if(error||!profile?.is_active){await sb.auth.signOut();msg("loginStatus","Staff permission denied. Owner से संपर्क करें।","error");handlingMagicLink=false;return;}window.currentRole=profile.role;}\n  const {data:{user}}=await sb.auth.getUser();showPinSetup(user?.email||"");msg("loginStatus","Email link से सत्यापन सफल। Staff Portal इसी पेज पर खुला है। अब PIN सेट करें।","success");\n },0);\n});\n$("verifyOtp").onclick=async()=>{
+let handlingMagicLink=false;
+sb.auth.onAuthStateChange((event,session)=>{
+ if(event!=="SIGNED_IN"||!session||handlingMagicLink||!$("otpArea").classList.contains("hidden"))return;
+ handlingMagicLink=true;
+ setTimeout(async()=>{
+  try{const boot=await invoke("bootstrap-owner",{});window.currentRole=boot.role||"owner";}
+  catch(e){const {data:{user}}=await sb.auth.getUser();const {data:profile,error}=await sb.from("staff_profiles").select("role,is_active").eq("user_id",user.id).maybeSingle();if(error||!profile?.is_active){await sb.auth.signOut();msg("loginStatus","Staff permission denied. Owner से संपर्क करें।","error");handlingMagicLink=false;return;}window.currentRole=profile.role;}
+  const {data:{user}}=await sb.auth.getUser();showPinSetup(user?.email||"");msg("loginStatus","Email link से सत्यापन सफल। Staff Portal इसी पेज पर खुला है। अब PIN सेट करें।","success");
+ },0);
+});
+$("verifyOtp").onclick=async()=>{
  const email=$("email").value.trim().toLowerCase(),token=$("otp").value.trim();
  if(!/^\d{6}$/.test(token))return msg("loginStatus","6-digit OTP दर्ज करें।","error");
  msg("loginStatus","OTP verify हो रहा है…");
