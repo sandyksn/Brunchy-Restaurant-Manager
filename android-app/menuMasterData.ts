@@ -1081,7 +1081,7 @@ const BUNDLED_MASTER: MasterData = {
 const MASTER_URL = 'https://raw.githubusercontent.com/sandyksn/Brunchy-Restaurant-Manager/main/menu-master-data.js';
 
 function categoryName(label: string) {
-  return label.replace(/^\p{Extended_Pictographic}\s*/u, '').trim();
+  return label.replace(/^[^ ]+\s*/, '').trim();
 }
 
 function legacyAliases(name: string): string[] {
@@ -1102,8 +1102,10 @@ function legacyAliases(name: string): string[] {
 }
 
 async function fetchMaster(): Promise<{ data: MasterData; source: 'remote' | 'bundled' }> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    const response = await fetch(MASTER_URL, { headers: { 'Cache-Control': 'no-cache' } });
+    const response = await fetch(MASTER_URL, { headers: { 'Cache-Control': 'no-cache' }, signal: controller.signal });
     if (!response.ok) throw new Error('Master data download failed: HTTP ' + response.status);
     const text = await response.text();
     const match = text.match(/window\.BRUNCHY_MENU_MASTER\s*=\s*([\s\S]*);\s*$/);
@@ -1115,6 +1117,8 @@ async function fetchMaster(): Promise<{ data: MasterData; source: 'remote' | 'bu
     return { data, source: 'remote' };
   } catch {
     return { data: BUNDLED_MASTER, source: 'bundled' };
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
