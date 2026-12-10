@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14263d"><title>Brunchy Club Pass Registration</title>
+<style>
+:root{--navy:#14263d;--gold:#d8b66c;--cream:#fff8eb;--ink:#241b19;--muted:#756966;--line:#eadcc6;--green:#276749;--red:#9b1c1c}
+*{box-sizing:border-box}body{margin:0;background:#f6f1e7;color:var(--ink);font:15px/1.5 system-ui,sans-serif}header{background:var(--navy);color:white;padding:18px 0;border-bottom:4px solid var(--gold)}.wrap{width:min(650px,94%);margin:auto}main{padding:22px 0 50px}.brand{font-weight:900;letter-spacing:.12em}.brand small{display:block;color:var(--gold);letter-spacing:0}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 8px 24px #14263d0b}h1,h2{color:var(--navy);margin:0 0 10px}h1{font:700 27px Georgia,serif}p{margin:6px 0 14px;color:var(--muted)}label{display:block;font-weight:750;margin:12px 0 5px}input,select{width:100%;padding:13px;border:1px solid #d9cbb8;border-radius:10px;font:inherit;background:#fff}.btn{width:100%;border:0;border-radius:10px;background:var(--navy);color:#fff;padding:13px;font-weight:800;font-size:15px;margin-top:13px}.btn.gold{background:var(--gold);color:var(--navy)}.btn:disabled{opacity:.5}.status{white-space:pre-wrap;padding:12px;border-radius:10px;background:#f5f2ec;margin-top:13px}.error{color:var(--red)}.success{color:var(--green)}.hidden{display:none!important}.step{display:flex;gap:10px;align-items:center;margin:12px 0}.num{border-radius:50%;background:var(--gold);color:var(--navy);width:30px;height:30px;display:grid;place-items:center;font-weight:900;flex:none}.notice{background:#fff4d9;padding:12px;border-radius:10px;color:#624a1d;font-size:13px}a{color:var(--navy)}footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
+</style></head><body><header><div class="wrap"><div class="brand">BRUNCHY<small>CLUB · CUSTOMER PASS REGISTRATION</small></div></div></header>
+<main class="wrap">
+<section class="card"><h1>Brunchy Club Pass खरीदें</h1><p>पहले अपना मोबाइल सत्यापित करें। फिर आवेदन Owner के पास Approval के लिए जाएगा। Approval के बाद ही Payment खुलेगा।</p>
+<div class="step"><span class="num">1</span><strong>मोबाइल नंबर और OTP सत्यापन</strong></div>
+<label for="phone">मोबाइल नंबर</label><div style="display:flex;gap:8px"><span style="padding:13px;background:#f5f2ec;border-radius:10px">+91</span><input id="phone" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर"></div>
+<button id="sendOtp" class="btn gold">मोबाइल पर OTP भेजें</button>
+<div id="otpBlock" class="hidden"><label for="otp">SMS में आया 6-अंकों का OTP</label><input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"><button id="verifyOtp" class="btn">OTP Verify करें</button></div>
+<div id="authStatus" class="status">कृपया अपना मोबाइल नंबर दर्ज करें।</div>
+</section>
+<section id="detailsCard" class="card hidden"><div class="step"><span class="num">2</span><strong>Customer Details और Pass चुनें</strong></div>
+<label for="name">पूरा नाम</label><input id="name" autocomplete="name" maxlength="120" placeholder="आपका नाम">
+<label for="email">ईमेल ID</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com">
+<label for="pass">Pass / Membership</label><select id="pass"><option value="">Loading Plans…</option></select>
+<p class="notice">आपका Customer ID आवेदन जमा होने पर अपने आप बनेगा। Aadhaar/PAN जैसे संवेदनशील दस्तावेज यहाँ न भरें। मोबाइल OTP सत्यापन ही प्राथमिक पहचान सत्यापन है।</p>
+<label><input id="terms" type="checkbox" style="width:auto"> मैंने Brunchy Club की <a href="club.html" target="_blank">Terms & Conditions</a> Version 1.0 स्वीकार की हैं।</label>
+<label><input id="marketing" type="checkbox" style="width:auto"> मैं Brunchy के Promotional WhatsApp/SMS संदेश पाने की सहमति देता/देती हूँ। (वैकल्पिक)</label>
+<button id="submitApplication" class="btn gold">Owner Approval के लिए आवेदन भेजें</button><div id="submitStatus" class="status">OTP सत्यापन के बाद फॉर्म सक्रिय होगा।</div>
+</section>
+<section id="trackingCard" class="card hidden"><div class="step"><span class="num">3</span><strong>Application Status / Payment</strong></div><div id="trackingStatus" class="status"></div><button id="refreshStatus" class="btn">Status Refresh करें</button><button id="payNow" class="btn gold hidden">Owner Approved — Pay Now</button><div id="paymentStatus" class="status hidden"></div></section>
+</main><footer>BRUNCHY RESTAURANT · Premium Quality, Affordable Price · Padrauna</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const URL="https://qdvxjqebpheikvzxtbel.supabase.co",KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9",sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);let applicationId="",phone="";
+const plans=[
+{id:"6cf2e9ce-1f74-407b-afe3-ca1a2fa6ad21",name:"Smart Monthly · ₹299"},
+{id:"1bd05d35-15c3-4f95-a016-37de29bdfc0d",name:"Silver Annual · ₹999"},
+{id:"0e21330b-5469-4185-b704-f1b1ad5d2ddc",name:"Gold Annual · ₹1,999"},
+{id:"34a19275-57b8-493c-b018-ee3048264d9c",name:"Chai Lover Pass · ₹999"},
+{id:"928bf2d9-0d40-48a6-81ea-73cb992eead8",name:"7-Day Chai Trial · ₹99"}
+];
+const money=n=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(n/100);
+function status(id,text,kind=""){ $(id).textContent=text;$(id).className="status "+kind; }
+async function invoke(name,body){const {data,error}=await sb.functions.invoke(name,{body});if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);return data;}
+function selectedCampaign(){return $("pass").value;}
+async function loadPlans(){
+ $("pass").innerHTML=plans.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join("");
+ const wanted=new URLSearchParams(location.search).get("campaign");if(wanted&&plans.some(p=>p.id===wanted))$("pass").value=wanted;
+}
+$("sendOtp").onclick=async()=>{
+ phone=$("phone").value.replace(/\D/g,"");if(!/^\d{10}$/.test(phone)){status("authStatus","सही 10 अंकों का मोबाइल नंबर दर्ज करें।","error");return;}
+ $("sendOtp").disabled=true;
+ try{const {error}=await sb.auth.signInWithOtp({phone:"+91"+phone,options:{shouldCreateUser:true}});if(error)throw error;
+ $("otpBlock").classList.remove("hidden");status("authStatus","OTP भेजने का अनुरोध सफल। SMS में आया OTP दर्ज करें।","success");
+ }catch(e){status("authStatus","OTP नहीं भेजा जा सका: "+e.message+"\nयदि SMS Provider सेट नहीं है तो Supabase Auth में SMS Provider configure करना होगा।","error");}
+ finally{$("sendOtp").disabled=false;}
+};
+$("verifyOtp").onclick=async()=>{
+ const token=$("otp").value.trim();if(!/^\d{6}$/.test(token)){status("authStatus","6-अंकों का OTP दर्ज करें।","error");return;}
+ try{const {data,error}=await sb.auth.verifyOtp({phone:"+91"+phone,token,type:"sms"});if(error)throw error;
+ if(!data.session)throw new Error("OTP verified but session missing");
+ $("detailsCard").classList.remove("hidden");status("authStatus","मोबाइल नंबर सफलतापूर्वक सत्यापित हो गया।","success");
+ }catch(e){status("authStatus","OTP सत्यापन विफल: "+e.message,"error");}
+};
+$("submitApplication").onclick=async()=>{
+ const name=$("name").value.trim(),email=$("email").value.trim();
+ if(name.length<2||!/^\S+@\S+\.\S+$/.test(email)||!selectedCampaign()||!$("terms").checked){status("submitStatus","नाम, सही Email, Pass चुनें और Terms स्वीकार करें।","error");return;}
+ $("submitApplication").disabled=true;
+ try{const d=await invoke("customer-pass-workflow",{action:"submit",name,email,campaignId:selectedCampaign(),termsAccepted:true,termsVersion:"1.0",marketingConsent:$("marketing").checked});applicationId=d.applicationId;
+ $("trackingCard").classList.remove("hidden");status("submitStatus","आवेदन सफलतापूर्वक जमा हो गया। Customer Application ID: "+applicationId,"success");await refresh();
+ }catch(e){status("submitStatus","आवेदन जमा नहीं हुआ: "+e.message,"error");}
+ finally{$("submitApplication").disabled=false;}
+};
+async function refresh(){
+ try{const d=await invoke("customer-pass-workflow",{action:"my_applications"});const a=(d.applications||[]).find(x=>x.id===applicationId)||(d.applications||[])[0];if(!a){status("trackingStatus","अभी कोई आवेदन नहीं मिला।");return;}applicationId=a.id;
+ const label={pending_owner_review:"Owner Verification Pending",approved:"Owner Approved — Payment Pending",payment_pending:"Payment Pending",active:"Payment Verified — Pass Active",rejected:"Application Rejected"}[a.status]||a.status;
+ status("trackingStatus","Application ID: "+a.id+"\nPass: "+(a.campaigns?.name||"Brunchy Club Pass")+"\nStatus: "+label+(a.rejection_reason?"\nकारण: "+a.rejection_reason:""),a.status==="active"?"success":"");
+ $("payNow").classList.toggle("hidden",a.status!=="approved"&&a.status!=="payment_pending");
+ if(a.status==="active")$("payNow").classList.add("hidden");
+ }catch(e){status("trackingStatus","Status लोड नहीं हुआ: "+e.message,"error");}
+}
+$("refreshStatus").onclick=refresh;
+$("payNow").onclick=async()=>{
+ $("payNow").disabled=true;
+ try{
+  const created=await invoke("customer-pass-workflow",{action:"create_checkout",applicationId});
+  sessionStorage.setItem("brunchy_pass_token_"+created.subscriptionId,created.token);
+  const pay=await invoke("payu-create-subscription-payment",{subscriptionId:created.subscriptionId});
+  const form=document.createElement("form");form.method="POST";form.action=pay.action;form.style.display="none";
+  for(const [k,v] of Object.entries(pay.params)){const input=document.createElement("input");input.type="hidden";input.name=k;input.value=String(v);form.appendChild(input);}
+  document.body.appendChild(form);form.submit();
+ }catch(e){status("paymentStatus","Checkout शुरू नहीं हुआ: "+e.message,"error");$("paymentStatus").classList.remove("hidden");}
+ finally{$("payNow").disabled=false;}
+};
+(async()=>{await loadPlans();const {data:{session}}=await sb.auth.getSession();if(session?.user?.phone_confirmed_at){phone=String(session.user.phone||"").replace(/^\+91/,"");$("phone").value=phone;$("detailsCard").classList.remove("hidden");status("authStatus","इस मोबाइल का सत्यापित Session उपलब्ध है।","success");const {data}=await invoke("customer-pass-workflow",{action:"my_applications"});if(data.applications?.length){applicationId=data.applications[0].id;$("trackingCard").classList.remove("hidden");await refresh();}}})();
+</script></body></html>
