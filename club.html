@@ -88,7 +88,7 @@ fetch("brunchy-club.json").then(r=>{if(!r.ok)throw new Error("Config not availab
     const imageMap={smart_monthly:"smart-monthly",silver_annual:"silver-annual",gold_annual:"gold-annual",chai_lover_30d:"chai-lover-pass"};
     const image="assets/brunchy-club/"+imageMap[p.id]+".svg";
     const campaignIds={smart_monthly:"6cf2e9ce-1f74-407b-afe3-ca1a2fa6ad21",silver_annual:"1bd05d35-15c3-4f95-a016-37de29bdfc0d",gold_annual:"0e21330b-5469-4185-b704-f1b1ad5d2ddc",chai_lover_30d:"34a19275-57b8-493c-b018-ee3048264d9c"};
-    const buyUrl="club-staff.html?campaign="+encodeURIComponent(campaignIds[p.id]||"");
+    const buyUrl="club-buy.html?campaign="+encodeURIComponent(campaignIds[p.id]||"");
     return '<article class="card '+(i===2?"featured":"")+'"><img class="visual" src="'+image+'" alt="'+safe(p.name)+' membership reference image" loading="lazy"><h3>'+safe(p.name)+'</h3><div class="price">'+money(p.pricePaise)+'</div><div class="valid">Validity: '+p.validityDays+' Days</div><ul>'+details.map(x=>'<li>'+safe(x)+'</li>').join("")+'</ul><a class="cta" href="'+buyUrl+'">Buy / Pay for this Pass</a><p class="small">Owner/Manager login required · Secure PayU checkout</p></article>';
   }).join("");
   const descriptions={
@@ -102,7 +102,7 @@ fetch("brunchy-club.json").then(r=>{if(!r.ok)throw new Error("Config not availab
   };
   const campaignImages={chai_trial_7d:"chai-trial",bring_a_friend:"bring-a-friend",happy_hours:"happy-hours",brunchy_rewards:"brunchy-rewards",birthday_celebration:"birthday-celebration",social_star:"social-star",lucky_bill:"lucky-bill"};
   const campaignDbIds={chai_trial_7d:"928bf2d9-0d40-48a6-81ea-73cb992eead8"};
-  campaignCards.innerHTML=data.campaigns.map(c=>{const buy=campaignDbIds[c.id]&&c.pricePaise>0?'<a class="cta" href="club-staff.html?campaign='+campaignDbIds[c.id]+'">Buy / Pay for this Pass</a><p class="small">Owner/Manager login required · Secure PayU checkout</p>':"";return '<article class="campaign"><img src="assets/brunchy-club/'+campaignImages[c.id]+'.svg" alt="'+safe(c.name)+' reference image" loading="lazy"><span class="pill">'+(c.status==="disabled_pending_legal_review"?"अभी सक्रिय नहीं":"Campaign")+'</span><h3>'+safe(c.name)+'</h3><p>'+safe(descriptions[c.id]||"Campaign की शर्तें रेस्टोरेंट पर उपलब्ध होंगी।")+'</p>'+buy+'</article>'}).join("");
+  campaignCards.innerHTML=data.campaigns.map(c=>{const buy=campaignDbIds[c.id]&&c.pricePaise>0?'<a class="cta" href="club-buy.html?campaign='+campaignDbIds[c.id]+'">Apply / Buy Pass</a><p class="small">Owner/Manager login required · Secure PayU checkout</p>':"";return '<article class="campaign"><img src="assets/brunchy-club/'+campaignImages[c.id]+'.svg" alt="'+safe(c.name)+' reference image" loading="lazy"><span class="pill">'+(c.status==="disabled_pending_legal_review"?"अभी सक्रिय नहीं":"Campaign")+'</span><h3>'+safe(c.name)+'</h3><p>'+safe(descriptions[c.id]||"Campaign की शर्तें रेस्टोरेंट पर उपलब्ध होंगी।")+'</p>'+buy+'</article>'}).join("");
   status.textContent="Plans and campaign information loaded from the shared Brunchy Club configuration.";
 }).catch(()=>{status.textContent="Membership details are temporarily unavailable. Please contact Brunchy Restaurant.";status.classList.add("error")});
 </script>
