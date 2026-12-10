@@ -143,7 +143,7 @@ function renderCampaigns(){
  $("campaignList").querySelectorAll("[data-activate]").forEach(b=>b.onclick=()=>setCampaignStatus(b.dataset.activate,"active"));
  $("campaignList").querySelectorAll("[data-pause]").forEach(b=>b.onclick=()=>setCampaignStatus(b.dataset.pause,"paused"));
  const active=campaigns.filter(c=>c.status==="active"&&Number(c.price_paise)>0);
- $("campaignSelect").innerHTML='<option value="">Select active plan</option>'+active.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.name)+' — '+money(c.price_paise)+'</option>').join("");\n const requested=new URLSearchParams(location.search).get("campaign");if(requested&&active.some(c=>c.id===requested))$("campaignSelect").value=requested;\n $("issueBtn").disabled=!(active.length&&["owner","manager"].includes(window.currentRole));$("issueBtn").setAttribute("aria-disabled",String($("issueBtn").disabled));
+ $("campaignSelect").innerHTML='<option value="">Select active plan</option>'+active.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.name)+' — '+money(c.price_paise)+'</option>').join("");\n const requested=new URLSearchParams(location.search).get("campaign");if(requested&&active.some(c=>c.id===requested))$("campaignSelect").value=requested;\n $("issueBtn").disabled=!($("campaignSelect").value&&["owner","manager"].includes(window.currentRole));$("issueBtn").setAttribute("aria-disabled",String($("issueBtn").disabled));
 }
 async function setCampaignStatus(id,status){
  if(!confirm(status==="active"?"इस Plan/Campaign को staff sale के लिए activate करें?":"इस Campaign को pause करें?"))return;
