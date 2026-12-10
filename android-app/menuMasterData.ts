@@ -1159,6 +1159,8 @@ export async function syncMenuMasterToLocal(db: SQLite.SQLiteDatabase) {
   `);
 
   await db.withTransactionAsync(async () => {
+    // Retire the old one-size Veg Momos seed; the approved master uses Half and Full variants.
+    await db.runAsync("UPDATE menu_items SET available=0 WHERE lower(name)='veg momos'");
     for (const row of rows) {
       const candidates = [row.name, ...legacyAliases(row.name)];
       const placeholders = candidates.map(() => '?').join(',');
