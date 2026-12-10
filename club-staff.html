@@ -58,14 +58,14 @@
 </div>
 <label><input id="termsAccepted" type="checkbox"> ग्राहक ने Brunchy Club Terms & Conditions Version 1.0 पढ़कर स्वीकार किए हैं।</label>
 <label><input id="marketingConsent" type="checkbox"> ग्राहक ने Promotional WhatsApp/SMS के लिए अलग सहमति दी है (वैकल्पिक)।</label>
-<button id="issueBtn" class="btn gold" disabled aria-disabled="true">Create Membership & PayU Link</button>
-<div id="issueStatus" class="status">पहले सक्रिय Plan चुनें। QR Pass Payment से पहले सक्रिय नहीं होगा।</div>
+<label for="paymentMethod">Payment Method</label><select id="paymentMethod"><option value="cash">Cash — नकद</option><option value="upi_manual">UPI QR — Manual verification</option><option value="complimentary">Complimentary</option></select><button id="issueBtn" class="btn gold" disabled aria-disabled="true">Create Offline Membership</button>
+<div id="issueStatus" class="status">पहले सक्रिय Plan चुनें। भुगतान Owner की पुष्टि के बाद ही Pass सक्रिय होगा।</div>
 <div id="passResult" class="hidden">
-<hr class="divider"><h3>Customer Payment & QR Pass</h3>
-<div class="qrbox"><canvas id="passQr" width="220" height="220"></canvas><div><div id="passSummary"></div><p><a id="paymentLink" target="_blank" rel="noopener">Open PayU Secure Checkout</a></p><p><a id="customerPassLink" target="_blank" rel="noopener">Open Customer Pass</a></p><button id="sharePass" class="btn">WhatsApp पर भेजें</button><p class="small muted">ग्राहक को payment link और personal pass link दें। Payment verification webhook से अपने आप होगा।</p></div></div>
+<hr class="divider"><h3>Offline Membership / Pass</h3>
+<div class="qrbox"><canvas id="passQr" width="220" height="220"></canvas><div><div id="passSummary"></div><p id="paymentLink" class="small muted">PayU Checkout बंद है। Owner भुगतान सत्यापित करेगा।</p><p><a id="customerPassLink" target="_blank" rel="noopener">Open Customer Pass</a></p><button id="sharePass" class="btn">WhatsApp पर भेजें</button><p class="small muted">ग्राहक को payment link और personal pass link दें। भुगतान Owner द्वारा सत्यापित होने के बाद ही Pass सक्रिय होगा।</p></div></div>
 </div>
 </section>
-<section class="panel" id="subscriptionPanel">
+<section class="panel" id="paymentQrPanel"><h2>Owner UPI QR सेटिंग</h2><p class="muted small">अपना UPI QR इमेज अपलोड करें। केवल Owner इसे बदल सकता है। ग्राहक UPI ऐप से भुगतान करेगा; Pass Owner की पुष्टि के बाद ही सक्रिय होगा।</p><label for="paymentQrFile">UPI QR Image (PNG/JPG/WebP, max 2 MB)</label><input id="paymentQrFile" type="file" accept="image/png,image/jpeg,image/webp"><label for="paymentUpiId">UPI ID (वैकल्पिक)</label><input id="paymentUpiId" placeholder="yourname@upi"><label for="paymentDisplayName">Display Name</label><input id="paymentDisplayName" value="Brunchy Restaurant"><button id="uploadPaymentQr" class="btn gold">Upload / Save UPI QR</button><div id="paymentQrPreview" class="status">अभी QR सेट नहीं है।</div></section><section class="panel" id="subscriptionPanel">
 <h2>Customer Memberships / Payment Status</h2>
 <div id="subscriptionList" class="list"></div>
 </section>
@@ -184,11 +184,14 @@ async function reissuePass(id,name,phone){
 }
 function renderSubscriptions(){
  $("subscriptionList").innerHTML=subscriptions.map(s=>{
-  const reissue=s.status==="active"&&s.payment_status==="verified"?'<button class="btn ghost" data-reissue="'+safe(s.id)+'" data-name="'+safe(s.customer_name)+'" data-phone="'+safe(s.customer_phone)+'">Reissue Pass Link</button>':"";
-  return '<div class="item"><div class="row"><strong>'+safe(s.customer_name)+'</strong><span class="tag '+(s.status==="active"?"":"draft")+'">'+safe(s.status)+' / '+safe(s.payment_status)+'</span></div><small>'+safe(s.campaign_name)+' · '+safe(s.customer_phone)+' · Remaining: '+safe(s.remaining)+' · Expires: '+(s.expires_at?new Date(s.expires_at).toLocaleDateString("en-IN"):"—")+'</small><small>ID: '+safe(s.id)+'</small><div class="row">'+reissue+'</div></div>';
+ const pending=s.status==="pending_payment"&&s.payment_status==="pending";
+ const confirm=pending&&window.currentRole==="owner"?'<button class="btn gold" data-confirm-payment="'+safe(s.id)+'" data-method="'+safe(s.payment_method||"cash")+'">Owner: Confirm Payment</button>':"";
+ const reissue=s.status==="active"&&(s.payment_status==="verified"||s.payment_status==="complimentary")?'<button class="btn ghost" data-reissue="'+safe(s.id)+'" data-name="'+safe(s.customer_name)+'" data-phone="'+safe(s.customer_phone)+'">Generate / Reissue Pass</button>':"";
+ return '<div class="item"><div class="row"><strong>'+safe(s.customer_name)+'</strong><span class="tag '+(s.status==="active"?"":"draft")+'">'+safe(s.status)+' / '+safe(s.payment_status)+'</span></div><small>'+safe(s.campaign_name)+' · '+safe(s.customer_phone)+' · '+safe(s.payment_method||"legacy")+' · Remaining: '+safe(s.remaining)+'</small><small>ID: '+safe(s.id)+' · Ref: '+safe(s.payment_reference||"—")+'</small><div class="row">'+confirm+reissue+'</div></div>';
  }).join("")||'<p class="muted">अभी कोई Membership जारी नहीं हुई है।</p>';
  $("subscriptionList").querySelectorAll("[data-reissue]").forEach(b=>b.onclick=()=>reissuePass(b.dataset.reissue,b.dataset.name,b.dataset.phone));
- const active=subscriptions.filter(s=>s.status==="active"&&s.payment_status==="verified"&&/Smart Monthly|Silver Annual|Gold Annual/.test(s.campaign_name));
+ $("subscriptionList").querySelectorAll("[data-confirm-payment]").forEach(b=>b.onclick=async()=>{const method=b.dataset.method,reference=method==="upi_manual"?(prompt("UPI UTR / Transaction ID दर्ज करें:")||"").trim():"";if(method==="upi_manual"&&!reference)return alert("UPI reference आवश्यक है।");if(!confirm("भुगतान की पुष्टि करके Membership सक्रिय करें?"))return;try{await invoke("manage-campaigns",{action:"confirm_manual_payment",subscriptionId:b.dataset.confirmPayment,reference,note:method==="cash"?"Cash received by Brunchy":method==="upi_manual"?"UPI received; UTR checked":"Complimentary approved"});msg("topStatus","भुगतान सत्यापित। Membership सक्रिय हुई। अब Generate / Reissue Pass दबाएँ।","success");await loadData();}catch(e){msg("topStatus",e.message,"error");}});
+ const active=subscriptions.filter(s=>s.status==="active"&&(s.payment_status==="verified"||s.payment_status==="complimentary")&&/Smart Monthly|Silver Annual|Gold Annual/.test(s.campaign_name));
  $("discountMembership").innerHTML='<option value="">Select active membership</option>'+active.map(s=>'<option value="'+safe(s.id)+'">'+safe(s.customer_name)+' · '+safe(s.campaign_name)+' · '+safe(s.customer_phone)+'</option>').join("");
 }
 async function loadStaffList(){
@@ -262,31 +265,32 @@ $("verifyOtp").onclick=async()=>{
 };
 $("logoutBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
 $("refreshBtn").onclick=loadData;$("reloadCampaigns").onclick=loadData;
+$("uploadPaymentQr").onclick=async()=>{
+ if(window.currentRole!=="owner")return msg("paymentQrPreview","केवल Owner UPI QR बदल सकता है।","error");
+ const file=$("paymentQrFile").files[0];if(!file)return msg("paymentQrPreview","पहले QR image चुनें।","error");
+ if(file.size>2097152||!["image/png","image/jpeg","image/webp"].includes(file.type))return msg("paymentQrPreview","PNG/JPG/WebP image 2 MB से छोटी होनी चाहिए।","error");
+ try{const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[file.type],path="owner/payment-qr-"+Date.now()+"."+ext;const {data,error}=await sb.storage.from("brunchy-payment-qr").upload(path,file,{upsert:true,contentType:file.type});if(error)throw error;const {data:{publicUrl}}=sb.storage.from("brunchy-payment-qr").getPublicUrl(data.path);await invoke("manage-campaigns",{action:"save_payment_qr",url:publicUrl,upiId:$("paymentUpiId").value.trim(),displayName:$("paymentDisplayName").value.trim()});$("paymentQrPreview").innerHTML="UPI QR सेव हो गया।<br><img src='"+safe(publicUrl)+"' alt='UPI QR' style='max-width:220px;margin-top:10px'>";msg("topStatus","UPI QR upload और save हो गया।","success");}catch(e){msg("paymentQrPreview",e.message,"error");}
+};
+async function loadPaymentQr(){try{const d=await invoke("manage-campaigns",{action:"get_payment_qr"});if(d.qrUrl){$("paymentUpiId").value=d.upiId||"";$("paymentDisplayName").value=d.displayName||"Brunchy Restaurant";$("paymentQrPreview").innerHTML="Current UPI QR:<br><img src='"+safe(d.qrUrl)+"' alt='UPI QR' style='max-width:220px;margin-top:10px'>";}}catch(e){msg("paymentQrPreview",e.message,"error");}}
+
 $("refreshApplications").onclick=loadCustomerApplications;
 $("campaignSelect").addEventListener("change",()=>{const ok=!!$("campaignSelect").value&&["owner","manager"].includes(window.currentRole);$("issueBtn").disabled=!ok;$("issueBtn").setAttribute("aria-disabled",String(!ok));});
+
 $("issueBtn").onclick=async()=>{
- const campaignId=$("campaignSelect").value,name=$("customerName").value.trim(),phone=$("customerPhone").value.replace(/\D/g,""),email=$("customerEmail").value.trim();
+ const campaignId=$("campaignSelect").value,name=$("customerName").value.trim(),phone=$("customerPhone").value.replace(/\D/g,""),email=$("customerEmail").value.trim(),paymentMethod=$("paymentMethod").value;
  if(!campaignId||name.length<2||!/^\d{10}$/.test(phone))return msg("issueStatus","Active plan, ग्राहक का नाम और 10-digit mobile जरूरी हैं।","error");
  if(!$("termsAccepted").checked)return msg("issueStatus","ग्राहक की Terms acceptance आवश्यक है।","error");
- $("issueBtn").disabled=true;msg("issueStatus","Pending Membership बनाई जा रही है…");
+ $("issueBtn").disabled=true;msg("issueStatus","Offline Membership बनाई जा रही है…");
  try{
-  const issued=await invoke("manage-campaigns",{action:"issue_subscription",campaignId,customerName:name,customerPhone:phone,customerEmail:email||null,termsAccepted:true,termsVersion:"1.0",marketingConsent:$("marketingConsent").checked});
-  const pay=await invoke("payu-create-subscription-payment",{subscriptionId:issued.subscriptionId});
-  if(!pay.ok||pay.provider!=="payu"||pay.method!=="POST"||!pay.action||!pay.params)throw new Error(pay.error||"PayU checkout response incomplete");
-  const checkoutUrl="https://sandyksn.github.io/Brunchy-Restaurant-Manager/payu-checkout.html?data="+encodeURIComponent(JSON.stringify(pay));
+  const issued=await invoke("manage-campaigns",{action:"issue_subscription",campaignId,customerName:name,customerPhone:phone,customerEmail:email||null,paymentMethod,termsAccepted:true,termsVersion:"1.0",marketingConsent:$("marketingConsent").checked});
   const passUrl="https://sandyksn.github.io/Brunchy-Restaurant-Manager/club-pass.html#"+issued.token;
-  lastPassUrl=passUrl;
-  $("passResult").classList.remove("hidden");
-  $("passSummary").innerHTML='<strong>'+safe(name)+'</strong><br>Subscription: '+safe(issued.subscriptionId)+'<br>Payment status: Pending<br><span class="muted small">Payment verified होने पर ही pass active होगा।</span>';
-  $("paymentLink").parentElement.classList.remove("hidden");$("paymentLink").href=checkoutUrl;$("paymentLink").textContent="Pay "+money(Number(pay.params.amount)*100)+" via PayU (UPI / Cards / Net Banking / Wallets)";
-  $("customerPassLink").href=passUrl;
-  $("passQr").hidden=true;
-  $("sharePass").onclick=()=>{const text="Brunchy Club pass: "+passUrl+"\nPayment link: "+pay.paymentUrl+"\nPayment successful होने के बाद ही customer page पर QR दिखाई देगा।";window.open("https://wa.me/91"+phone+"?text="+encodeURIComponent(text),"_blank")};
-  msg("issueStatus","Pending Membership और PayU Secure Checkout तैयार है।","success");
-  $("customerName").value="";$("customerPhone").value="";$("customerEmail").value="";$("termsAccepted").checked=false;$("marketingConsent").checked=false;
-  await loadData();
- }catch(e){msg("issueStatus",e.message,"error");}
- finally{$("issueBtn").disabled=false;}
+  $("passResult").classList.remove("hidden");$("paymentLink").textContent="PayU Checkout बंद है। Owner confirmation pending."; $("paymentLink").parentElement.classList.remove("hidden");
+  $("passSummary").innerHTML='<strong>'+safe(name)+'</strong><br>Subscription: '+safe(issued.subscriptionId)+'<br>Payment: '+safe(paymentMethod)+'<br>Status: Owner confirmation pending. Pass अभी सक्रिय नहीं है।';
+  $("customerPassLink").href=passUrl;$("passQr").hidden=true;
+  $("sharePass").onclick=()=>window.open("https://wa.me/91"+phone+"?text="+encodeURIComponent("Brunchy Club membership request received. Pass activation will be confirmed after payment verification."),"_blank");
+  msg("issueStatus","Offline Membership request बन गई। Owner पुष्टि के बाद Pass जारी करें।","success");
+  $("customerName").value="";$("customerPhone").value="";$("customerEmail").value="";$("termsAccepted").checked=false;$("marketingConsent").checked=false;await loadData();
+ }catch(e){msg("issueStatus",e.message,"error");}finally{$("issueBtn").disabled=false;}
 };
 $("redeemBtn").onclick=async()=>{
  const token=$("qrToken").value.trim(),item=menuItems.find(x=>x.id===$("redeemItem").value),quantity=Number($("redeemQty").value);
