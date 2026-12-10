@@ -31,6 +31,7 @@ jobs:
           test -f club.html
           test -f club-staff.html
           test -f club-pass.html
+          test -f payu-checkout.html
           test -f menu.html
           test -d assets/brunchy-club
           test "$(find assets/brunchy-club -name '*.svg' | wc -l)" -eq 11
