@@ -263,7 +263,8 @@ $("verifyOtp").onclick=async()=>{
 $("logoutBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
 $("refreshBtn").onclick=loadData;$("reloadCampaigns").onclick=loadData;
 $("refreshApplications").onclick=loadCustomerApplications;
-$("campaignSelect").addEventListener("change",()=>{const ok=!!$("campaignSelect").value&&["owner","manager"].includes(window.currentRole);$("issueBtn").disabled=!ok;$("issueBtn").setAttribute("aria-disabled",String(!ok));});\n$("issueBtn").onclick=async()=>{
+$("campaignSelect").addEventListener("change",()=>{const ok=!!$("campaignSelect").value&&["owner","manager"].includes(window.currentRole);$("issueBtn").disabled=!ok;$("issueBtn").setAttribute("aria-disabled",String(!ok));});
+$("issueBtn").onclick=async()=>{
  const campaignId=$("campaignSelect").value,name=$("customerName").value.trim(),phone=$("customerPhone").value.replace(/\D/g,""),email=$("customerEmail").value.trim();
  if(!campaignId||name.length<2||!/^\d{10}$/.test(phone))return msg("issueStatus","Active plan, ग्राहक का नाम और 10-digit mobile जरूरी हैं।","error");
  if(!$("termsAccepted").checked)return msg("issueStatus","ग्राहक की Terms acceptance आवश्यक है।","error");
