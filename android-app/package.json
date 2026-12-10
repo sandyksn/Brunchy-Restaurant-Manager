@@ -34,7 +34,8 @@
     "test:pos": "node --experimental-strip-types --test tests/posMath.test.mjs",
     "test:printer": "node --experimental-strip-types --test tests/printer.test.mjs",
     "test": "npm run test:pos && npm run test:printer && npm run test:tables",
-    "test:tables": "node --experimental-strip-types --test tests/tables.test.mjs"
+    "test:tables": "node --experimental-strip-types --test tests/tables.test.mjs",
+    "build:android:release": "cd android && ./gradlew --no-daemon assembleRelease"
   },
   "private": true
 }
