@@ -21,9 +21,9 @@
 <label><input id="marketing" type="checkbox" style="width:auto"> मैं Brunchy के Promotional WhatsApp/SMS संदेश पाने की सहमति देता/देती हूँ। (वैकल्पिक)</label>
 <button id="submitApplication" class="btn gold">Owner Approval के लिए आवेदन भेजें</button><div id="submitStatus" class="status">OTP सत्यापन के बाद फॉर्म सक्रिय होगा।</div>
 </section>
-<section id="trackingCard" class="card hidden"><div class="step"><span class="num">3</span><strong>Application Status / Payment</strong></div><div id="trackingStatus" class="status"></div><button id="refreshStatus" class="btn">Status Refresh करें</button><button id="payNow" class="btn gold hidden">Owner Approved — Pay Now</button><div id="paymentStatus" class="status hidden"></div></section>
+<section id="trackingCard" class="card hidden"><div class="step"><span class="num">3</span><strong>Application Status / Payment</strong></div><div id="trackingStatus" class="status"></div><button id="refreshStatus" class="btn">Status Refresh करें</button><button id="payNow" class="btn gold hidden">Owner Approved — Pay Now</button><div id="paymentStatus" class="status hidden"></div><div id="activePass" class="hidden" style="text-align:center;padding:14px;border:1px solid #eadcc6;border-radius:12px"><h2>आपका Brunchy Club Pass सक्रिय है!</h2><canvas id="passQr" width="220" height="220"></canvas><p id="passDetails"></p></div></section>
 </main><footer>BRUNCHY RESTAURANT · Premium Quality, Affordable Price · Padrauna</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script><script>
 const URL="https://qdvxjqebpheikvzxtbel.supabase.co",KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9",sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);let applicationId="",phone="";
 const plans=[
@@ -70,7 +70,7 @@ async function refresh(){
  const label={pending_owner_review:"Owner Verification Pending",approved:"Owner Approved — Payment Pending",payment_pending:"Payment Pending",active:"Payment Verified — Pass Active",rejected:"Application Rejected"}[a.status]||a.status;
  status("trackingStatus","Application ID: "+a.id+"\nPass: "+(a.campaigns?.name||"Brunchy Club Pass")+"\nStatus: "+label+(a.rejection_reason?"\nकारण: "+a.rejection_reason:""),a.status==="active"?"success":"");
  $("payNow").classList.toggle("hidden",a.status!=="approved"&&a.status!=="payment_pending");
- if(a.status==="active")$("payNow").classList.add("hidden");
+ if(a.status==="active"){$("payNow").classList.add("hidden");$("activePass").classList.remove("hidden");const token=a.subscription?.id?sessionStorage.getItem("brunchy_pass_token_"+a.subscription.id):null;if(token&&window.QRCode)await QRCode.toCanvas($("passQr"),token,{width:220,margin:2});$("passDetails").textContent="Customer: "+a.customer_name+" · "+(a.campaigns?.name||"Brunchy Club")+" · Valid till "+(a.subscription?.expires_at?new Date(a.subscription.expires_at).toLocaleDateString("en-IN"):"payment confirmed");}
  }catch(e){status("trackingStatus","Status लोड नहीं हुआ: "+e.message,"error");}
 }
 $("refreshStatus").onclick=refresh;
