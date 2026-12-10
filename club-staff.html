@@ -34,7 +34,7 @@
 <div id="app" class="hidden">
 <section class="panel">
 <div class="section-title"><div><h1>Brunchy Club Operations</h1><div id="profileLine" class="muted"></div></div><span class="tag">Secure staff access</span></div>
-<div class="notice">सूचना: आपकी अनुमति के अनुसार Payment / नई Membership Sales फिलहाल बंद हैं। Razorpay या कोई Payment Link नहीं बनेगा। पहले से सक्रिय Pass की सूची, QR Verification और अनुमत Redemption कार्य उपलब्ध रहेंगे।</div>
+<div class="notice">Membership checkout PayU के माध्यम से तैयार है। अभी PayU TEST mode में भुगतान होगा; वास्तविक ग्राहक भुगतान शुरू करने से पहले PayU Live credentials और callback का production test आवश्यक है। केवल Owner/Manager बिक्री जारी कर सकते हैं।</div>
 <div id="topStatus" class="status">डेटा लोड हो रहा है…</div>
 </section>
 <section class="panel hidden" id="staffAdminPanel">
@@ -57,7 +57,7 @@
 </div>
 <label><input id="termsAccepted" type="checkbox"> ग्राहक ने Brunchy Club Terms & Conditions Version 1.0 पढ़कर स्वीकार किए हैं।</label>
 <label><input id="marketingConsent" type="checkbox"> ग्राहक ने Promotional WhatsApp/SMS के लिए अलग सहमति दी है (वैकल्पिक)।</label>
-<button id="issueBtn" class="btn gold" disabled aria-disabled="true">Membership Sales Temporarily Paused</button>
+<button id="issueBtn" class="btn gold" disabled aria-disabled="true">Create Membership & PayU Link</button>
 <div id="issueStatus" class="status">पहले सक्रिय Plan चुनें। QR Pass Payment से पहले सक्रिय नहीं होगा।</div>
 <div id="passResult" class="hidden">
 <hr class="divider"><h3>Customer Payment & QR Pass</h3>
@@ -96,7 +96,7 @@
 <script>
 const SUPABASE_URL="https://qdvxjqebpheikvzxtbel.supabase.co";
 const SUPABASE_KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9";
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const PIN_STORE="brunchy_staff_device_pin_v1";
 async function pinDigest(pin,salt){
@@ -143,7 +143,7 @@ function renderCampaigns(){
  $("campaignList").querySelectorAll("[data-activate]").forEach(b=>b.onclick=()=>setCampaignStatus(b.dataset.activate,"active"));
  $("campaignList").querySelectorAll("[data-pause]").forEach(b=>b.onclick=()=>setCampaignStatus(b.dataset.pause,"paused"));
  const active=campaigns.filter(c=>c.status==="active"&&Number(c.price_paise)>0);
- $("campaignSelect").innerHTML='<option value="">Select active plan</option>'+active.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.name)+' — '+money(c.price_paise)+'</option>').join("");
+ $("campaignSelect").innerHTML='<option value="">Select active plan</option>'+active.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.name)+' — '+money(c.price_paise)+'</option>').join("");\n const requested=new URLSearchParams(location.search).get("campaign");if(requested&&active.some(c=>c.id===requested))$("campaignSelect").value=requested;\n $("issueBtn").disabled=!(active.length&&["owner","manager"].includes(window.currentRole));$("issueBtn").setAttribute("aria-disabled",String($("issueBtn").disabled));
 }
 async function setCampaignStatus(id,status){
  if(!confirm(status==="active"?"इस Plan/Campaign को staff sale के लिए activate करें?":"इस Campaign को pause करें?"))return;
@@ -183,7 +183,7 @@ $("addStaffBtn").onclick=async()=>{
 $("sendOtp").onclick=async()=>{
  const email=$("email").value.trim().toLowerCase();if(!email)return msg("loginStatus","Email भरें।","error");
  msg("loginStatus","OTP भेजा जा रहा है…");
- const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+ const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
  if(error){const m=String(error.message||"");return msg("loginStatus",/rate limit|over_email_send_rate_limit/i.test(m)?"Supabase Email Rate Limit पूरी हो गई है। अभी OTP बार-बार न भेजें; कुछ समय बाद दोबारा प्रयास करें। स्थायी समाधान के लिए Supabase Authentication में Custom SMTP सेट करना होगा।":m,"error");}
  $("otpArea").classList.remove("hidden");msg("loginStatus","Email पर 6-digit OTP भेज दिया गया है।","success");
 };
@@ -211,7 +211,7 @@ $("unlockPinBtn").onclick=async()=>{
  if(error||!profile?.is_active){await sb.auth.signOut();return msg("loginStatus","स्टाफ अनुमति सक्रिय नहीं है। Owner से संपर्क करें।","error");}
  enterStaffApp(profile.role);
 };
-$("verifyOtp").onclick=async()=>{
+let handlingMagicLink=false;\nsb.auth.onAuthStateChange((event,session)=>{\n if(event!=="SIGNED_IN"||!session||handlingMagicLink||!$("otpArea").classList.contains("hidden"))return;\n handlingMagicLink=true;\n setTimeout(async()=>{\n  try{const boot=await invoke("bootstrap-owner",{});window.currentRole=boot.role||"owner";}\n  catch(e){const {data:{user}}=await sb.auth.getUser();const {data:profile,error}=await sb.from("staff_profiles").select("role,is_active").eq("user_id",user.id).maybeSingle();if(error||!profile?.is_active){await sb.auth.signOut();msg("loginStatus","Staff permission denied. Owner से संपर्क करें।","error");handlingMagicLink=false;return;}window.currentRole=profile.role;}\n  const {data:{user}}=await sb.auth.getUser();showPinSetup(user?.email||"");msg("loginStatus","Email link से सत्यापन सफल। Staff Portal इसी पेज पर खुला है। अब PIN सेट करें।","success");\n },0);\n});\n$("verifyOtp").onclick=async()=>{
  const email=$("email").value.trim().toLowerCase(),token=$("otp").value.trim();
  if(!/^\d{6}$/.test(token))return msg("loginStatus","6-digit OTP दर्ज करें।","error");
  msg("loginStatus","OTP verify हो रहा है…");
@@ -231,7 +231,7 @@ $("verifyOtp").onclick=async()=>{
 };
 $("logoutBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
 $("refreshBtn").onclick=loadData;$("reloadCampaigns").onclick=loadData;
-$("issueBtn").onclick=async()=>{
+$("campaignSelect").addEventListener("change",()=>{const ok=!!$("campaignSelect").value&&["owner","manager"].includes(window.currentRole);$("issueBtn").disabled=!ok;$("issueBtn").setAttribute("aria-disabled",String(!ok));});\n$("issueBtn").onclick=async()=>{
  const campaignId=$("campaignSelect").value,name=$("customerName").value.trim(),phone=$("customerPhone").value.replace(/\D/g,""),email=$("customerEmail").value.trim();
  if(!campaignId||name.length<2||!/^\d{10}$/.test(phone))return msg("issueStatus","Active plan, ग्राहक का नाम और 10-digit mobile जरूरी हैं।","error");
  if(!$("termsAccepted").checked)return msg("issueStatus","ग्राहक की Terms acceptance आवश्यक है।","error");
