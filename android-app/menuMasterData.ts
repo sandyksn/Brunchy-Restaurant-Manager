@@ -1081,7 +1081,7 @@ const BUNDLED_MASTER: MasterData = {
 const MASTER_URL = 'https://raw.githubusercontent.com/sandyksn/Brunchy-Restaurant-Manager/main/menu-master-data.js';
 
 function categoryName(label: string) {
-  return label.replace(/^\\p{Extended_Pictographic}\\s*/u, '').trim();
+  return label.replace(/^\p{Extended_Pictographic}\s*/u, '').trim();
 }
 
 function legacyAliases(name: string): string[] {
@@ -1106,7 +1106,7 @@ async function fetchMaster(): Promise<{ data: MasterData; source: 'remote' | 'bu
     const response = await fetch(MASTER_URL, { headers: { 'Cache-Control': 'no-cache' } });
     if (!response.ok) throw new Error('Master data download failed: HTTP ' + response.status);
     const text = await response.text();
-    const match = text.match(/window\\.BRUNCHY_MENU_MASTER\\s*=\\s*([\\s\\S]*);\\s*$/);
+    const match = text.match(/window\.BRUNCHY_MENU_MASTER\s*=\s*([\s\S]*);\s*$/);
     if (!match) throw new Error('Master data format is invalid');
     const data = JSON.parse(match[1]) as MasterData;
     if (!Array.isArray(data.categories) || !Array.isArray(data.combos) || !data.categories.length) {
