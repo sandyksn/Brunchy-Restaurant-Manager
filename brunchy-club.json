@@ -1,0 +1,317 @@
+{
+  "schemaVersion": 1,
+  "program": {
+    "id": "brunchy_club",
+    "name": "BRUNCHY CLUB",
+    "tagline": "Eat More. Save More. Enjoy More.",
+    "currency": "INR",
+    "timezone": "Asia/Kolkata",
+    "status": "ready_for_owner_review",
+    "comboExclusion": true
+  },
+  "membershipPlans": [
+    {
+      "id": "smart_monthly",
+      "name": "Smart Monthly",
+      "pricePaise": 29900,
+      "validityDays": 30,
+      "discount": {
+        "type": "percent",
+        "value": 5,
+        "minimumEligibleBillPaise": 19900,
+        "maximumPerBillPaise": 10000,
+        "maximumPerBenefitCyclePaise": 40000
+      },
+      "benefits": [
+        "Birthday coupon worth ₹30"
+      ],
+      "cycle": {
+        "type": "activation_anchored",
+        "days": 30,
+        "carryForward": false
+      }
+    },
+    {
+      "id": "silver_annual",
+      "name": "Silver Annual",
+      "pricePaise": 99900,
+      "validityDays": 365,
+      "discount": {
+        "type": "percent",
+        "value": 5,
+        "minimumEligibleBillPaise": 29900,
+        "maximumPerBillPaise": 15000,
+        "maximumPerBenefitCyclePaise": 30000
+      },
+      "benefits": [
+        "Birthday coupon worth ₹50",
+        "Access to member-only campaigns"
+      ],
+      "cycle": {
+        "type": "activation_anchored",
+        "days": 30,
+        "carryForward": false,
+        "finalPartialCycle": "prorated"
+      }
+    },
+    {
+      "id": "gold_annual",
+      "name": "Gold Annual",
+      "pricePaise": 199900,
+      "validityDays": 365,
+      "discount": {
+        "type": "percent",
+        "value": 10,
+        "minimumEligibleBillPaise": 49900,
+        "maximumPerBillPaise": 30000,
+        "maximumPerBenefitCyclePaise": 60000
+      },
+      "benefits": [
+        "Owner-configured birthday treat",
+        "Priority access to selected member campaigns"
+      ],
+      "cycle": {
+        "type": "activation_anchored",
+        "days": 30,
+        "carryForward": false,
+        "finalPartialCycle": "prorated"
+      }
+    },
+    {
+      "id": "chai_lover_30d",
+      "name": "Chai Lover Pass",
+      "pricePaise": 99900,
+      "validityDays": 30,
+      "redemption": {
+        "itemId": "kulhad_tea",
+        "itemName": "Kulhad Tea",
+        "maxPerDay": 4,
+        "minIntervalHours": 3,
+        "maxTotal": 120,
+        "resetTimezone": "Asia/Kolkata",
+        "carryForward": false,
+        "personalQrRequired": true
+      },
+      "costAssumptionPerCupPaise": 500,
+      "menuValuePerCupPaise": 1500
+    }
+  ],
+  "comboPolicy": {
+    "excluded": true,
+    "rule": "Any item or offer with is_combo=true or category=combo is excluded from membership discounts, campaign discounts, coupons, reward-stamp earning and Tea Pass redemption. No offer stacking on combos."
+  },
+  "globalRules": {
+    "eligibleSubtotal": "Regular published food and beverage items only; calculate before membership/campaign discount and excluding combos, taxes, delivery fees, tips and other non-item charges.",
+    "minimumBill": "Minimum eligible subtotal is checked before discount.",
+    "stacking": "At most one membership discount OR one campaign coupon/discount per bill. No stacking. A customer may accrue stamps on eligible net paid spend, but not redeem a stamp coupon on the same bill as a membership discount.",
+    "identity": "One customer account/mobile number; membership and Tea Pass are personal and non-transferable; QR plus mobile verification.",
+    "refunds": "Refund/void must reverse associated discount, coupon redemption, stamp accrual and Tea Pass redemption through auditable ledger entries.",
+    "rounding": "Store money as integer paise. Calculate percentage discount in paise and round down to the nearest paise; enforce per-bill and per-cycle caps.",
+    "caps": "Cycle caps reset every 30 days from activation. No unused cap carries forward. Annual final partial cycle is prorated by active days.",
+    "tax": "Taxes and charges are calculated using owner/accountant-approved configuration; do not assume tax treatment or include taxes in discount eligibility.",
+    "offerActivation": "All campaigns default to pilot or disabled. Public activation requires owner approval, defined start/end dates, eligible SKU list, budget cap and staff instructions.",
+    "couponControls": "Single-use, customer-bound, expiry enforced; coupon code stored hashed; cannot be exchanged for cash; cannot be transferred; invalid on combos; refund/void restores or reverses coupon according to the campaign's published rule.",
+    "audit": "Record actor, customer, bill, campaign/plan, benefit value, timestamp, eligibility calculation, approval and reversal reference for every issue, redemption, edit and override.",
+    "customerConsent": "Record customer acceptance of the exact terms version before sale/activation; record separate opt-in for promotional messages and separate consent for reposting customer content."
+  },
+  "campaigns": [
+    {
+      "id": "chai_trial_7d",
+      "name": "Chai Lover Challenge – 7 Day Trial",
+      "type": "trial_pass",
+      "pricePaise": 9900,
+      "validityDays": 7,
+      "benefit": {
+        "itemId": "kulhad_tea",
+        "maxPerDay": 1,
+        "maxTotal": 7
+      },
+      "limits": {
+        "initialIssueLimit": 100,
+        "onePerCustomer": true
+      },
+      "upgradeCoupon": {
+        "amountPaise": 5000,
+        "targetPlanId": "chai_lover_30d",
+        "validDaysAfterTrial": 7
+      },
+      "status": "pilot"
+    },
+    {
+      "id": "bring_a_friend",
+      "name": "Bring a Friend Referral",
+      "type": "referral_coupon",
+      "benefitPerPersonPaise": 3000,
+      "minimumNextBillPaise": 19900,
+      "expiryDays": 30,
+      "qualification": "Referred customer completes first paid eligible non-combo purchase",
+      "oneUse": true,
+      "status": "pilot"
+    },
+    {
+      "id": "happy_hours",
+      "name": "Happy Hours",
+      "type": "item_discount",
+      "schedule": {
+        "days": "daily",
+        "start": "15:00",
+        "end": "17:00",
+        "timezone": "Asia/Kolkata"
+      },
+      "discount": {
+        "type": "percent",
+        "value": 10,
+        "maximumPerBillPaise": 5000,
+        "minimumEligibleBillPaise": 14900
+      },
+      "eligibleItems": "Owner-selected high-margin regular menu items only",
+      "excludedItems": [
+        "combos",
+        "already-discounted items"
+      ],
+      "status": "pilot"
+    },
+    {
+      "id": "brunchy_rewards",
+      "name": "Brunchy Rewards Stamps",
+      "type": "loyalty_stamps",
+      "earning": {
+        "stampsPerEligibleNetSpendPaise": 10000,
+        "stampsAwarded": 1,
+        "excludeCombos": true
+      },
+      "redemption": {
+        "stampsRequired": 10,
+        "couponValuePaise": 5000,
+        "minimumEligibleBillPaise": 19900,
+        "expiryDays": 30,
+        "notStackableWithMembershipDiscount": true
+      },
+      "status": "pilot"
+    },
+    {
+      "id": "birthday_celebration",
+      "name": "Birthday Celebration",
+      "type": "birthday_reward",
+      "eligibility": "Active membership and verified date of birth",
+      "benefits": {
+        "smart": {
+          "type": "coupon",
+          "valuePaise": 3000,
+          "minimumBillPaise": 19900
+        },
+        "silver": {
+          "type": "coupon",
+          "valuePaise": 5000,
+          "minimumBillPaise": 29900
+        },
+        "gold": {
+          "type": "owner_configured_item_treat",
+          "minimumBillPaise": 49900
+        }
+      },
+      "redemptionWindowDays": 7,
+      "onePerMembershipYear": true,
+      "status": "pilot"
+    },
+    {
+      "id": "social_star",
+      "name": "Brunchy Social Star",
+      "type": "social_reward",
+      "rewardPaise": 3000,
+      "minimumNextBillPaise": 19900,
+      "expiryDays": 30,
+      "limitPerCustomerPerMonth": 1,
+      "verificationRequired": true,
+      "consentForRepostingRequired": true,
+      "status": "pilot"
+    },
+    {
+      "id": "lucky_bill",
+      "name": "Brunchy Lucky Bill",
+      "type": "monthly_prize_draw",
+      "minimumEligibleBillPaise": 29900,
+      "entriesPerBill": 1,
+      "prizeOptions": [
+        "Burger",
+        "Momos",
+        "₹499 Brunchy voucher"
+      ],
+      "monthlyWinnerCount": 1,
+      "prizeBudgetCapPaise": 49900,
+      "requiresPublishedRules": true,
+      "requiresLocalLegalReview": true,
+      "status": "disabled_pending_legal_review"
+    }
+  ],
+  "rollout": {
+    "pilotDurationDays": 30,
+    "foundingMemberTarget": 100,
+    "initialChaiTrialLimit": 100,
+    "ownerApprovalRequiredForPublicActivation": true
+  },
+  "termsAndConditions": {
+    "version": "1.0",
+    "language": [
+      "hi",
+      "en"
+    ],
+    "acceptance": {
+      "requiredBeforePurchase": true,
+      "recordVersion": true,
+      "recordCustomerId": true,
+      "recordAcceptedAt": true,
+      "withdrawalAndRefund": "Subject to applicable consumer law and the published refund policy; unused benefits and consumed benefits must be itemized."
+    },
+    "eligibility": {
+      "personalUseOnly": true,
+      "transferable": false,
+      "minimumAge": "As required by applicable law; guardian consent for minors where required.",
+      "identityVerification": "Verified mobile number and customer account; personal QR token must be server-validated."
+    },
+    "billRules": {
+      "minimumBillBeforeDiscount": true,
+      "eligibleItems": "Published regular menu items selected by owner; exclude combo items, already-discounted items, taxes, delivery, tips, packaging or other non-item charges unless explicitly configured.",
+      "stacking": "One membership discount OR one campaign coupon/discount per bill. No stacking with other coupons, Happy Hours, birthday, referral, social or stamp-redeem coupons. Stamp earning may occur on eligible net paid spend where campaign rules permit.",
+      "comboExclusion": "Mandatory for every current and future combo; identify by is_combo=true OR category=combo."
+    },
+    "membership": {
+      "validityStarts": "On successful verified payment and activation timestamp.",
+      "cycle": "30-day activation-anchored benefit cycles; unused caps expire; no carry-forward.",
+      "annualFinalPartialCycle": "Prorate cap by active days in the final partial cycle; round down to nearest paise.",
+      "priceChanges": "A price or benefit change does not alter already-active membership terms; changes apply to new purchases/renewals after notice.",
+      "renewal": "No automatic renewal unless separately and explicitly enabled with customer consent."
+    },
+    "redemption": {
+      "atomicQrValidation": true,
+      "idempotencyRequired": true,
+      "duplicateScanRejected": true,
+      "serverTimeRequired": true,
+      "timezone": "Asia/Kolkata",
+      "manualOverrideRequiresManagerPermissionAndAudit": true
+    },
+    "refundsAndReversals": {
+      "appendOnlyLedger": true,
+      "reverseBenefitsOnBillRefundOrVoid": true,
+      "neverDeleteHistoricalRedemptions": true,
+      "refundMembership": "Follow published refund policy and applicable law; disclose used and unused benefit value before settlement."
+    },
+    "dataAndPrivacy": {
+      "collectMinimumNecessaryData": true,
+      "obtainConsentForMarketing": true,
+      "doNotPublishCustomerPhotosWithoutSeparateConsent": true,
+      "protectQrTokens": true
+    },
+    "operational": {
+      "ownerApprovalRequiredForActivation": true,
+      "staffTrainingRequired": true,
+      "displayTermsAtSale": true,
+      "retainAuditTrail": true
+    },
+    "taxAndLegal": {
+      "taxConfiguration": "Owner/accountant-approved only; never assume tax rates.",
+      "prizeDraw": "Disable purchase-linked lucky draw until local legal and tax review and complete published rules.",
+      "consumerProtection": "Nothing in these terms limits mandatory statutory consumer rights."
+    }
+  }
+}
