@@ -1,6 +1,8 @@
 import type * as SQLite from 'expo-sqlite';
 
 type MasterData = {
+  brand: string;
+  currency: string;
   version: number;
   lastUpdated: string;
   categories: { cat: string; items: [string, string, number, [string, number][]?][] }[];
