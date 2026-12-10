@@ -55,7 +55,7 @@ $("verifyOtp").onclick=async()=>{
  }catch(e){status("authStatus","OTP सत्यापन विफल: "+e.message,"error");}
 };
 $("submitApplication").onclick=async()=>{
- const name=$("name").value.trim(),email=$("email").value.trim();if(name.length<2||!/^\S+@\S+\\.\S+$/.test(email)||!selectedCampaign()||!$("terms").checked){status("submitStatus","नाम, सही Email, Pass चुनें और Terms स्वीकार करें।","error");return;}
+ const name=$("name").value.trim(),email=$("email").value.trim();if(name.length<2||! /^\S+@\S+\.\S+$/.test(email)||!selectedCampaign()||!$("terms").checked){status("submitStatus","नाम, सही Email, Pass चुनें और Terms स्वीकार करें।","error");return;}
  $("submitApplication").disabled=true;
  try{const d=await invoke("customer-pass-workflow",{action:"submit",name,email,campaignId:selectedCampaign(),termsAccepted:true,termsVersion:"1.0",marketingConsent:$("marketing").checked});applicationId=d.applicationId;$("trackingCard").classList.remove("hidden");status("submitStatus","आवेदन सफलतापूर्वक जमा हो गया। Customer Application ID: "+applicationId,"success");await refresh();}
  catch(e){status("submitStatus","आवेदन जमा नहीं हुआ: "+e.message,"error");}finally{$("submitApplication").disabled=false;}
