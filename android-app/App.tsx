@@ -119,6 +119,8 @@ export default function App(){
    if(error)throw error;
    const rows=Array.isArray(data?.items)?data.items:[];
    if(!data?.ok||rows.length===0)throw new Error('Master Menu catalog is empty or unavailable');
+   // Reconcile visibility only after a valid live catalog is received; offline fallback remains untouched.
+   await db.runAsync('UPDATE menu_items SET available=0');
    let synced=0;
    for(const item of rows){
     const itemName=String(item?.name??'').trim();
