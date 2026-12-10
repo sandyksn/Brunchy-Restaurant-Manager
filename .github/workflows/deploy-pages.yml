@@ -4,8 +4,9 @@ on:
   push:
     branches: ["main"]
     paths:
-      - "index.html"
-      - "menu.html"
+      - "**.html"
+      - "brunchy-club.json"
+      - "assets/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
