@@ -108,7 +108,7 @@ async function pinDigest(pin,salt){
 function pinRecord(){try{return JSON.parse(localStorage.getItem(PIN_STORE)||"null")}catch{return null}}
 function showPinUnlock(email){$("pinUnlockArea").classList.remove("hidden");$("pinLoginEmail").value=email||"";$("pinLoginEmail").readOnly=!!email;$("pinLoginValue").focus()}
 function showPinSetup(email){$("pinSetupArea").classList.remove("hidden");$("email").value=email||$("email").value}
-function enterStaffApp(role){window.currentRole=role;$("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("refreshBtn").classList.remove("hidden");loadData();}
+function enterStaffApp(role){window.currentRole=role;$("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("refreshBtn").classList.remove("hidden");loadData();loadPaymentQr();}
 let campaigns=[],subscriptions=[],menuItems=[],scanner=null,lastPassUrl="";
 const money=p=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format((Number(p)||0)/100);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
