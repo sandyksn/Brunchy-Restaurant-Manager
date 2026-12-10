@@ -11,41 +11,22 @@
 <section class="category"><h2>🍱 Combo Offers</h2><div class="combos" id="comboGrid"></div></section></main>
 <footer>© Brunchy Restaurant · Padrauna, Kushinagar · <a href="index.html">Home</a></footer>
 <script>
-const menuData=[
-{cat:"☕ Tea & Coffee",items:[["Kulhad Tea","₹15",15],["Lemon Tea","₹30",30],["Coffee","₹40",40],["Black Coffee","₹40",40],["Café Special Tea","₹50",50],["Cold Coffee","₹80",80]]},
-{cat:"🍹 Mojitos",items:[["Lemon Soda Mojito","₹80",80],["Strawberry Mojito","₹100",100],["Blackberry Mojito","₹100",100],["Blue Lagoon Mojito","₹100",100],["Orange Mojito","₹100",100],["Green Apple Mojito","₹100",100],["Mango Mojito","₹100",100]]},
-{cat:"🥤 Cold Drinks & Shakes",items:[["Cold Drink","₹25",25],["Lemon Chia Drink","₹30",30],["Lassi","₹60",60],["KitKat Shake","₹80",80],["Oreo Shake","₹80",80],["Banana Shake","₹80",80]]},
-{cat:"🍔 Burgers",items:[["Veg Burger","₹30",30],["Fully Loaded Burger","₹40",40],["Paneer Burger","₹50",50],["King Burger","₹60",60],["Veg Cheese Burger","₹70",70],["Chicken Burger","₹90",90],["Chicken Cheese Burger","₹100",100]]},
-{cat:"🥪 Sandwiches",items:[["Bun Maska","₹30",30],["Grilled Sandwich","₹50",50],["Double Layered Grilled Sandwich","₹90",90],["Cheesy Paneer Sandwich","₹100",100]]},
-{cat:"🌯 Rolls",items:[["Spring Roll","Half ₹35 / Full ₹60",35,[["Half",35],["Full",60]]],["Veg Roll","Half ₹60 / Full ₹110",60,[["Half",60],["Full",110]]],["Egg Roll","Half ₹70 / Full ₹130",70,[["Half",70],["Full",130]]],["Paneer Roll","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Chicken Roll","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]]]},
-{cat:"🥟 Momos",items:[["Veg Momos","Half ₹30 / Full ₹60",30,[["Half",30],["Full",60]]],["Veg Crispy / Fried Momos","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]],["Chicken Momos","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Paneer Momos","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Chicken Crispy / Fried Momos","Half ₹60 / Full ₹120",60,[["Half",60],["Full",120]]],["Paneer Crispy / Fried Momos","Half ₹60 / Full ₹120",60,[["Half",60],["Full",120]]]]},
-{cat:"🍟 Snacks & Starters",items:[["French Fries","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Veg Manchurian","Half ₹60 / Full ₹120",60,[["Half",60],["Full",120]]],["Chilli Paneer","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]]]},
-{cat:"🍲 Soups",items:[["Veg Soup","₹50",50],["Veg Manchow Soup","₹70",70],["Hot & Sour Soup","₹70",70],["Egg Soup","₹80",80],["Sweet Corn Soup","₹80",80],["Chicken Soup","₹100",100]]},
-{cat:"🍕 Pizza",items:[["Margherita Pizza","Regular ₹150 / Large ₹250",150,[["Regular",150],["Large",250]]],["Cheese & Corn Pizza","Regular ₹150 / Large ₹250",150,[["Regular",150],["Large",250]]],["Cheese & Onion Pizza","Regular ₹150 / Large ₹250",150,[["Regular",150],["Large",250]]],["Cheese & Tomato Pizza","Regular ₹150 / Large ₹250",150,[["Regular",150],["Large",250]]],["Cheese & Capsicum Pizza","Regular ₹150 / Large ₹250",150,[["Regular",150],["Large",250]]],["Cheese & Paneer Pizza","Regular ₹200 / Large ₹300",200,[["Regular",200],["Large",300]]],["Peppy Paneer Pizza","Regular ₹200 / Large ₹350",200,[["Regular",200],["Large",350]]],["Farmhouse Pizza","Regular ₹200 / Large ₹350",200,[["Regular",200],["Large",350]]],["Chicken Delight Pizza","Regular ₹250 / Large ₹350",250,[["Regular",250],["Large",350]]],["Brunchy Special Pizza","Regular ₹300 / Large ₹400",300,[["Regular",300],["Large",400]]]]},
-{cat:"🍚 Rice",items:[["Plain Rice","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Jeera Rice","Half ₹60 / Full ₹120",60,[["Half",60],["Full",120]]],["Veg Fried Rice","Half ₹70 / Full ₹140",70,[["Half",70],["Full",140]]],["Paneer Fried Rice","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Chicken Fried Rice","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Egg Fried Rice","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]]]},
-{cat:"🍜 Noodles",items:[["Veg Noodles","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Special Noodles","Half ₹70 / Full ₹130",70,[["Half",70],["Full",130]]],["Schezwan Noodles","Half ₹70 / Full ₹140",70,[["Half",70],["Full",140]]],["Egg Noodles","Half ₹80 / Full ₹160",80,[["Half",80],["Full",160]]],["Paneer Noodles","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Chicken Noodles","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]]]},
-{cat:"🍝 Maggi & Pasta",items:[["Plain Maggi","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]],["Veg Maggi","Half ₹50 / Full ₹100",50,[["Half",50],["Full",100]]],["Veg Pasta","Half ₹70 / Full ₹140",70,[["Half",70],["Full",140]]],["White Sauce Pasta","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Pasta in Hot Sauce","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]]]},
-{cat:"🥘 Manchurian",items:[["Veg Manchurian","Half ₹60 / Full ₹120",60,[["Half",60],["Full",120]]],["Paneer Manchurian","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Chicken Manchurian","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]]]},
-{cat:"🍳 Egg Specials",items:[["Boiled Egg","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]],["Fried Egg / Poached Egg","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]],["Egg Omelette","Half ₹40 / Full ₹80",40,[["Half",40],["Full",80]]]]},
-{cat:"🍗 Chicken Specials",items:[["Chicken Chawal","Half ₹100 / Full ₹200",100,[["Half",100],["Full",200]]],["Chicken Biryani","Half ₹120 / Full ₹240",120,[["Half",120],["Full",240]]],["Leg Kebab","Half ₹120 / Full ₹240",120,[["Half",120],["Full",240]]],["Chicken Fried","Half ₹200 / Full ₹400",200,[["Half",200],["Full",400]]]]}
-];
-const combos=[
-["Mini Burger Combo","Veg Burger + French Fries (Half) + Cold Drink","₹105 + Tea Free",105],
-["Momo Snack Combo","Veg Momos (Half) + French Fries (Half) + Cold Drink","₹105 + Tea Free",105],
-["Brunchy Mini Feast","Veg Burger + Plain Maggi (Half) + Veg Momos (Half) + Cold Drink","₹125 + Tea Free",125],
-["Cheese Lover Mini Combo","Veg Cheese Burger + Veg Momos (Half) + Cold Drink","₹125 + Tea Free",125],
-["Crispy Snack Combo","Veg Crispy/Fried Momos (Half) + French Fries (Half) + Cold Drink","₹115 + Tea Free",115],
-["Burger Date (2 Persons)","2 Veg Burgers + French Fries (Full) + 2 Cold Drinks","₹189 (10% off included)",189],
-["Momo Love (2 Persons)","Veg Momos (Full) + French Fries (Full) + 2 Cold Drinks","₹189 (10% off included)",189],
-["Pizza Date (2 Persons)","Medium Pizza + French Fries (Full) + 2 Cold Drinks","₹360 (10% off included)",360],
-["Friends Pizza Feast (3 Persons)","Cheese & Corn Pizza (Large) + Veg Pasta (Full) + French Fries (Full) + 3 Cold Drinks","₹508.50",508.5],
-["Chinese Friends Combo (3 Persons)","Chicken Biryani (Full) + Chicken Noodles (Full) + Veg Manchurian (Full) + 3 Cold Drinks","₹571.50",571.5],
-["Family Feast (4 Persons)","Brunchy Special Pizza (Large) + Chicken Fried Rice (Full) + French Fries (Full) + 4 Cold Drinks","₹720",720],
-["Friends Grand Feast (5 Persons)","Brunchy Special Pizza (Large) + Chicken Biryani (Full) + Paneer Manchurian (Full) + French Fries (Full) + 5 Cold Drinks","₹958.50",958.5],
-["Royal Family Feast (5 Persons)","Brunchy Special Pizza (Large) + Chicken Delight Pizza (Large) + Chicken Biryani (Full) + Paneer Manchurian (Full) + 5 Cold Drinks","₹1,117.75",1117.75],
-["Brunchy Mega Feast (6 Persons)","Brunchy Special Pizza (Large) + Chicken Delight Pizza (Large) + Chicken Biryani (Full) + Chicken Fried (Full) + Paneer Manchurian (Full) + 6 Cold Drinks","₹1,479",1479],
-["Brunchy Celebration Feast (8 Persons)","Brunchy Special Pizza (Large) + Chicken Delight Pizza (Large) + Chicken Biryani (Full) × 2 + Chicken Fried (Full) + Paneer Manchurian (Full) + Chicken Noodles (Full) + French Fries (Full) + 8 Cold Drinks","₹1,980.50",1980.5]
-];
+(async()=>{
+const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const response=await fetch("https://qdvxjqebpheikvzxtbel.supabase.co/functions/v1/public-menu-catalog");
+if(!response.ok) throw new Error("Menu catalog unavailable");
+const payload=await response.json();
+const rows=payload.items||[];
+const active=rows.filter(x=>x.is_available);
+const groups=new Map();
+active.filter(x=>!x.is_combo).forEach(x=>{
+ const cat=escapeHtml(x.category||"Other");
+ if(!groups.has(cat)) groups.set(cat,{cat,items:[]});
+ const price=Number(x.price);
+ if(Number.isFinite(price)) groups.get(cat).items.push([escapeHtml(x.name), "₹"+price, price]);
+});
+const menuData=[...groups.values()];
+const combos=active.filter(x=>x.is_combo).map(x=>[escapeHtml(x.name),escapeHtml(x.description||"Brunchy Combo"),"₹"+Number(x.price),Number(x.price)]);
 let cart=[];
 const menu=document.getElementById('menu'),filters=document.getElementById('filters');
 menuData.forEach((c,i)=>{let id='cat'+i;let b=document.createElement('button');b.textContent=c.cat;b.onclick=()=>document.getElementById(id).scrollIntoView({behavior:'smooth'});filters.append(b);let sec=document.createElement('section');sec.className='category';sec.id=id;sec.innerHTML='<h2>'+c.cat+'</h2><div class="items"></div>';let grid=sec.querySelector('.items');c.items.forEach(it=>{let [name,label,base,variants]=it;let card=document.createElement('article');card.className='item';let options=variants||[['Regular',base]];let select=variants?'<select aria-label="Portion">'+variants.map(v=>'<option value="'+v[1]+'">'+v[0]+' · ₹'+v[1]+'</option>').join('')+'</select>':'<span class="price"><b>₹'+base+'</b></span>';card.innerHTML='<div><strong>'+name+'</strong><small>'+label+'</small></div><div class="prices">'+select+' <button class="add">Add +</button></div>';card.querySelector('.add').onclick=()=>{let sel=card.querySelector('select');let v=sel?Number(sel.value):base;let variant=sel?sel.options[sel.selectedIndex].text.split(' · ')[0]:'Regular';cart.push({name,variant,price:v});renderCart()};grid.append(card)});menu.append(sec)});
@@ -53,4 +34,6 @@ const comboGrid=document.getElementById('comboGrid');combos.forEach(c=>{let d=do
 function renderCart(){document.getElementById('cartCount').textContent=cart.length;document.getElementById('cartLines').innerHTML=cart.length?cart.map((x,i)=>'<div class="cartline"><span>'+x.name+' · '+x.variant+'<br>₹'+x.price+'</span><button onclick="removeItem('+i+')">Remove</button></div>').join(''):'अभी Cart खाली है।';document.getElementById('total').textContent='₹'+cart.reduce((s,x)=>s+x.price,0).toFixed(2)}
 function removeItem(i){cart.splice(i,1);renderCart()}
 document.getElementById('sendOrder').onclick=()=>{if(!cart.length){alert('पहले Cart में डिश जोड़ें।');return}let name=document.getElementById('custName').value.trim(),phone=document.getElementById('custPhone').value.trim(),type=document.getElementById('orderType').value,addr=document.getElementById('table').value.trim();if(!name||!/^\d{10}$/.test(phone)){alert('कृपया नाम और सही 10 अंकों का मोबाइल नंबर भरें।');return}let lines=cart.map((x,i)=>(i+1)+'. '+x.name+' ('+x.variant+') - ₹'+x.price).join('\n');let total=cart.reduce((s,x)=>s+x.price,0);let msg='Brunchy Restaurant Order%0AName: '+encodeURIComponent(name)+'%0AMobile: '+encodeURIComponent(phone)+'%0AOrder Type: '+encodeURIComponent(type)+'%0ADetails: '+encodeURIComponent(addr||'Not provided')+'%0AItems:%0A'+encodeURIComponent(lines)+'%0ATotal: ₹'+total.toFixed(2);window.open('https://wa.me/917905323625?text='+msg,'_blank')};
+
+})();
 </script></body></html>
