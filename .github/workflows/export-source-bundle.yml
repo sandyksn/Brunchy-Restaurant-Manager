@@ -1,0 +1,68 @@
+name: Export Brunchy Complete Source Bundle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/export-source-bundle.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch all remote branches and tags
+        run: |
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*' --tags
+          mkdir -p bundle/WEBSITE-MAIN bundle/ANDROID-APP bundle/BRANCH-SNAPSHOTS bundle/METADATA
+      - name: Export latest website and Android source trees
+        run: |
+          git archive --format=tar origin/main | tar -xf - -C bundle/WEBSITE-MAIN
+          git archive --format=tar origin/feat/android-native-app | tar -xf - -C bundle/ANDROID-APP
+      - name: Preserve every branch and full Git history
+        run: |
+          git bundle create bundle/METADATA/brunchy-all-branches.bundle --all
+          git branch -r --format='%(refname:short)' | sort > bundle/METADATA/remote-branches.txt
+          git log -1 --format='Website/main commit: %H%nDate: %cI%nSubject: %s' origin/main > bundle/METADATA/website-main-commit.txt
+          git log -1 --format='Android/feat/android-native-app commit: %H%nDate: %cI%nSubject: %s' origin/feat/android-native-app > bundle/METADATA/android-app-commit.txt
+          cat > bundle/README-HINDI.txt <<'EOF'
+Brunchy Restaurant Manager - Complete Source Bundle
+
+WEBSITE-MAIN/
+  Latest website source exported from origin/main.
+
+ANDROID-APP/
+  Android application source exported from origin/feat/android-native-app.
+
+METADATA/brunchy-all-branches.bundle
+  Full Git history and all fetched branches. Restore with:
+    git clone brunchy-all-branches.bundle Brunchy-Restaurant-Manager
+  Then inspect branches with:
+    git branch -a
+
+METADATA/remote-branches.txt
+  Branch list captured during export.
+
+Important:
+- This package contains source code, not a production-signed APK.
+- Keep .env files, service-role keys, signing credentials and private customer data out of shared archives.
+- Review README and docs/ before running builds.
+EOF
+      - name: Create ZIP archive
+        run: |
+          cd bundle
+          zip -qr ../BRUNCHY-COMPLETE-SOURCE.zip .
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: BRUNCHY-COMPLETE-SOURCE
+          path: BRUNCHY-COMPLETE-SOURCE.zip
+          if-no-files-found: error
+          retention-days: 30
