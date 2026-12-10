@@ -9,8 +9,8 @@
 <div class="step"><span class="num">1</span><strong>मोबाइल नंबर और OTP सत्यापन</strong></div>
 <label for="phone">मोबाइल नंबर</label><div style="display:flex;gap:8px"><span style="padding:13px;background:#f5f2ec;border-radius:10px">+91</span><input id="phone" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर"></div>
 <button id="sendOtp" class="btn gold">मोबाइल पर OTP भेजें</button>
-<div id="otpBlock" class="hidden"><label for="otp">SMS में आया 6-अंकों का OTP</label><input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"><button id="verifyOtp" class="btn">OTP Verify करें</button></div>
-<div id="authStatus" class="status">कृपया अपना मोबाइल नंबर दर्ज करें।</div>
+<div id="otpBlock" class="hidden"><label for="otp">Test OTP (SMS नहीं भेजा जाएगा)</label><input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-अंकों का टेस्ट OTP"><button id="verifyOtp" class="btn">OTP Verify करें</button></div>
+<div id="authStatus" class="status">सिस्टम शुरू हो रहा है…</div>
 </section>
 <section id="detailsCard" class="card hidden"><div class="step"><span class="num">2</span><strong>Customer Details और Pass चुनें</strong></div>
 <label for="name">पूरा नाम</label><input id="name" autocomplete="name" maxlength="120" placeholder="आपका नाम">
@@ -23,9 +23,11 @@
 </section>
 <section id="trackingCard" class="card hidden"><div class="step"><span class="num">3</span><strong>Application Status / Payment</strong></div><div id="trackingStatus" class="status"></div><button id="refreshStatus" class="btn">Status Refresh करें</button><button id="payNow" class="btn gold hidden">Owner Approved — Pay Now</button><div id="paymentStatus" class="status hidden"></div><div id="activePass" class="hidden" style="text-align:center;padding:14px;border:1px solid #eadcc6;border-radius:12px"><h2>आपका Brunchy Club Pass सक्रिय है!</h2><canvas id="passQr" width="220" height="220"></canvas><p id="passDetails"></p></div></section>
 </main><footer>BRUNCHY RESTAURANT · Premium Quality, Affordable Price · Padrauna</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script><script>
-const URL="https://qdvxjqebpheikvzxtbel.supabase.co",KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9",sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const $=id=>document.getElementById(id);let applicationId="",phone="";
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\\/script>')}</script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script><script>
+const URL="https://qdvxjqebpheikvzxtbel.supabase.co",KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9";
+const $=id=>document.getElementById(id);let sb=null,applicationId="",phone="";
 const plans=[
 {id:"6cf2e9ce-1f74-407b-afe3-ca1a2fa6ad21",name:"Smart Monthly · ₹299"},
 {id:"1bd05d35-15c3-4f95-a016-37de29bdfc0d",name:"Silver Annual · ₹999"},
@@ -33,58 +35,33 @@ const plans=[
 {id:"34a19275-57b8-493c-b018-ee3048264d9c",name:"Chai Lover Pass · ₹999"},
 {id:"928bf2d9-0d40-48a6-81ea-73cb992eead8",name:"7-Day Chai Trial · ₹99"}
 ];
-const money=n=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(n/100);
 function status(id,text,kind=""){ $(id).textContent=text;$(id).className="status "+kind; }
 async function invoke(name,body){const {data,error}=await sb.functions.invoke(name,{body});if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);return data;}
 function selectedCampaign(){return $("pass").value;}
-async function loadPlans(){
- $("pass").innerHTML=plans.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join("");
- const wanted=new URLSearchParams(location.search).get("campaign");if(wanted&&plans.some(p=>p.id===wanted))$("pass").value=wanted;
-}
+async function loadPlans(){$("pass").innerHTML=plans.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join("");const wanted=new URLSearchParams(location.search).get("campaign");if(wanted&&plans.some(p=>p.id===wanted))$("pass").value=wanted;}
 $("sendOtp").onclick=async()=>{
- phone=$("phone").value.replace(/\D/g,"");if(!/^\d{10}$/.test(phone)){status("authStatus","सही 10 अंकों का मोबाइल नंबर दर्ज करें।","error");return;}
+ phone=$("phone").value.replace(/\\D/g,"");if(!/^\\d{10}$/.test(phone)){status("authStatus","सही 10 अंकों का मोबाइल नंबर दर्ज करें।","error");return;}
+ if(!sb){status("authStatus","Authentication library लोड नहीं हुई। इंटरनेट कनेक्शन जाँचें और पेज Reload करें।","error");return;}
  $("sendOtp").disabled=true;
  try{const {error}=await sb.auth.signInWithOtp({phone:"+91"+phone,options:{shouldCreateUser:true}});if(error)throw error;
- $("otpBlock").classList.remove("hidden");status("authStatus","OTP भेजने का अनुरोध सफल। SMS में आया OTP दर्ज करें।","success");
- }catch(e){status("authStatus","OTP नहीं भेजा जा सका: "+e.message+"\nयदि SMS Provider सेट नहीं है तो Supabase Auth में SMS Provider configure करना होगा।","error");}
+ $("otpBlock").classList.remove("hidden");status("authStatus","OTP अनुरोध सफल। यह टेस्ट नंबर है—SMS नहीं आएगा। Supabase में सेट किया गया Test OTP दर्ज करें।","success");
+ }catch(e){status("authStatus","OTP अनुरोध विफल: "+e.message+"\\nSupabase Auth में Phone Provider ON और SMS Provider configured होना चाहिए।","error");}
  finally{$("sendOtp").disabled=false;}
 };
 $("verifyOtp").onclick=async()=>{
- const token=$("otp").value.trim();if(!/^\d{6}$/.test(token)){status("authStatus","6-अंकों का OTP दर्ज करें।","error");return;}
- try{const {data,error}=await sb.auth.verifyOtp({phone:"+91"+phone,token,type:"sms"});if(error)throw error;
- if(!data.session)throw new Error("OTP verified but session missing");
+ const token=$("otp").value.trim();if(!/^\\d{6}$/.test(token)){status("authStatus","6-अंकों का OTP दर्ज करें।","error");return;}
+ try{const {data,error}=await sb.auth.verifyOtp({phone:"+91"+phone,token,type:"sms"});if(error)throw error;if(!data.session)throw new Error("OTP verified but session missing");
  $("detailsCard").classList.remove("hidden");status("authStatus","मोबाइल नंबर सफलतापूर्वक सत्यापित हो गया।","success");
  }catch(e){status("authStatus","OTP सत्यापन विफल: "+e.message,"error");}
 };
 $("submitApplication").onclick=async()=>{
- const name=$("name").value.trim(),email=$("email").value.trim();
- if(name.length<2||!/^\S+@\S+\.\S+$/.test(email)||!selectedCampaign()||!$("terms").checked){status("submitStatus","नाम, सही Email, Pass चुनें और Terms स्वीकार करें।","error");return;}
+ const name=$("name").value.trim(),email=$("email").value.trim();if(name.length<2||!/^\\S+@\\S+\\.\\S+$/.test(email)||!selectedCampaign()||!$("terms").checked){status("submitStatus","नाम, सही Email, Pass चुनें और Terms स्वीकार करें।","error");return;}
  $("submitApplication").disabled=true;
- try{const d=await invoke("customer-pass-workflow",{action:"submit",name,email,campaignId:selectedCampaign(),termsAccepted:true,termsVersion:"1.0",marketingConsent:$("marketing").checked});applicationId=d.applicationId;
- $("trackingCard").classList.remove("hidden");status("submitStatus","आवेदन सफलतापूर्वक जमा हो गया। Customer Application ID: "+applicationId,"success");await refresh();
- }catch(e){status("submitStatus","आवेदन जमा नहीं हुआ: "+e.message,"error");}
- finally{$("submitApplication").disabled=false;}
+ try{const d=await invoke("customer-pass-workflow",{action:"submit",name,email,campaignId:selectedCampaign(),termsAccepted:true,termsVersion:"1.0",marketingConsent:$("marketing").checked});applicationId=d.applicationId;$("trackingCard").classList.remove("hidden");status("submitStatus","आवेदन सफलतापूर्वक जमा हो गया। Customer Application ID: "+applicationId,"success");await refresh();}
+ catch(e){status("submitStatus","आवेदन जमा नहीं हुआ: "+e.message,"error");}finally{$("submitApplication").disabled=false;}
 };
-async function refresh(){
- try{const d=await invoke("customer-pass-workflow",{action:"my_applications"});const a=(d.applications||[]).find(x=>x.id===applicationId)||(d.applications||[])[0];if(!a){status("trackingStatus","अभी कोई आवेदन नहीं मिला।");return;}applicationId=a.id;
- const label={pending_owner_review:"Owner Verification Pending",approved:"Owner Approved — Payment Pending",payment_pending:"Payment Pending",active:"Payment Verified — Pass Active",rejected:"Application Rejected"}[a.status]||a.status;
- status("trackingStatus","Application ID: "+a.id+"\nPass: "+(a.campaigns?.name||"Brunchy Club Pass")+"\nStatus: "+label+(a.rejection_reason?"\nकारण: "+a.rejection_reason:""),a.status==="active"?"success":"");
- $("payNow").classList.toggle("hidden",a.status!=="approved"&&a.status!=="payment_pending");
- if(a.status==="active"){$("payNow").classList.add("hidden");$("activePass").classList.remove("hidden");const token=a.subscription?.id?sessionStorage.getItem("brunchy_pass_token_"+a.subscription.id):null;if(token&&window.QRCode)await QRCode.toCanvas($("passQr"),token,{width:220,margin:2});$("passDetails").textContent="Customer: "+a.customer_name+" · "+(a.campaigns?.name||"Brunchy Club")+" · Valid till "+(a.subscription?.expires_at?new Date(a.subscription.expires_at).toLocaleDateString("en-IN"):"payment confirmed");}
- }catch(e){status("trackingStatus","Status लोड नहीं हुआ: "+e.message,"error");}
-}
+async function refresh(){try{const d=await invoke("customer-pass-workflow",{action:"my_applications"});const a=(d.applications||[]).find(x=>x.id===applicationId)||(d.applications||[])[0];if(!a){status("trackingStatus","अभी कोई आवेदन नहीं मिला।");return;}applicationId=a.id;const label={pending_owner_review:"Owner Verification Pending",approved:"Owner Approved — Payment Pending",payment_pending:"Payment Pending",active:"Payment Verified — Pass Active",rejected:"Application Rejected"}[a.status]||a.status;status("trackingStatus","Application ID: "+a.id+"\\nPass: "+(a.campaigns?.name||"Brunchy Club Pass")+"\\nStatus: "+label+(a.rejection_reason?"\\nकारण: "+a.rejection_reason:""),a.status==="active"?"success":"");$("payNow").classList.toggle("hidden",a.status!=="approved"&&a.status!=="payment_pending");if(a.status==="active"){$("payNow").classList.add("hidden");$("activePass").classList.remove("hidden");const token=a.subscription?.id?sessionStorage.getItem("brunchy_pass_token_"+a.subscription.id):null;if(token&&window.QRCode)await QRCode.toCanvas($("passQr"),token,{width:220,margin:2});$("passDetails").textContent="Customer: "+a.customer_name+" · "+(a.campaigns?.name||"Brunchy Club")+" · Valid till "+(a.subscription?.expires_at?new Date(a.subscription.expires_at).toLocaleDateString("en-IN"):"payment confirmed");}}catch(e){status("trackingStatus","Status लोड नहीं हुआ: "+e.message,"error");}}
 $("refreshStatus").onclick=refresh;
-$("payNow").onclick=async()=>{
- $("payNow").disabled=true;
- try{
-  const created=await invoke("customer-pass-workflow",{action:"create_checkout",applicationId});
-  sessionStorage.setItem("brunchy_pass_token_"+created.subscriptionId,created.token);
-  const pay=await invoke("payu-create-subscription-payment",{subscriptionId:created.subscriptionId});
-  const form=document.createElement("form");form.method="POST";form.action=pay.action;form.style.display="none";
-  for(const [k,v] of Object.entries(pay.params)){const input=document.createElement("input");input.type="hidden";input.name=k;input.value=String(v);form.appendChild(input);}
-  document.body.appendChild(form);form.submit();
- }catch(e){status("paymentStatus","Checkout शुरू नहीं हुआ: "+e.message,"error");$("paymentStatus").classList.remove("hidden");}
- finally{$("payNow").disabled=false;}
-};
-(async()=>{await loadPlans();const {data:{session}}=await sb.auth.getSession();if(session?.user?.phone_confirmed_at){phone=String(session.user.phone||"").replace(/^\+91/,"");$("phone").value=phone;$("detailsCard").classList.remove("hidden");status("authStatus","इस मोबाइल का सत्यापित Session उपलब्ध है।","success");const {data}=await invoke("customer-pass-workflow",{action:"my_applications"});if(data.applications?.length){applicationId=data.applications[0].id;$("trackingCard").classList.remove("hidden");await refresh();}}})();
+$("payNow").onclick=async()=>{$("payNow").disabled=true;try{const created=await invoke("customer-pass-workflow",{action:"create_checkout",applicationId});sessionStorage.setItem("brunchy_pass_token_"+created.subscriptionId,created.token);const pay=await invoke("payu-create-subscription-payment",{subscriptionId:created.subscriptionId});const form=document.createElement("form");form.method="POST";form.action=pay.action;form.style.display="none";for(const [k,v] of Object.entries(pay.params)){const input=document.createElement("input");input.type="hidden";input.name=k;input.value=String(v);form.appendChild(input);}document.body.appendChild(form);form.submit();}catch(e){status("paymentStatus","Checkout शुरू नहीं हुआ: "+e.message,"error");$("paymentStatus").classList.remove("hidden");}finally{$("payNow").disabled=false;}};
+(async()=>{try{if(!window.supabase?.createClient)throw new Error("Supabase client CDN load नहीं हुआ");sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});await loadPlans();const {data:{session}}=await sb.auth.getSession();if(session?.user?.phone_confirmed_at){phone=String(session.user.phone||"").replace(/^\\+91/,"");$("phone").value=phone;$("detailsCard").classList.remove("hidden");status("authStatus","इस मोबाइल का सत्यापित Session उपलब्ध है।","success");const {data}=await invoke("customer-pass-workflow",{action:"my_applications"});if(data.applications?.length){applicationId=data.applications[0].id;$("trackingCard").classList.remove("hidden");await refresh();}}else{status("authStatus","मोबाइल नंबर दर्ज करके Test OTP अनुरोध करें।");}}catch(e){status("authStatus","पेज शुरू नहीं हो पाया: "+e.message+"\\nइंटरनेट कनेक्शन जाँचकर Reload करें।","error");}})();
 </script></body></html>
