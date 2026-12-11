@@ -151,5 +151,5 @@ $("payuBtn").onclick=async()=>{
  document.body.append(form);form.submit();
  }catch(e){show("paymentStatus","PayU: "+e.message,"error");b.disabled=false;}
 };
-(async()=>{await loadGateways();await loadQr();const s=await session();if(s){const p=s.user.phone?.replace(/^\+91/,"").slice(-10);if(p){$("phone").value=p;verifiedPhone=p;$("submitApplication").disabled=false;show("authStatus","पहले से सत्यापित मोबाइल से लॉगिन है।","success");}await refreshStatus();}})();
+(async()=>{await loadGateways();await loadQr();const s=await session();if(s){await refreshStatus();}})();
 </script></body></html>
