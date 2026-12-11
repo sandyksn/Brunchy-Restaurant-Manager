@@ -1080,7 +1080,7 @@ const BUNDLED_MASTER: MasterData = {
   ]
 };
 
-const MASTER_URL = 'https://raw.githubusercontent.com/sandyksn/Brunchy-Restaurant-Manager/main/menu-master-data.js';
+const MASTER_URL = 'https://raw.githubusercontent.com/sandyksn/Brunchy-Restaurant-Manager/release/prep-2027-01/menu-master-data.js';
 
 function categoryName(label: string) {
   return label.replace(/^[^ ]+\s*/, '').trim();
