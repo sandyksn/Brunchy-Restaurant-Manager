@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.55 system-ui,sans-serif}header{background:var(--navy);color:#fff;padding:18px 0;border-bottom:4px solid var(--gold)}.wrap{width:min(650px,94%);margin:auto}.brand{font-weight:900;letter-spacing:.12em}.brand small{display:block;color:var(--gold);letter-spacing:0}main{padding:22px 0 45px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 8px 24px #14263d0b}h1,h2{color:var(--navy);margin:0 0 10px}h1{font:700 27px Georgia,serif}p{color:var(--muted)}label{display:block;font-weight:750;margin:12px 0 5px}input,select{width:100%;padding:12px;border:1px solid #d9cbb8;border-radius:10px;font:inherit;background:#fff}.price{font-size:26px;font-weight:900;color:var(--navy)}.qr{display:block;max-width:260px;width:100%;height:auto;margin:15px auto;border:10px solid #fff;box-shadow:0 2px 18px #0002}.notice{background:#fff4d9;padding:12px;border-radius:10px;color:#624a1d;margin:12px 0}.status{padding:12px;border-radius:10px;background:#f5f2ec;white-space:pre-wrap;margin-top:10px}.success{color:var(--green)}.error{color:var(--red)}.btn{display:block;width:100%;border:0;border-radius:10px;background:var(--gold);color:var(--navy);padding:13px;font-weight:850;font-size:15px;margin-top:12px}.btn.secondary{background:var(--navy);color:#fff}.btn:disabled{opacity:.55}footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}.hidden{display:none!important}.inlinecheck{display:flex;gap:8px;align-items:flex-start}.inlinecheck input{width:auto;margin-top:5px}
 </style></head><body><header><div class="wrap"><div class="brand">BRUNCHY<small>CLUB · MEMBERSHIP CHECKOUT</small></div></div></header>
 <main class="wrap">
-<section class="card"><h1>Brunchy Club Pass खरीदें</h1><p>अपना Membership Plan चुनें, मोबाइल OTP से सत्यापन करें और Owner की मंजूरी के बाद सुरक्षित भुगतान करें।</p>
+<section class="card"><h1>Brunchy Club Pass खरीदें</h1><p>अपना Membership Plan चुनें, सामान्य ग्राहक विवरण भरें और Owner की मैनुअल पुष्टि के बाद सुरक्षित भुगतान करें।</p>
 <label for="plan">Membership Plan चुनें</label><select id="plan">
 <option value="6cf2e9ce-1f74-407b-afe3-ca1a2fa6ad21">Smart Monthly — ₹299 / 30 Days</option>
 <option value="1bd05d35-15c3-4f95-a016-37de29bdfc0d">Silver Annual — ₹999 / 365 Days</option>
@@ -14,17 +14,15 @@
 <option value="928bf2d9-0d40-48a6-81ea-73cb992eead8">7-Day Chai Trial — ₹99 / 7 Days</option>
 </select><div class="price" id="price">Selected plan</div>
 <div class="notice" id="gatewayStatus">Payment gateway status जाँचा जा रहा है…</div></section>
-<section class="card"><h2>1. ग्राहक विवरण और मोबाइल OTP</h2>
+<section class="card"><h2>1. ग्राहक विवरण और सामान्य सत्यापन</h2>
 <label for="name">पूरा नाम</label><input id="name" maxlength="120" autocomplete="name" placeholder="Customer name">
 <label for="phone">मोबाइल नंबर</label><input id="phone" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 digit mobile number">
 <label for="email">Email</label><input id="email" type="email" maxlength="254" autocomplete="email" placeholder="customer@email.com">
-<button id="sendOtp" class="btn secondary">मोबाइल पर OTP भेजें</button>
-<div id="otpArea" class="hidden"><label for="otp">SMS OTP</label><input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit OTP"><button id="verifyOtp" class="btn">OTP Verify करें</button></div>
-<div id="authStatus" class="status">पहले मोबाइल नंबर सत्यापित करें।</div>
+<div id="authStatus" class="status">OTP की जरूरत नहीं है। Owner आपके नाम और मोबाइल नंबर की मैनुअल पुष्टि करेगा।</div>
 <label class="inlinecheck"><input id="terms" type="checkbox"><span>मैं Brunchy Club के <a href="club.html#terms" target="_blank" rel="noopener">Terms & Conditions</a> Version 1.0 स्वीकार करता/करती हूँ।</span></label>
 <label class="inlinecheck"><input id="marketing" type="checkbox"><span>मैं WhatsApp/SMS promotional updates के लिए अलग सहमति देता/देती हूँ (वैकल्पिक)।</span></label>
-<button id="submitApplication" class="btn" disabled>Membership आवेदन भेजें</button>
-<div id="applicationStatus" class="status">OTP सत्यापन के बाद आवेदन भेजें। Owner की मंजूरी के बाद भुगतान विकल्प खुलेंगे।</div>
+<button id="submitApplication" class="btn">Membership आवेदन भेजें</button>
+<div id="applicationStatus" class="status">नाम, मोबाइल और Email दर्ज करके आवेदन भेजें। Owner की पुष्टि के बाद भुगतान विकल्प खुलेंगे।</div>
 </section>
 <section class="card hidden" id="paymentPanel"><h2>2. भुगतान विकल्प</h2><p>Owner ने आपका आवेदन मंजूर कर दिया है। भुगतान पूरा होने और provider verification के बाद ही Pass सक्रिय होगा।</p>
 <div id="upiPanel" class="notice"><strong>UPI QR · Brunchy Restaurant</strong><div id="qrArea">UPI QR लोड हो रहा है…</div><button id="upiPaid" class="btn secondary">मैंने UPI से भुगतान कर दिया — Owner Verification</button></div>
@@ -41,7 +39,7 @@ const SUPABASE_KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
 const plans={"6cf2e9ce-1f74-407b-afe3-ca1a2fa6ad21":["Smart Monthly",299],"1bd05d35-15c3-4f95-a016-37de29bdfc0d":["Silver Annual",999],"0e21330b-5469-4185-b704-f1b1ad5d2ddc":["Gold Annual",1999],"34a19275-57b8-493c-b018-ee3048264d9c":["Chai Lover Pass",999],"928bf2d9-0d40-48a6-81ea-73cb992eead8":["7-Day Chai Trial",99]};
-let currentApplication=null,currentSubscription=null,gatewayConfig=null,verifiedPhone=null;
+let currentApplication=null,currentSubscription=null,gatewayConfig=null;
 function show(id,msg,kind){$(id).textContent=msg;$(id).className="status "+(kind||"");}
 function selected(){return $("plan").value}
 function setPrice(){const p=plans[selected()];$("price").textContent=p?p[0]+" · ₹"+p[1]:"";}
@@ -60,23 +58,26 @@ async function loadQr(){
  try{const d=await invoke("public-payment-qr",{});if(d.upiUri){const c=document.createElement("canvas");await QRCode.toCanvas(c,d.upiUri,{width:250,margin:2,errorCorrectionLevel:"M"});$("qrArea").innerHTML="";$("qrArea").append(c);const t=document.createElement("div");t.textContent=d.upiId||"";$("qrArea").append(t);}else{$("qrArea").textContent="UPI QR अभी उपलब्ध नहीं है।";}}
  catch(e){$("qrArea").textContent="UPI QR अभी लोड नहीं हुआ।";}
 }
-$("sendOtp").onclick=async()=>{
- const phone=$("phone").value.replace(/\D/g,"").slice(-10);if(!/^\d{10}$/.test(phone)){show("authStatus","सही 10 अंकों का मोबाइल नंबर दर्ज करें।","error");return;}
- try{const {error}=await sb.auth.signInWithOtp({phone:"+91"+phone,options:{channel:"sms"}});if(error)throw error;$("otpArea").classList.remove("hidden");show("authStatus","OTP भेज दिया गया है। SMS OTP दर्ज करें।","success");}
- catch(e){show("authStatus","OTP नहीं भेजा जा सका: "+e.message,"error");}
-};
-$("verifyOtp").onclick=async()=>{
- const phone=$("phone").value.replace(/\D/g,"").slice(-10),token=$("otp").value.trim();
- if(!/^\d{6}$/.test(token)){show("authStatus","6 अंकों का OTP दर्ज करें।","error");return;}
- try{const {data,error}=await sb.auth.verifyOtp({phone:"+91"+phone,token,type:"sms"});if(error)throw error;verifiedPhone=phone;$("submitApplication").disabled=false;show("authStatus","मोबाइल OTP सफलतापूर्वक सत्यापित।","success");}
- catch(e){show("authStatus","OTP सत्यापन असफल: "+e.message,"error");}
-};
 $("submitApplication").onclick=async()=>{
  if(!$("terms").checked){show("applicationStatus","Terms स्वीकार करना जरूरी है।","error");return;}
- if(!$("name").value.trim()||!$("email").value.trim()){show("applicationStatus","नाम और Email भरें।","error");return;}
- try{const d=await invoke("customer-pass-workflow",{action:"submit",name:$("name").value.trim(),email:$("email").value.trim(),campaignId:selected(),termsAccepted:true,termsVersion:"1.0",marketingConsent:$("marketing").checked});
- currentApplication=d.applicationId;show("applicationStatus","आवेदन दर्ज: "+d.status+". Owner की मंजूरी का इंतज़ार करें।","success");await refreshStatus();}
- catch(e){show("applicationStatus","आवेदन जमा नहीं हुआ: "+e.message,"error");}
+ const phone=$("phone").value.replace(/\\D/g,"").slice(-10);
+ if(!$("name").value.trim()||!/^\\d{10}$/.test(phone)||!/^\\S+@\\S+\\.\\S+$/.test($("email").value.trim())){show("applicationStatus","नाम, सही 10 अंकों का मोबाइल नंबर और वैध Email भरें।","error");return;}
+ const b=$("submitApplication");b.disabled=true;
+ try{
+  let active=await session();
+  if(!active){
+   const {data,error}=await sb.auth.signInAnonymously();
+   if(error)throw new Error("Guest verification चालू नहीं है। Supabase Auth में Anonymous Sign-ins enable करना होगा: "+error.message);
+   active=data.session;
+  }
+  if(!active)throw new Error("Guest session नहीं बन पाया।");
+  const d=await invoke("customer-pass-workflow",{action:"submit",name:$("name").value.trim(),phone,email:$("email").value.trim(),campaignId:selected(),termsAccepted:true,termsVersion:"1.0",marketingConsent:$("marketing").checked});
+  currentApplication=d.applicationId;
+  show("authStatus","बिना OTP आवेदन दर्ज किया जा सकता है। Owner मैनुअल रूप से ग्राहक की पुष्टि करेगा।","success");
+  show("applicationStatus","आवेदन दर्ज: "+d.status+". Owner की मैनुअल मंजूरी का इंतज़ार करें।","success");
+  await refreshStatus();
+ }catch(e){show("applicationStatus","आवेदन जमा नहीं हुआ: "+e.message,"error");}
+ finally{b.disabled=false;}
 };
 async function refreshStatus(){
  try{const d=await invoke("customer-pass-workflow",{action:"my_applications"});const rows=d.applications||[];if(!rows.length){show("statusResult","अभी कोई आवेदन नहीं मिला।");return;}
