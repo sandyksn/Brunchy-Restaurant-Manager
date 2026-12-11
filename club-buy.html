@@ -12,11 +12,30 @@
 <div id="status" class="status" style="margin-top:12px">Payment verification Brunchy Owner द्वारा की जाएगी।</div>
 </section></main><footer>BRUNCHY RESTAURANT · Premium Quality, Affordable Price · Padrauna</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const URL="https://qdvxjqebpheikvzxtbel.supabase.co",KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9";
-const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 const plans=[["6cf2e9ce-1f74-407b-afe3-ca1a2fa6ad21","Smart Monthly",299],["1bd05d35-15c3-4f95-a016-37de29bdfc0d","Silver Annual",999],["0e21330b-5469-4185-b704-f1b1ad5d2ddc","Gold Annual",1999],["34a19275-57b8-493c-b018-ee3048264d9c","Chai Lover Pass",999],["928bf2d9-0d40-48a6-81ea-73cb992eead8","7-Day Chai Trial",99]];
-const $=id=>document.getElementById(id);$("plan").innerHTML=plans.map(p=>'<option value="'+p[0]+'">'+p[1]+'</option>').join("");
+const $=id=>document.getElementById(id);
+$("plan").innerHTML=plans.map(p=>'<option value="'+p[0]+'">'+p[1]+' — ₹'+p[2]+'</option>').join("");
 function price(){const p=plans.find(x=>x[0]===$("plan").value);$("price").textContent=p?"Payable: ₹"+p[2]:"";}
-$("plan").onchange=price;const wanted=new URLSearchParams(location.search).get("campaign");if(wanted&&plans.some(p=>p[0]===wanted))$("plan").value=wanted;price();
-(async()=>{try{const {data,error}=await sb.functions.invoke("public-payment-qr",{body:{}});if(error)throw error;if(data?.qrUrl){$("qrArea").innerHTML='<strong>'+String(data.displayName||"Brunchy Restaurant")+'</strong><img class="qr" src="'+String(data.qrUrl).replace(/"/g,"&quot;")+'" alt="Brunchy UPI QR">'+(data.upiId?'<div style="text-align:center">UPI ID: <strong>'+String(data.upiId).replace(/</g,"&lt;")+'</strong></div>':"");}else{$("qrArea").textContent="Brunchy UPI QR अभी Owner द्वारा upload नहीं किया गया है। कृपया काउंटर पर Cash भुगतान करें।";}}catch(e){$("qrArea").textContent="UPI QR अभी लोड नहीं हुआ। काउंटर पर Cash भुगतान उपलब्ध है।";}})();
+$("plan").onchange=price;
+const wanted=new URLSearchParams(location.search).get("campaign");
+if(wanted&&plans.some(p=>p[0]===wanted))$("plan").value=wanted;
+price();
+
+(async()=>{
+  try{
+    if(!window.supabase?.createClient) throw new Error("Supabase client library उपलब्ध नहीं है");
+    const URL="https://qdvxjqebpheikvzxtbel.supabase.co";
+    const KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9";
+    const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+    const {data,error}=await sb.functions.invoke("public-payment-qr",{body:{}});
+    if(error) throw error;
+    if(data?.qrUrl){
+      $("qrArea").innerHTML='<strong>'+String(data.displayName||"Brunchy Restaurant")+'</strong><img class="qr" src="'+String(data.qrUrl).replace(/"/g,"&quot;")+'" alt="Brunchy UPI QR">'+(data.upiId?'<div style="text-align:center">UPI ID: <strong>'+String(data.upiId).replace(/</g,"&lt;")+'</strong></div>':"");
+    }else{
+      $("qrArea").textContent="Brunchy UPI QR अभी Owner द्वारा upload नहीं किया गया है। कृपया काउंटर पर Cash भुगतान करें।";
+    }
+  }catch(e){
+    $("qrArea").textContent="UPI QR अभी उपलब्ध नहीं है। काउंटर पर Cash भुगतान करके Membership बनवा सकते हैं।";
+  }
+})();
 </script></body></html>
