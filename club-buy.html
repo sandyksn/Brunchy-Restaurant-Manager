@@ -44,8 +44,28 @@ function show(id,msg,kind){$(id).textContent=msg;$(id).className="status "+(kind
 function selected(){return $("plan").value}
 function setPrice(){const p=plans[selected()];$("price").textContent=p?p[0]+" · ₹"+p[1]:"";}
 $("plan").onchange=setPrice;setPrice();
-async function session(){const {data}=await sb.auth.getSession();return data.session}
-async function invoke(name,body){const {data,error}=await sb.functions.invoke(name,{body});if(error)throw error; if(data?.error)throw new Error(data.error);return data}
+async function session(){const {data,error}=await sb.auth.getSession();if(error)throw error;return data.session}
+async function ensureGuestSession(){
+ let current=await session();
+ if(!current){
+  const {data,error}=await sb.auth.signInAnonymously();
+  if(error)throw new Error("Guest Session नहीं बन पाया: "+error.message);
+  current=data.session;
+ }
+ if(!current?.access_token)throw new Error("Guest Session Token उपलब्ध नहीं है।");
+ return current;
+}
+async function invoke(name,body){
+ const current=await ensureGuestSession();
+ const {data,error}=await sb.functions.invoke(name,{body,headers:{Authorization:"Bearer "+current.access_token}});
+ if(error){
+  let detail=error.message||"Request failed";
+  try{if(error.context){const payload=await error.context.json();detail=payload.error||payload.message||JSON.stringify(payload)}}catch{}
+  throw new Error(name+": "+detail);
+ }
+ if(data?.error)throw new Error(data.error);
+ return data;
+}
 async function loadGateways(){
  try{const res=await fetch(SUPABASE_URL+"/functions/v1/payment-config-status",{cache:"no-store"});if(!res.ok)throw new Error("status unavailable");gatewayConfig=await res.json();
  const r=gatewayConfig.razorpay,p=gatewayConfig.payu;
