@@ -13,7 +13,11 @@
         "VIBRATE",
         "CAMERA"
       ],
-      "softwareKeyboardLayoutMode": "resize"
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brunchy-icon.png",
+        "backgroundColor": "#10233F"
+      }
     },
     "plugins": [
       "expo-sqlite",
@@ -24,6 +28,7 @@
       "eas": {
         "projectId": "537cdc32-1ab7-480c-bd45-eabdd9f3083d"
       }
-    }
+    },
+    "icon": "./assets/brunchy-icon.png"
   }
 }
