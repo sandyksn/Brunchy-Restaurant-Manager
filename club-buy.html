@@ -60,8 +60,8 @@ async function loadQr(){
 }
 $("submitApplication").onclick=async()=>{
  if(!$("terms").checked){show("applicationStatus","Terms स्वीकार करना जरूरी है।","error");return;}
- const phone=$("phone").value.replace(/\\D/g,"").slice(-10);
- if(!$("name").value.trim()||!/^\\d{10}$/.test(phone)||!/^\\S+@\\S+\\.\\S+$/.test($("email").value.trim())){show("applicationStatus","नाम, सही 10 अंकों का मोबाइल नंबर और वैध Email भरें।","error");return;}
+ const phone=$("phone").value.replace(/\D/g,"").slice(-10);
+ if(!$("name").value.trim()||!/^\d{10}$/.test(phone)||!/^\S+@\S+\.\S+$/.test($("email").value.trim())){show("applicationStatus","नाम, सही 10 अंकों का मोबाइल नंबर और वैध Email भरें।","error");return;}
  const b=$("submitApplication");b.disabled=true;
  try{
   let active=await session();
