@@ -59,6 +59,12 @@ jobs:
           npm run test
           npm run typecheck
 
+      - name: Render Brunchy launcher icon from brand artwork
+        working-directory: android-app
+        run: |
+          npm install --no-save --package-lock=false sharp
+          node -e "require('sharp')('./assets/brunchy-icon.svg').resize(1024,1024).png().toFile('./assets/brunchy-icon.png').then(()=>console.log('Brunchy launcher icon generated')).catch(e=>{console.error(e);process.exit(1)})"
+
       - name: Generate native Android project
         working-directory: android-app
         env:
