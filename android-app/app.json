@@ -12,7 +12,8 @@
       "permissions": [
         "VIBRATE",
         "CAMERA"
-      ]
+      ],
+      "softwareKeyboardLayoutMode": "resize"
     },
     "plugins": [
       "expo-sqlite",
