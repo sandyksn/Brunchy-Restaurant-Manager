@@ -87,7 +87,17 @@ async function refreshStatus(){
  (latest.subscription?"\nPayment: "+latest.subscription.payment_status+" · Pass: "+latest.subscription.status:""));
  if(latest.status==="approved"||latest.status==="payment_pending"){
   $("paymentPanel").classList.remove("hidden");
-  if(latest.subscription_id){currentSubscription=latest.subscription_id;$("paymentPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+  if(latest.subscription_id){currentSubscription=latest.subscription_id;
+  const method=latest.subscription?.payment_method||"";
+  $("upiPanel").classList.toggle("hidden",method!== "upi_manual");
+  $("razorpayBtn").classList.toggle("hidden",method!=="razorpay");
+  $("payuBtn").classList.toggle("hidden",method!=="payu");
+  $("paymentPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ }else{
+  $("upiPanel").classList.remove("hidden");
+  $("razorpayBtn").classList.toggle("hidden",!(gatewayConfig?.razorpay?.keyIdPresent&&gatewayConfig?.razorpay?.keySecretPresent&&gatewayConfig?.razorpay?.webhookSecretPresent&&gatewayConfig?.razorpay?.testKey));
+  $("payuBtn").classList.toggle("hidden",!(gatewayConfig?.payu?.merchantKeyPresent&&gatewayConfig?.payu?.merchantSaltPresent&&gatewayConfig?.payu?.testMode));
+ }
  }else{$("paymentPanel").classList.add("hidden");}
  if(latest.subscription?.status==="active"){show("paymentStatus","भुगतान सत्यापित। आपका Membership Pass सक्रिय है।","success");}
  }catch(e){show("statusResult","स्थिति प्राप्त नहीं हुई: "+e.message,"error");}
