@@ -11,7 +11,7 @@
 <p class="notice">यदि ऑनलाइन UPI QR उपलब्ध न हो, तो Brunchy Restaurant काउंटर पर Cash भुगतान करके Membership बनवाएँ।</p>
 <div id="status" class="status" style="margin-top:12px">Payment verification Brunchy Owner द्वारा की जाएगी।</div>
 </section></main><footer>BRUNCHY RESTAURANT · Premium Quality, Affordable Price · Padrauna</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script><script>
 const plans=[["6cf2e9ce-1f74-407b-afe3-ca1a2fa6ad21","Smart Monthly",299],["1bd05d35-15c3-4f95-a016-37de29bdfc0d","Silver Annual",999],["0e21330b-5469-4185-b704-f1b1ad5d2ddc","Gold Annual",1999],["34a19275-57b8-493c-b018-ee3048264d9c","Chai Lover Pass",999],["928bf2d9-0d40-48a6-81ea-73cb992eead8","7-Day Chai Trial",99]];
 const $=id=>document.getElementById(id);
 $("plan").innerHTML=plans.map(p=>'<option value="'+p[0]+'">'+p[1]+' — ₹'+p[2]+'</option>').join("");
@@ -29,7 +29,9 @@ price();
     const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}});
     const {data,error}=await sb.functions.invoke("public-payment-qr",{body:{}});
     if(error) throw error;
-    if(data?.qrUrl){
+    if(data?.upiUri && window.QRCode){
+      const canvas=document.createElement("canvas"); await QRCode.toCanvas(canvas,data.upiUri,{width:260,margin:2,errorCorrectionLevel:"M"}); $("qrArea").innerHTML=""; $("qrArea").append(document.createTextNode(String(data.displayName||"Brunchy Restaurant")+" · "+String(data.upiId||""))); $("qrArea").append(canvas);
+    }else if(data?.qrUrl){
       $("qrArea").innerHTML='<strong>'+String(data.displayName||"Brunchy Restaurant")+'</strong><img class="qr" src="'+String(data.qrUrl).replace(/"/g,"&quot;")+'" alt="Brunchy UPI QR">'+(data.upiId?'<div style="text-align:center">UPI ID: <strong>'+String(data.upiId).replace(/</g,"&lt;")+'</strong></div>':"");
     }else{
       $("qrArea").textContent="Brunchy UPI QR अभी Owner द्वारा upload नहीं किया गया है। कृपया काउंटर पर Cash भुगतान करें।";
