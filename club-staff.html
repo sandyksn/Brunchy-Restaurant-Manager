@@ -42,7 +42,7 @@
 <div class="grid"><div><label for="newStaffName">स्टाफ का नाम</label><input id="newStaffName" maxlength="100" placeholder="पूरा नाम"></div><div><label for="newStaffEmail">स्टाफ का ईमेल</label><input id="newStaffEmail" type="email" maxlength="254" placeholder="staff@example.com"></div><div><label for="newStaffRole">Role</label><select id="newStaffRole"><option value="staff">Staff</option><option value="manager">Manager</option></select></div></div>
 <button id="addStaffBtn" class="btn gold">Create Staff Account</button><div id="staffAdminStatus" class="status">पहले Owner के रूप में लॉगिन करें।</div><div id="staffList" class="list"></div>
 </section>
-<section class="panel hidden" id="customerApprovalPanel"><div class="section-title"><h2>Customer Pass Approval Queue</h2><button class="btn ghost" id="refreshApplications">Refresh</button></div><p class="muted">बिना OTP प्राप्त ग्राहक आवेदन। Owner ग्राहक के नाम और मोबाइल नंबर की मैनुअल पुष्टि करके मंजूरी देगा; इसके बाद ही भुगतान खुलेगा।</p><div id="customerApplications" class="list">Loading…</div><div id="customerApprovalStatus" class="status">Owner verification queue.</div></section>
+<section class="panel hidden" id="customerApprovalPanel"><div class="section-title"><h2>Customer Pass Approval Queue</h2><button class="btn ghost" id="refreshApplications">Refresh</button></div><p class="muted">बिना OTP प्राप्त ग्राहक आवेदन। हर ग्राहक और हर Plan के लिए Owner Approval अनिवार्य है। Owner ग्राहक के नाम, मोबाइल नंबर और चुने गए Plan की पुष्टि करके ही मंजूरी देगा; इसके बाद भुगतान खुलेगा।</p><div id="customerApplications" class="list">Loading…</div><div id="customerApprovalStatus" class="status">Owner verification queue.</div></section>
 <section class="panel">
 <div class="section-title"><h2>Plans & Campaign Approval</h2><button class="btn ghost" id="reloadCampaigns">Reload</button></div>
 <div id="campaignList" class="list"></div>
@@ -148,7 +148,7 @@ function renderCampaigns(){
  const active=campaigns.filter(c=>c.status==="active"&&Number(c.price_paise)>0);
  $("campaignSelect").innerHTML='<option value="">Select active plan</option>'+active.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.name)+' — '+money(c.price_paise)+'</option>').join("");
  const requested=new URLSearchParams(location.search).get("campaign");if(requested&&active.some(c=>c.id===requested))$("campaignSelect").value=requested;
- $("issueBtn").disabled=!($("campaignSelect").value&&["owner","manager"].includes(window.currentRole));$("issueBtn").setAttribute("aria-disabled",String($("issueBtn").disabled));
+ $("issueBtn").disabled=!($("campaignSelect").value&&window.currentRole==="owner");$("issueBtn").setAttribute("aria-disabled",String($("issueBtn").disabled));
 }
 
 async function loadCustomerApplications(){
