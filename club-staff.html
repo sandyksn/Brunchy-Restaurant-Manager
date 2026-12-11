@@ -185,10 +185,25 @@ async function reissuePass(id,name,phone){
 function renderSubscriptions(){
  $("subscriptionList").innerHTML=subscriptions.map(s=>{
  const pending=s.status==="pending_payment"&&s.payment_status==="pending";
- const confirm=pending&&window.currentRole==="owner"?'<button class="btn gold" data-confirm-payment="'+safe(s.id)+'" data-method="'+safe(s.payment_method||"cash")+'">Owner: Confirm Payment</button>':"";
+ const razorpay=pending&&["owner","manager"].includes(window.currentRole)?'<button class="btn gold" data-razorpay="'+safe(s.id)+'">Generate Razorpay Payment Link (Test)</button>':"";
+ const confirm=pending&&window.currentRole==="owner"&&s.payment_method!=="razorpay"?'<button class="btn gold" data-confirm-payment="'+safe(s.id)+'" data-method="'+safe(s.payment_method||"cash")+'">Owner: Confirm Offline Payment</button>':"";
  const reissue=s.status==="active"&&(s.payment_status==="verified"||s.payment_status==="complimentary")?'<button class="btn ghost" data-reissue="'+safe(s.id)+'" data-name="'+safe(s.customer_name)+'" data-phone="'+safe(s.customer_phone)+'">Generate / Reissue Pass</button>':"";
- return '<div class="item"><div class="row"><strong>'+safe(s.customer_name)+'</strong><span class="tag '+(s.status==="active"?"":"draft")+'">'+safe(s.status)+' / '+safe(s.payment_status)+'</span></div><small>'+safe(s.campaign_name)+' · '+safe(s.customer_phone)+' · '+safe(s.payment_method||"legacy")+' · Remaining: '+safe(s.remaining)+'</small><small>ID: '+safe(s.id)+' · Ref: '+safe(s.payment_reference||"—")+'</small><div class="row">'+confirm+reissue+'</div></div>';
+ return '<div class="item"><div class="row"><strong>'+safe(s.customer_name)+'</strong><span class="tag '+(s.status==="active"?"":"draft")+'">'+safe(s.status)+' / '+safe(s.payment_status)+'</span></div><small>'+safe(s.campaign_name)+' · '+safe(s.customer_phone)+' · '+safe(s.payment_method||"legacy")+' · Remaining: '+safe(s.remaining)+'</small><small>ID: '+safe(s.id)+' · Ref: '+safe(s.payment_reference||"—")+'</small><div class="row">'+razorpay+confirm+reissue+'</div></div>';
  }).join("")||'<p class="muted">अभी कोई Membership जारी नहीं हुई है।</p>';
+ $("subscriptionList").querySelectorAll("[data-razorpay]").forEach(b=>b.onclick=async()=>{
+  if(!confirm("Razorpay Test Mode Payment Link बनाएं? यह लिंक ग्राहक को भेजा जा सकता है।"))return;
+  b.disabled=true;b.textContent="Payment Link बन रहा है…";
+  try{
+   const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error("Owner/Manager session समाप्त है। दोबारा लॉगिन करें।");
+   const result=await invoke("create-subscription-payment",{subscriptionId:b.dataset.razorpay});
+   if(!result.paymentUrl)throw new Error("Razorpay ने Payment URL नहीं लौटाया।");
+   $("paymentLink").textContent="Razorpay Payment Link: "+result.paymentUrl;
+   $("paymentLink").classList.remove("hidden");
+   window.open(result.paymentUrl,"_blank","noopener");
+   msg("topStatus","Razorpay Payment Link तैयार है। ग्राहक भुगतान पूरा करे; Webhook सत्यापन के बाद Membership सक्रिय होगी।","success");
+   await loadData();
+  }catch(e){msg("topStatus","Razorpay Link नहीं बना: "+e.message,"error");b.disabled=false;b.textContent="Generate Razorpay Payment Link (Test)";}
+ });
  $("subscriptionList").querySelectorAll("[data-reissue]").forEach(b=>b.onclick=()=>reissuePass(b.dataset.reissue,b.dataset.name,b.dataset.phone));
  $("subscriptionList").querySelectorAll("[data-confirm-payment]").forEach(b=>b.onclick=async()=>{const method=b.dataset.method,reference=method==="upi_manual"?(prompt("UPI UTR / Transaction ID दर्ज करें:")||"").trim():"";if(method==="upi_manual"&&!reference)return alert("UPI reference आवश्यक है।");if(!confirm("भुगतान की पुष्टि करके Membership सक्रिय करें?"))return;try{await invoke("manage-campaigns",{action:"confirm_manual_payment",subscriptionId:b.dataset.confirmPayment,reference,note:method==="cash"?"Cash received by Brunchy":method==="upi_manual"?"UPI received; UTR checked":"Complimentary approved"});msg("topStatus","भुगतान सत्यापित। Membership सक्रिय हुई। अब Generate / Reissue Pass दबाएँ।","success");await loadData();}catch(e){msg("topStatus",e.message,"error");}});
  const active=subscriptions.filter(s=>s.status==="active"&&(s.payment_status==="verified"||s.payment_status==="complimentary")&&/Smart Monthly|Silver Annual|Gold Annual/.test(s.campaign_name));
