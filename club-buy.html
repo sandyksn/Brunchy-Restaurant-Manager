@@ -90,8 +90,8 @@ async function refreshStatus(){
   if(latest.subscription_id){currentSubscription=latest.subscription_id;
   const method=latest.subscription?.payment_method||"";
   $("upiPanel").classList.toggle("hidden",method!== "upi_manual");
-  $("razorpayBtn").classList.toggle("hidden",method!=="razorpay");
-  $("payuBtn").classList.toggle("hidden",method!=="payu");
+  $("razorpayBtn").classList.toggle("hidden",method!=="razorpay"||!(gatewayConfig?.razorpay?.keyIdPresent&&gatewayConfig?.razorpay?.keySecretPresent&&gatewayConfig?.razorpay?.webhookSecretPresent&&gatewayConfig?.razorpay?.testKey));
+  $("payuBtn").classList.toggle("hidden",method!=="payu"||!(gatewayConfig?.payu?.merchantKeyPresent&&gatewayConfig?.payu?.merchantSaltPresent&&gatewayConfig?.payu?.testMode));
   $("paymentPanel").scrollIntoView({behavior:"smooth",block:"start"});
  }else{
   $("upiPanel").classList.remove("hidden");
