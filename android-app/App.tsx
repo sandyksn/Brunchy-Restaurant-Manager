@@ -286,7 +286,7 @@ async function checkout(){if(!['owner','manager','cashier','waiter'].includes(ro
    if(error||!data.session)throw error||new Error('No authenticated session returned.');
    const {data:profile,error:profileError}=await supabase.functions.invoke('bootstrap-owner',{headers:{Authorization:'Bearer '+data.session.access_token}});
    if(profileError||!profile?.ok)throw profileError||new Error('This account is not authorized as the Brunchy owner.');
-   setOwnerPassword('');setRole('owner');setUnlocked(true);setPin('');setTab('Approvals');
+   setOwnerPassword('');setRole('owner');setUnlocked(true);setPin('');setTab('Approvals');await loadOwnerAccount();
    Alert.alert('Owner login successful','Secure cloud owner session is active.');
   }catch(e){Alert.alert('Owner login failed',String(e));}
   finally{setCloudBusy(false);}
@@ -311,7 +311,7 @@ async function checkout(){if(!['owner','manager','cashier','waiter'].includes(ro
    const {data,error}=await supabase.auth.verifyOtp({email,token:ownerOtp.trim(),type:'email'});if(error||!data.session)throw error||new Error('No authenticated session returned.');
    const {data:profile,error:profileError}=await supabase.functions.invoke('bootstrap-owner',{headers:{Authorization:'Bearer '+data.session.access_token}});
    if(profileError||!profile?.ok)throw profileError||new Error('Owner profile could not be verified.');
-   setRole('owner');setUnlocked(true);setPin('');setTab('Approvals');Alert.alert('Owner login successful','Cloud owner authentication is active. Local PIN login remains available for offline use.');
+   setRole('owner');setUnlocked(true);setPin('');setTab('Approvals');await loadOwnerAccount();Alert.alert('Owner login successful','Cloud owner authentication is active. Local PIN login remains available for offline use.');
   }catch(e){Alert.alert('Owner sign-in failed',String(e));}
   finally{setCloudBusy(false);}
  }
