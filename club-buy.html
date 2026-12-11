@@ -7,11 +7,12 @@
 <main class="wrap">
 <section class="card"><h1>Brunchy Club Pass खरीदें</h1><p>अपना Membership Plan चुनें, सामान्य ग्राहक विवरण भरें और Owner की मैनुअल पुष्टि के बाद सुरक्षित भुगतान करें।</p>
 <label for="plan">Membership Plan चुनें</label><select id="plan">
-<option value="6cf2e9ce-1f74-407b-afe3-ca1a2fa6ad21">Smart Monthly — ₹299 / 30 Days</option>
+<option value="928bf2d9-0d40-48a6-81ea-73cb992eead8">₹99 TEST PAYMENT — Chai Lover Challenge / 7 Days</option>
+<option value="6cf2e9ce-1f74-407b-afe3-ca1a2fa6ad21">₹299 TEST PAYMENT — Smart Monthly / 30 Days</option>
 <option value="1bd05d35-15c3-4f95-a016-37de29bdfc0d">Silver Annual — ₹999 / 365 Days</option>
 <option value="0e21330b-5469-4185-b704-f1b1ad5d2ddc">Gold Annual — ₹1,999 / 365 Days</option>
 <option value="34a19275-57b8-493c-b018-ee3048264d9c">Chai Lover Pass — ₹999 / 30 Days</option>
-<option value="928bf2d9-0d40-48a6-81ea-73cb992eead8">7-Day Chai Trial — ₹99 / 7 Days</option>
+
 </select><div class="price" id="price">Selected plan</div>
 <div class="notice" id="gatewayStatus">Payment gateway status जाँचा जा रहा है…</div></section>
 <section class="card"><h2>1. ग्राहक विवरण और सामान्य सत्यापन</h2>
@@ -38,7 +39,7 @@ const SUPABASE_URL="https://qdvxjqebpheikvzxtbel.supabase.co";
 const SUPABASE_KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
-const plans={"6cf2e9ce-1f74-407b-afe3-ca1a2fa6ad21":["Smart Monthly",299],"1bd05d35-15c3-4f95-a016-37de29bdfc0d":["Silver Annual",999],"0e21330b-5469-4185-b704-f1b1ad5d2ddc":["Gold Annual",1999],"34a19275-57b8-493c-b018-ee3048264d9c":["Chai Lover Pass",999],"928bf2d9-0d40-48a6-81ea-73cb992eead8":["7-Day Chai Trial",99]};
+const plans={"928bf2d9-0d40-48a6-81ea-73cb992eead8":["₹99 TEST PAYMENT — Chai Lover Challenge",99],"6cf2e9ce-1f74-407b-afe3-ca1a2fa6ad21":["₹299 TEST PAYMENT — Smart Monthly",299],"1bd05d35-15c3-4f95-a016-37de29bdfc0d":["Silver Annual",999],"0e21330b-5469-4185-b704-f1b1ad5d2ddc":["Gold Annual",1999],"34a19275-57b8-493c-b018-ee3048264d9c":["Chai Lover Pass",999],"928bf2d9-0d40-48a6-81ea-73cb992eead8":["7-Day Chai Trial",99]};
 let currentApplication=null,currentSubscription=null,gatewayConfig=null;
 function show(id,msg,kind){$(id).textContent=msg;$(id).className="status "+(kind||"");}
 function selected(){return $("plan").value}
