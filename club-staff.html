@@ -9,7 +9,7 @@
 </style>
 </head>
 <body>
-<header><div class="wrap"><div class="brand">BRUNCHY<small>CLUB · STAFF PORTAL</small></div><div class="row" style="flex:initial"><button id="refreshBtn" class="btn ghost hidden">Refresh</button><button id="logoutBtn" class="btn ghost hidden">Logout</button></div></div><div class="wrap"><nav class="site-links" aria-label="Brunchy pages"><a href="index.html">Home</a><a href="menu.html">Full Menu</a><a href="menu.html#cart">WhatsApp Order</a><a href="order.html">Online Table Order</a><a href="club.html">Brunchy Club</a><a href="club-staff.html">Staff Portal</a></nav></div></header>
+<header><div class="wrap"><div class="brand">BRUNCHY<small>CLUB · STAFF PORTAL</small></div><div class="row" style="flex:initial"><button id="refreshBtn" class="btn ghost hidden">Refresh</button><button id="logoutBtn" class="btn ghost hidden">Logout</button></div></div><div class="wrap"><nav class="site-links" aria-label="Brunchy pages"><a href="index.html">Home</a><a href="menu.html">Full Menu</a><a href="menu.html#cart">WhatsApp Order</a><a href="order.html">Online Table Order</a><a href="club.html">Brunchy Club</a><a href="club-staff.html?v=20261211-approval">Staff Portal</a></nav></div></header>
 <main class="wrap">
 <section id="loginPanel" class="panel">
 <h1>Staff Login</h1><p class="muted">पहला विकल्प: इसी डिवाइस का 6-digit PIN। पहली बार PIN बनाने या डिवाइस बदलने के लिए Registered Email OTP इस्तेमाल करें।</p>
@@ -35,7 +35,7 @@
 <section class="panel">
 <div class="section-title"><div><h1>Brunchy Club Operations</h1><div id="profileLine" class="muted"></div></div><span class="tag">Secure staff access</span></div>
 <div class="notice">Membership checkout PayU के माध्यम से तैयार है। अभी PayU TEST mode में भुगतान होगा; वास्तविक ग्राहक भुगतान शुरू करने से पहले PayU Live credentials और callback का production test आवश्यक है। केवल Owner/Manager बिक्री जारी कर सकते हैं।</div>
-<div id="topStatus" class="status">डेटा लोड हो रहा है…</div>
+<div id="topStatus" class="status">डेटा लोड हो रहा है…</div><div id="approvalQuickLink" class="notice hidden"><strong>Owner Approval आवश्यक</strong><p class="small">सभी Membership आवेदन यहीं से Approve/Reject करें।</p><button id="openApprovalQueue" class="btn gold">Customer Pass Approval Queue खोलें</button></div>
 </section>
 <section class="panel hidden" id="staffAdminPanel">
 <h2>➕ Add Staff / नया स्टाफ जोड़ें</h2><p class="muted">केवल Owner यहाँ से Manager या Staff का अकाउंट बना सकता है। स्टाफ अपने ईमेल पर OTP लेकर लॉगिन करेगा; Google Login अभी बंद है।</p>
@@ -124,6 +124,7 @@ async function loadData(){
   $("staffAdminPanel").classList.toggle("hidden",window.currentRole!=="owner");
   if(window.currentRole==="owner") await loadStaffList();
   $("customerApprovalPanel").classList.toggle("hidden",window.currentRole!=="owner");
+  $("approvalQuickLink").classList.toggle("hidden",window.currentRole!=="owner");
   if(window.currentRole==="owner") await loadCustomerApplications();
   if(window.currentRole==="staff"){
     $("issuePanel").classList.add("hidden");
@@ -289,6 +290,7 @@ $("uploadPaymentQr").onclick=async()=>{
 async function loadPaymentQr(){try{const d=await invoke("manage-campaigns",{action:"get_payment_qr"});if(d.qrUrl){$("paymentUpiId").value=d.upiId||"";$("paymentDisplayName").value=d.displayName||"Brunchy Restaurant";$("paymentQrPreview").innerHTML="Current UPI QR:<br><img src='"+safe(d.qrUrl)+"' alt='UPI QR' style='max-width:220px;margin-top:10px'>";}}catch(e){msg("paymentQrPreview",e.message,"error");}}
 
 $("refreshApplications").onclick=loadCustomerApplications;
+$("openApprovalQueue").onclick=()=>$("customerApprovalPanel").scrollIntoView({behavior:"smooth",block:"start"});
 $("campaignSelect").addEventListener("change",()=>{const ok=!!$("campaignSelect").value&&["owner","manager"].includes(window.currentRole);$("issueBtn").disabled=!ok;$("issueBtn").setAttribute("aria-disabled",String(!ok));});
 
 $("issueBtn").onclick=async()=>{
