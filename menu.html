@@ -69,8 +69,8 @@ const requestedCategory=location.hash.match(/^#cat(\d+)$/);if(requestedCategory)
 const comboGrid=document.getElementById('comboGrid');combos.forEach(c=>{let d=document.createElement('article');d.className='combo';d.innerHTML='<h3>'+c[0]+'</h3><p>'+c[1]+'</p><b>'+c[2]+'</b><p><button class="add">Add Combo +</button></p>';d.querySelector('button').onclick=()=>{cart.push({name:c[0],variant:'Combo',price:c[3]});renderCart()};comboGrid.append(d)});
 function renderCart(){document.getElementById('cartCount').textContent=cart.length;document.getElementById('cartLines').innerHTML=cart.length?cart.map((x,i)=>'<div class="cartline"><span>'+x.name+' · '+x.variant+'<br>₹'+x.price+'</span><button onclick="removeItem('+i+')">Remove</button></div>').join(''):'अभी Cart खाली है।';document.getElementById('total').textContent='₹'+cart.reduce((s,x)=>s+x.price,0).toFixed(2)}
 function removeItem(i){cart.splice(i,1);renderCart()}
-const WEBSITE_API="https://qdvxjqebpheikvzxtbel.supabase.co/functions/v1/table-qr-orders";
-const WEBSITE_KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9";
+const WEBSITE_API="https://hjkecozaqafvknjaihbu.supabase.co/functions/v1/website-order-intake";
+const WEBSITE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhqa2Vjb3phcWFmdmtuamFpaGJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjAwMjMsImV4cCI6MjExMjAzNjAyM30.TrPD55b8HVbZM4H19UZtsD_5kqUVQ_imOQZ4Crc7OCg";
 document.getElementById('sendOrder').onclick=async()=>{
  if(!cart.length){alert('पहले Cart में डिश जोड़ें।');return}
  const button=document.getElementById('sendOrder');
@@ -88,10 +88,10 @@ document.getElementById('sendOrder').onclick=async()=>{
   })});
   const data=await response.json();
   if(!response.ok||data.error)throw new Error(data.error||'ऑर्डर सबमिट नहीं हुआ।');
-  const orderNo=data.order.token_number||data.order.id.slice(0,8);
+  const orderNo=data.orderCode||String(data.orderId||'').slice(0,8);
   const panel=document.getElementById('reviewPanel');panel.hidden=false;
   panel.querySelector('h3').textContent='✅ आपका ऑर्डर Brunchy तक पहुँच गया!';
-  panel.querySelector('p').textContent='Order #'+orderNo+' · ₹'+Number(data.order.total_amount).toFixed(2)+'. हमारी टीम ऑर्डर की पुष्टि करके तैयार करेगी। कृपया पुष्टि का इंतज़ार करें।';
+  panel.querySelector('p').textContent='Order #'+orderNo+' · ₹'+Number(data.total).toFixed(2)+'. हमारी टीम ऑर्डर की पुष्टि करके तैयार करेगी। कृपया पुष्टि का इंतज़ार करें।';
   const privateLink=document.getElementById('privateFeedback');
   privateLink.href='https://wa.me/917905323625?text='+encodeURIComponent('Brunchy Restaurant - Private feedback regarding website order #'+orderNo+'.');
   cart=[];renderCart();button.disabled=false;button.textContent='ऑर्डर ऐप पर भेजें';
