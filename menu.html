@@ -87,8 +87,8 @@ document.getElementById('sendOrder').onclick=async()=>{
  button.disabled=true;button.textContent='ऑर्डर भेजा जा रहा है…';
  try{
   const response=await fetch(WEBSITE_API,{method:'POST',headers:{'apikey':WEBSITE_KEY,'Content-Type':'application/json'},body:JSON.stringify({
-   action:'submit_website_order',clientOrderId:crypto.randomUUID(),customerName:name,phone,orderType:type,address:addr,
-   items:cart.map(x=>({name:x.name,variant:x.variant,quantity:1}))
+   action:'submit_website_order',clientOrderId:crypto.randomUUID(),customerName:name,customerPhone:phone,orderType:type,notes:addr,
+   items:cart.map(x=>({name:x.name,variant:x.variant,quantity:1,price:Number(x.price)}))
   })});
   const data=await response.json();
   if(!response.ok||data.error)throw new Error(data.error||'ऑर्डर सबमिट नहीं हुआ।');
