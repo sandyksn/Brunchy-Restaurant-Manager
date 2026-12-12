@@ -140,6 +140,24 @@ export default function App(){
   }
   if(imported){await reload();await reloadOperations();Alert.alert('Website orders sent to KOT',imported+' new website/QR order(s) imported into Orders and Kitchen.');}
  }
+ async function syncImportedOrderStatus(localOrderId:number,status:KitchenStatus){
+  const db=await dbPromise;
+  const order=await db.getFirstAsync<any>('SELECT order_source FROM orders WHERE id=?',localOrderId);
+  if(!['website','qr'].includes(String(order?.order_source||'')))return;
+  const mapping=await db.getFirstAsync<any>('SELECT remote_order_id FROM website_order_imports WHERE local_order_id=?',localOrderId);
+  if(!mapping?.remote_order_id)throw new Error('Remote website/QR order mapping is missing.');
+  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData.session)throw new Error('Cloud Owner/Staff Login is required to sync customer order status.');
+  const remoteStatus=status==='served'?'completed':status;
+  if(!['preparing','ready','completed','cancelled'].includes(remoteStatus))return;
+  const {data,error}=await supabase.functions.invoke('table-qr-orders',{
+   body:{action:'staff_update',orderId:String(mapping.remote_order_id),status:remoteStatus},
+   headers:{Authorization:'Bearer '+sessionData.session.access_token}
+  });
+  if(error)throw new Error(error.message||'Remote order status update failed');
+  if(data?.error)throw new Error(String(data.error));
+ }
  async function refreshCloudSyncCounts(){
   try{const db=await dbPromise;const counts=await getCloudSyncCounts(db);setSyncCounts({pending:counts?.pending||0,failed:counts?.failed||0,synced:counts?.synced||0});}catch{}
  }
@@ -252,13 +270,14 @@ async function checkout(){if(!['owner','manager','cashier','waiter'].includes(ro
  async function recordVendorPayment(){if(!['owner','manager'].includes(role))return;const sid=Number(selectedSupplierId),amount=Number(vendorPaymentAmount);if(!Number.isInteger(sid)||sid<=0||!Number.isFinite(amount)||amount<=0){Alert.alert('Payment details required','Select a supplier and enter a positive payment amount.');return;}try{const db=await dbPromise;const balance=await db.getFirstAsync<any>("SELECT COALESCE((SELECT SUM(total_paise) FROM purchase_entries WHERE supplier_id=?),0)-COALESCE((SELECT SUM(amount_paise) FROM vendor_payments WHERE supplier_id=?),0) AS due",sid,sid);const paise=Math.round(amount*100);if(paise>Math.max(0,balance?.due||0)){Alert.alert('Payment exceeds balance','Payment cannot be greater than the supplier outstanding balance.');return;}const stamp=new Date().toISOString();await db.runAsync('INSERT INTO vendor_payments(supplier_id,amount_paise,method,note,created_at,actor_role) VALUES(?,?,?,?,?,?)',sid,paise,vendorPaymentMethod,vendorPaymentNote.trim()||null,stamp,role);await db.runAsync('INSERT INTO audit_log(action,detail,created_at,actor_role) VALUES(?,?,?,?)','vendor_payment_recorded',JSON.stringify({supplierId:sid,amount,method:vendorPaymentMethod,note:vendorPaymentNote.trim()}),stamp,role);setVendorPaymentAmount('');setVendorPaymentNote('');await reloadSupplierBalances();Alert.alert('Payment saved','Supplier payment has been recorded.');}catch(e){Alert.alert('Payment failed',String(e));}}
  async function savePurchase(id:number){if(!['owner','manager'].includes(role))return;const q=Number(stockQty),cost=Number(purchaseCost);if(!Number.isFinite(q)||q<=0||!Number.isFinite(cost)||cost<0){Alert.alert('Purchase details required','Enter valid quantity and unit cost.');return;}try{const db=await dbPromise;const supplier=supplierRows.find(x=>String(x.id)===selectedSupplierId)||null;await recordStockMovement(db,{ingredientId:id,movement:'purchase',quantity:q,unitCostPaise:Math.round(cost*100),note:supplier?'Supplier: '+supplier.name:'Purchase entry'},role);const stamp=new Date().toISOString();await db.runAsync('INSERT INTO purchase_entries(supplier_id,ingredient_id,quantity,unit_cost_paise,total_paise,created_at,actor_role) VALUES(?,?,?,?,?,?,?)',supplier?.id||null,id,q,Math.round(cost*100),Math.round(q*cost*100),stamp,role);await db.runAsync('UPDATE ingredients SET cost_per_unit_paise=? WHERE id=?',Math.round(cost*100),id);setStockQty('');setPurchaseCost('');await reloadOperations();await reloadPurchaseHistory();await reloadSupplierBalances();Alert.alert('Purchase saved','Stock and purchase history updated.');}catch(e){Alert.alert('Purchase failed',String(e));}}
  async function stockMovement(id:number,movement:'purchase'|'waste'){if(!['owner','manager'].includes(role))return;const q=Number(stockQty);if(!Number.isFinite(q)||q<=0){Alert.alert('Quantity required','Enter a positive quantity in the stock quantity field.');return;}try{const db=await dbPromise;await recordStockMovement(db,{ingredientId:id,movement,quantity:q,note:'Manual stock entry'},role);setStockQty('');await reloadOperations();}catch(e){Alert.alert('Stock update failed',String(e));}}
- async function updateTicket(id:number,next:KitchenStatus){if(!['owner','manager','kitchen'].includes(role)){Alert.alert('Permission denied','Kitchen role or management role required.');return;}try{const db=await dbPromise;await changeKitchenStatus(db,id,next,role);await reloadOperations();}catch(e){Alert.alert('Status update failed',String(e));}}
+ async function updateTicket(id:number,next:KitchenStatus){if(!['owner','manager','kitchen'].includes(role)){Alert.alert('Permission denied','Kitchen role or management role required.');return;}try{const db=await dbPromise;const ticket=await db.getFirstAsync<any>('SELECT order_id FROM kitchen_tickets WHERE id=?',id);await changeKitchenStatus(db,id,next,role);await reloadOperations();if(ticket?.order_id&&['preparing','ready','cancelled'].includes(next)){try{await syncImportedOrderStatus(Number(ticket.order_id),next);}catch(e){Alert.alert('Local KOT updated','Cloud customer status sync is pending: '+String(e));}}}catch(e){Alert.alert('Status update failed',String(e));}}
  async function markServedAndInvite(ticket:any){
   if(!['owner','manager','kitchen'].includes(role)){Alert.alert('Permission denied','Kitchen role or management role required.');return;}
   try{
    const db=await dbPromise;
    await changeKitchenStatus(db,ticket.id,'served',role);
    await reloadOperations();
+   try{await syncImportedOrderStatus(Number(ticket.order_id),'served');}catch(e){Alert.alert('Order served locally','Cloud customer status sync is pending: '+String(e));}
    const order=await db.getFirstAsync<any>('SELECT id,total_paise/100 AS total,created_at,customer_name,customer_phone FROM orders WHERE id=?',ticket.order_id);
    if(!order){Alert.alert('Order served','Kitchen status updated. The linked bill could not be found.');return;}
    if(!order.customer_phone){Alert.alert('Order served','Order is marked served. No customer mobile number is saved, so no WhatsApp invite was prepared.');return;}
