@@ -74,6 +74,9 @@ jobs:
 
       - name: Build standalone release APK (bundles JavaScript)
         working-directory: android-app/android
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://hjkecozaqafvknjaihbu.supabase.co
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_pmJ7uHl6BRNqTd52G_Fkng_gnaBbXEo
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon clean assembleRelease
