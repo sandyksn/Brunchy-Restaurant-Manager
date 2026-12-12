@@ -5,6 +5,12 @@ export type ReservationStatus = 'booked' | 'seated' | 'cancelled' | 'completed';
 export type RestaurantTable = { id:number; label:string; capacity:number; status:TableStatus; created_at:string; updated_at:string };
 export type Reservation = { id:number; customer_name:string; customer_phone:string|null; table_id:number|null; party_size:number; reserved_for:string; duration_minutes:number; status:ReservationStatus; notes:string|null; created_at:string };
 
+export function deriveTableStatus(openOrderCount:number,reservations:Pick<Reservation,'status'>[]):TableStatus {
+  if(openOrderCount>0||reservations.some(r=>r.status==='seated')) return 'occupied';
+  if(reservations.some(r=>r.status==='booked')) return 'reserved';
+  return 'available';
+}
+
 export function reservationOverlaps(aStart:string,aDuration:number,bStart:string,bDuration:number) {
   const a=Date.parse(aStart), b=Date.parse(bStart);
   if(!Number.isFinite(a)||!Number.isFinite(b)||aDuration<=0||bDuration<=0) throw new Error('Invalid reservation time or duration.');
