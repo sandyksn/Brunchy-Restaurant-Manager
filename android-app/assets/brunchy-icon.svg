@@ -1,9 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-<rect width="1024" height="1024" rx="220" fill="#5A101B"/>
-<circle cx="512" cy="512" r="440" fill="none" stroke="#F6A23A" stroke-width="28"/>
-<circle cx="512" cy="512" r="405" fill="none" stroke="#FFF8F1" stroke-opacity=".25" stroke-width="7"/>
-<path d="M285 345c-10-91 69-151 145-118 31-96 154-106 207-27 87-40 190 20 183 125v75H285z" fill="#FFF8F1" stroke="#F6A23A" stroke-width="20" stroke-linejoin="round"/>
-<text x="512" y="575" text-anchor="middle" font-family="Georgia,serif" font-size="190" font-weight="bold" fill="#FFF8F1">Brunchy</text>
-<path d="M300 630H724" stroke="#F6A23A" stroke-width="12" stroke-linecap="round"/>
-<text x="512" y="725" text-anchor="middle" font-family="Arial,sans-serif" font-size="82" font-weight="700" letter-spacing="24" fill="#F6A23A">RESTAURANT</text>
+<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF0A8"/><stop offset=".38" stop-color="#F6B83F"/><stop offset=".72" stop-color="#C98519"/><stop offset="1" stop-color="#FFE58B"/></linearGradient><linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#F5E8D3"/></linearGradient></defs>
+<rect width="1024" height="1024" rx="210" fill="#4A0717"/>
+<path d="M130 512C170 270 330 120 512 105c190-15 350 130 390 360 34 205-85 390-390 455C210 855 96 710 130 512Z" fill="none" stroke="url(#gold)" stroke-width="22"/>
+<path d="M320 335c-15-65 35-113 94-95 23-76 116-87 160-24 63-34 144 10 143 87v58H320Z" fill="url(#cream)" stroke="url(#gold)" stroke-width="18" stroke-linejoin="round"/>
+<path d="M330 355h348" stroke="#F6B83F" stroke-width="12" stroke-linecap="round"/>
+<path d="M190 390l120-85m-78 130 93-90m-47 133 67-84" fill="none" stroke="url(#gold)" stroke-width="18" stroke-linecap="round"/>
+<path d="M735 330c45-50 93-69 140-67-8 60-41 106-99 134-19-18-32-39-41-67Z" fill="#68B84A" stroke="#D6E98A" stroke-width="8"/>
+<path d="M740 385c-35-48-75-68-120-67 9 51 40 89 91 113" fill="#398F43" stroke="#D6E98A" stroke-width="7"/>
+<text x="512" y="610" text-anchor="middle" font-family="Georgia,serif" font-size="188" font-style="italic" font-weight="bold" fill="url(#cream)" stroke="#D18C28" stroke-width="3">Brunchy</text>
+<path d="M235 655Q512 590 789 655L760 765Q512 704 264 765Z" fill="url(#gold)" stroke="#FCE7A1" stroke-width="10"/>
+<text x="512" y="715" text-anchor="middle" font-family="Arial,sans-serif" font-size="72" font-weight="900" letter-spacing="15" fill="#4A0717">RESTAURANT</text>
+<path d="M390 855h244M420 838c3-58 40-95 92-95s89 37 92 95" fill="none" stroke="url(#gold)" stroke-width="18" stroke-linecap="round"/>
+<path d="M488 730c-25-32 17-46 0-78m45 78c-25-32 17-46 0-78m45 78c-25-32 17-46 0-78" fill="none" stroke="url(#gold)" stroke-width="11" stroke-linecap="round"/>
 </svg>
