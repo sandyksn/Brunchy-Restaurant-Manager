@@ -48,6 +48,19 @@ export async function initializeCampaignTables(db: SQLiteDatabase) {
   `);
 }
 
+export async function seedWebsiteTeaPasses(db: SQLiteDatabase) {
+  const plans = [
+    { name: 'Chai Lover Pass', pricePaise: 99900, intervalHours: 3, dailyLimit: 4, totalLimit: 120, durationDays: 30, eligibleCategory: 'Kulhad Tea' },
+    { name: 'Chai Lover Challenge – 7 Day Trial', pricePaise: 9900, intervalHours: 24, dailyLimit: 1, totalLimit: 7, durationDays: 7, eligibleCategory: 'Kulhad Tea' },
+  ];
+  for (const plan of plans) {
+    const existing = await db.getFirstAsync<{id:number}>(
+      'SELECT id FROM local_campaigns WHERE lower(name)=lower(?) LIMIT 1', plan.name
+    );
+    if (!existing) await createLocalCampaign(db, plan);
+  }
+}
+
 export async function createLocalCampaign(db: SQLiteDatabase, input: CampaignInput) {
   const name = input.name.trim();
   if (!name || !Number.isInteger(input.pricePaise) || input.pricePaise < 0 ||
