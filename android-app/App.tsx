@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import { supabase, isSupabaseConfigured } from './supabase';
 import { syncMenuMasterToLocal } from './menuMasterData';
-import {Alert,Linking,Modal,SafeAreaView,ScrollView,StatusBar,StyleSheet,Text,TextInput,TouchableOpacity,View,Image,Share} from 'react-native';
+import {Alert,Linking,Modal,SafeAreaView,ScrollView,StatusBar,StyleSheet,Text,TextInput,TouchableOpacity,View,Image} from 'react-native';
 import Svg,{Circle,Path,Text as SvgText} from 'react-native-svg';
 import {CameraView,useCameraPermissions} from 'expo-camera';
 import QRCode from 'react-native-qrcode-svg';
