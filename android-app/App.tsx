@@ -55,8 +55,8 @@ export default function App(){
     Alert.alert('Cloud Owner Login जरूरी है','Secure QR बनाने के लिए verified Cloud Owner session चाहिए। Offline PIN केवल app खोलता है। Approvals tab में Owner email और password से Cloud Owner Login करें, फिर QR Ordering में वापस आएँ।');
     return;
    }
-   const {data,error}=await supabase.functions.invoke('table-qr-orders',{
-    body:{action:'create_table_qr',tableNumber:tableLabel},
+   const {data,error}=await supabase.functions.invoke('website-order-intake',{
+    body:{action:'issue_table_qr',tableLabel},
     headers:{Authorization:'Bearer '+sessionData.session.access_token}
    });
    if(error)throw new Error(error.message||'QR service request failed');
@@ -92,8 +92,8 @@ export default function App(){
     Alert.alert('Cloud Owner Login जरूरी है','QR revoke करने के लिए verified Cloud Owner session चाहिए। Approvals tab में Cloud Owner Login करें।');
     return;
    }
-   const {data,error}=await supabase.functions.invoke('table-qr-orders',{
-    body:{action:'revoke_table_qr',tableNumber:tableLabel},
+   const {data,error}=await supabase.functions.invoke('website-order-intake',{
+    body:{action:'revoke_table_qr',tableLabel},
     headers:{Authorization:'Bearer '+sessionData.session.access_token}
    });
    if(error)throw new Error(error.message||'QR revoke request failed');
