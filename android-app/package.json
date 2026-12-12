@@ -33,9 +33,10 @@
     "typecheck": "tsc --noEmit",
     "test:pos": "node --experimental-strip-types --test tests/posMath.test.mjs",
     "test:printer": "node --experimental-strip-types --test tests/printer.test.mjs",
-    "test": "npm run test:pos && npm run test:printer && npm run test:tables && npm run test:campaigns",
+    "test": "npm run test:pos && npm run test:printer && npm run test:tables && npm run test:campaigns && npm run test:clubcatalog",
     "test:tables": "node --experimental-strip-types --test tests/tables.test.mjs",
-    "test:campaigns": "node --experimental-strip-types --test tests/campaignRules.test.mjs"
+    "test:campaigns": "node --experimental-strip-types --test tests/campaignRules.test.mjs",
+    "test:clubcatalog": "node --experimental-strip-types --test tests/clubCatalog.test.mjs"
   },
   "private": true
 }
