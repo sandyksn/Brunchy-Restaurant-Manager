@@ -73,9 +73,8 @@ const comboGrid=document.getElementById('comboGrid');combos.forEach(c=>{let d=do
 function renderCart(){const total=cart.reduce((s,x)=>s+x.price,0);document.getElementById('cartCount').textContent=cart.length;document.getElementById('cartLines').innerHTML=cart.length?cart.map((x,i)=>'<div class="cartline"><span>'+x.name+' · '+x.variant+'<br>₹'+x.price+'</span><button onclick="removeItem('+i+')">Remove</button></div>').join(''):'अभी Cart खाली है।';document.getElementById('total').textContent='₹'+total.toFixed(2);document.getElementById('mobileCartCount').textContent=cart.length;document.getElementById('mobileCartTotal').textContent='₹'+total.toFixed(2);document.getElementById('mobileCartBar').hidden=!cart.length}
 function removeItem(i){cart.splice(i,1);renderCart()}
 document.getElementById('mobileViewOrder').onclick=()=>document.getElementById('cart').scrollIntoView({behavior:'smooth',block:'start'});
-const WEBSITE_API="https://hjkecozaqafvknjaihbu.supabase.co/functions/v1/website-order-intake";
-const WEBSITE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhqa2Vjb3phcWFmdmtuamFpaGJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjAwMjMsImV4cCI6MjExMjAzNjAyM30.TrPD55b8HVbZM4H19UZtsD_5kqUVQ_imOQZ4Crc7OCg";
-document.getElementById('sendOrder').onclick=async()=>{
+const WEBSITE_API="https://qdvxjqebpheikvzxtbel.supabase.co/functions/v1/table-qr-orders";
+constconst WEBSITE_KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9";ment.getElementById('sendOrder').onclick=async()=>{
  if(!cart.length){alert('पहले Cart में डिश जोड़ें।');return}
  const button=document.getElementById('sendOrder');
  const name=document.getElementById('custName').value.trim();
@@ -83,19 +82,19 @@ document.getElementById('sendOrder').onclick=async()=>{
  const type=document.getElementById('orderType').value;
  const addr=document.getElementById('table').value.trim();
  if(!name||!/^[6-9]\d{9}$/.test(phone)){alert('कृपया नाम और सही 10 अंकों का भारतीय मोबाइल नंबर भरें।');return}
- if((type==='Home Delivery'&&addr.length<8)||(type==='Dine-In'&&!addr&&!qrTokenFromUrl)){alert(type==='Home Delivery'?'कृपया पूरा डिलीवरी पता भरें।':'कृपया टेबल नंबर भरें।');return}
+ if((type==='Home Delivery'&&addr.length<8)||(type==='Dine-In'&&!addr)){alert(type==='Home Delivery'?'कृपया पूरा डिलीवरी पता भरें।':'कृपया टेबल नंबर भरें।');return}
  button.disabled=true;button.textContent='ऑर्डर भेजा जा रहा है…';
  try{
   const response=await fetch(WEBSITE_API,{method:'POST',headers:{'apikey':WEBSITE_KEY,'Content-Type':'application/json'},body:JSON.stringify({
-   action:'submit_website_order',clientOrderId:crypto.randomUUID(),customerName:name,customerPhone:phone,orderType:type,notes:addr,qrToken:qrTokenFromUrl||undefined,
+   action:'submit_website_order',clientOrderId:crypto.randomUUID(),customerName:name,phone:phone,orderType:type,address:addr,notes:'',
    items:cart.map(x=>({name:x.name,variant:x.variant,quantity:1,price:Number(x.price)}))
   })});
   const data=await response.json();
   if(!response.ok||data.error)throw new Error(data.error||'ऑर्डर सबमिट नहीं हुआ।');
-  const orderNo=data.orderCode||String(data.orderId||'').slice(0,8);
+  const orderNo=data.order?.token_number||String(data.order?.id||'').slice(0,8);
   const panel=document.getElementById('reviewPanel');panel.hidden=false;
   panel.querySelector('h3').textContent='✅ आपका ऑर्डर Brunchy तक पहुँच गया!';
-  panel.querySelector('p').textContent='Order #'+orderNo+' · ₹'+Number(data.total).toFixed(2)+'. हमारी टीम ऑर्डर की पुष्टि करके तैयार करेगी। कृपया पुष्टि का इंतज़ार करें।';
+  panel.querySelector('p').textContent='Order #'+orderNo+' · ₹'+Number(data.order?.total_amount||0).toFixed(2)+'. हमारी टीम ऑर्डर की पुष्टि करके तैयार करेगी। कृपया पुष्टि का इंतज़ार करें।';
   const privateLink=document.getElementById('privateFeedback');
   privateLink.href='https://wa.me/917905323625?text='+encodeURIComponent('Brunchy Restaurant - Private feedback regarding website order #'+orderNo+'.');
   cart=[];renderCart();button.disabled=false;button.textContent='ऑर्डर ऐप पर भेजें';
