@@ -102,8 +102,18 @@ export async function redeemLocalSubscription(db: SQLiteDatabase, token: string,
     if (!sub) throw new Error('QR invalid, inactive, or not found.');
     if (nowIso < sub.starts_at || nowIso > sub.expires_at) throw new Error('Subscription is outside its validity period.');
     if (sub.remaining <= 0) throw new Error('Subscription entitlement exhausted.');
-    if (sub.eligible_category && sub.eligible_category.toLowerCase() !== category.toLowerCase()) {
-      throw new Error('This menu category is not eligible for the campaign.');
+    const menuItem = await db.getFirstAsync<{name:string;category:string;available:number}>(
+      'SELECT name,category,available FROM menu_items WHERE lower(name)=lower(?)', item,
+    );
+    if (!menuItem || !menuItem.available) throw new Error('Select an available item from the current Brunchy menu.');
+    if (category.trim().toLowerCase() !== menuItem.category.toLowerCase()) {
+      throw new Error('Selected category does not match the actual menu item category.');
+    }
+    if (sub.eligible_category) {
+      const eligible = sub.eligible_category.trim().toLowerCase();
+      if (eligible !== menuItem.category.toLowerCase() && eligible !== menuItem.name.toLowerCase()) {
+        throw new Error('This menu item is not eligible for the campaign.');
+      }
     }
     const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
     const dayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1).toISOString();
