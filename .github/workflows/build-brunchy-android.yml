@@ -68,8 +68,8 @@ jobs:
       - name: Generate native Android project
         working-directory: android-app
         env:
-          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
-          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          EXPO_PUBLIC_SUPABASE_URL: https://hjkecozaqafvknjaihbu.supabase.co
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_pmJ7uHl6BRNqTd52G_Fkng_gnaBbXEo
         run: npx expo prebuild --platform android --non-interactive
 
       - name: Build standalone release APK (bundles JavaScript)
