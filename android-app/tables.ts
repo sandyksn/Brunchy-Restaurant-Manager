@@ -61,6 +61,7 @@ export async function createReservation(db:SQLiteDatabase,input:{customerName:st
   if(input.tableId){
     const table=await db.getFirstAsync<RestaurantTable>('SELECT * FROM restaurant_tables WHERE id=?',input.tableId);
     if(!table) throw new Error('Selected table does not exist.');
+    if(table.status==='cleaning') throw new Error('Selected table is being cleaned and cannot be reserved.');
     if(input.partySize>table.capacity) throw new Error('Party size exceeds the selected table capacity.');
     const existing=await db.getAllAsync<Reservation>('SELECT * FROM reservations WHERE table_id=? AND status IN (\'booked\',\'seated\')',input.tableId);
     if(existing.some(r=>reservationOverlaps(r.reserved_for,r.duration_minutes,input.reservedFor,duration))) throw new Error('This table already has an overlapping reservation.');
