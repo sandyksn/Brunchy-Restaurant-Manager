@@ -35,12 +35,24 @@ jobs:
           import vm from 'node:vm';
           const files = ['menu-master-data.js', 'menu.html', 'order.html'];
           for (const file of files) {
-            const htmlOrJs = readFileSync(file, 'utf8');
-            const scripts = file.endsWith('.js')
-              ? [htmlOrJs]
-              : [...htmlOrJs.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
-                  .map(match => match[1]).filter(code => code.trim());
-            if (!scripts.length) throw new Error('No inline JavaScript found in ' + file);
+            const source = readFileSync(file, 'utf8');
+            const scripts = [];
+            if (file.endsWith('.js')) {
+              scripts.push(source);
+            } else {
+              let cursor = 0;
+              while (true) {
+                const open = source.indexOf('<script', cursor);
+                if (open < 0) break;
+                const bodyStart = source.indexOf('>', open) + 1;
+                const close = source.indexOf('</script>', bodyStart);
+                if (bodyStart === 0 || close < 0) throw new Error('Malformed script tag in ' + file);
+                const code = source.slice(bodyStart, close);
+                if (code.trim()) scripts.push(code);
+                cursor = close + 9;
+              }
+            }
+            if (!scripts.length) throw new Error('No JavaScript found in ' + file);
             scripts.forEach((code, index) => new vm.Script(code, { filename: file + '#script-' + index }));
             console.log('JavaScript syntax OK:', file, '(' + scripts.length + ' script(s))');
           }
