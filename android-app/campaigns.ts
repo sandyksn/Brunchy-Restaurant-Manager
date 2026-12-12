@@ -1,3 +1,4 @@
+import { isCampaignItemEligible } from './campaignRules';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import * as Crypto from 'expo-crypto';
 
@@ -109,11 +110,8 @@ export async function redeemLocalSubscription(db: SQLiteDatabase, token: string,
     if (category.trim().toLowerCase() !== menuItem.category.toLowerCase()) {
       throw new Error('Selected category does not match the actual menu item category.');
     }
-    if (sub.eligible_category) {
-      const eligible = sub.eligible_category.trim().toLowerCase();
-      if (eligible !== menuItem.category.toLowerCase() && eligible !== menuItem.name.toLowerCase()) {
-        throw new Error('This menu item is not eligible for the campaign.');
-      }
+    if (!isCampaignItemEligible(sub.eligible_category,menuItem.name,menuItem.category)) {
+      throw new Error('This menu item is not eligible for the campaign.');
     }
     const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
     const dayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1).toISOString();
