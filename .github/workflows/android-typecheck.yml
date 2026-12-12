@@ -30,6 +30,9 @@ jobs:
       - name: Reservation overlap tests
         working-directory: android-app
         run: npm run test:tables
+      - name: Campaign eligibility tests
+        working-directory: android-app
+        run: npm run test:campaigns
       - name: TypeScript check
         working-directory: android-app
         run: npm run typecheck
