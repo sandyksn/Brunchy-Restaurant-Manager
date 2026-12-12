@@ -22,8 +22,8 @@ const menuData=window.BRUNCHY_MENU_MASTER.categories;
 const combos=window.BRUNCHY_MENU_MASTER.combos;
 let cart=[];
 const menu=document.getElementById('menu'),filters=document.getElementById('filters');
-const tableFromQr=new URLSearchParams(location.search).get('table');
-if(tableFromQr){document.getElementById('table').value=tableFromQr;document.getElementById('orderType').value='Dine-In';document.getElementById('orderType').disabled=true;document.querySelector('.hero p').textContent='Table '+tableFromQr+' · Scan, choose your dishes and send your order.';}
+const qrParams=new URLSearchParams(location.search);const tableFromQr=qrParams.get('table');const qrTokenFromUrl=qrParams.get('qr');
+if(tableFromQr||qrTokenFromUrl){if(tableFromQr)document.getElementById('table').value=tableFromQr;else document.getElementById('table').value='QR verified table';document.getElementById('orderType').value='Dine-In';document.getElementById('orderType').disabled=true;document.getElementById('table').disabled=!!qrTokenFromUrl;document.querySelector('.hero p').textContent=tableFromQr?'Table '+tableFromQr+' · Scan, choose your dishes and send your order.':'Secure Brunchy table QR · Choose your dishes and send your order.';}
 const dishPhotoIds={
 "kulhad tea":"photo-1571934811356-5cc061b6821f","lemon tea":"photo-1556679343-c7306c1976bc","café special tea":"photo-1576092768241-dec231879fc3","coffee":"photo-1495474472287-4d71bcdd2085","black coffee":"photo-1507914372368-b2b085b925a1","cold coffee":"photo-1461023058943-07fcbe16d735","cold drink":"photo-1543255006-d6395b6f1171","lassi":"photo-1553909489-cd47e0ef937f","banana shake":"photo-1572490122747-3968b75cc699","lemon chia drink":"photo-1513558161293-cdaf765edfd47","mojito":"photo-1513558161293-cdaf765edfd47","burger":"photo-1568901346375-23c9450c58cd","momos":"photo-1563245372-f21724e3856d","pizza":"photo-1513104890138-7c749659a591","noodles":"photo-1569718212165-3a8278d5f624","maggi":"photo-1569718212165-3a8278d5f624","rice":"photo-1512058564366-18510be2db19","pasta":"photo-1473093295043-cdd812d0e601","spring roll":"photo-1544025162-d76694265947","veg roll":"photo-1544025162-d76694265947","french fries":"photo-1573080496219-bb080dd4f877","chilli paneer":"photo-1567188040759-fb8a883dc6d8","manchurian":"photo-1547592180-85f173990554","soup":"photo-1547592180-85f173990554","egg":"photo-1525351484163-7529414344d8"
 };
@@ -83,11 +83,11 @@ document.getElementById('sendOrder').onclick=async()=>{
  const type=document.getElementById('orderType').value;
  const addr=document.getElementById('table').value.trim();
  if(!name||!/^[6-9]\d{9}$/.test(phone)){alert('कृपया नाम और सही 10 अंकों का भारतीय मोबाइल नंबर भरें।');return}
- if((type==='Home Delivery'&&addr.length<8)||(type==='Dine-In'&&!addr)){alert(type==='Home Delivery'?'कृपया पूरा डिलीवरी पता भरें।':'कृपया टेबल नंबर भरें।');return}
+ if((type==='Home Delivery'&&addr.length<8)||(type==='Dine-In'&&!addr&&!qrTokenFromUrl)){alert(type==='Home Delivery'?'कृपया पूरा डिलीवरी पता भरें।':'कृपया टेबल नंबर भरें।');return}
  button.disabled=true;button.textContent='ऑर्डर भेजा जा रहा है…';
  try{
   const response=await fetch(WEBSITE_API,{method:'POST',headers:{'apikey':WEBSITE_KEY,'Content-Type':'application/json'},body:JSON.stringify({
-   action:'submit_website_order',clientOrderId:crypto.randomUUID(),customerName:name,customerPhone:phone,orderType:type,notes:addr,
+   action:'submit_website_order',clientOrderId:crypto.randomUUID(),customerName:name,customerPhone:phone,orderType:type,notes:addr,qrToken:qrTokenFromUrl||undefined,
    items:cart.map(x=>({name:x.name,variant:x.variant,quantity:1,price:Number(x.price)}))
   })});
   const data=await response.json();
