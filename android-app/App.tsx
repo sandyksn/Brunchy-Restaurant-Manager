@@ -27,7 +27,7 @@ const dbPromise=SQLite.openDatabaseAsync('brunchy.db');
 const C={navy:'#5A101B',gold:'#F36B08',cream:'#FFF8F1',white:'#FFFFFF',ink:'#271419',muted:'#806D68',line:'#EBDDD5'};
 const money=(n:number)=>'₹'+(n/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 // Stable, dish-specific food-photo lookup. Each menu item gets its own query and cache key.
-const dishPhoto=(d:Dish)=>`https://loremflickr.com/640/480/${encodeURIComponent(d.name+' food dish') }?lock=${d.id}`;
+const dishPhoto=(d:Dish)=>`https://loremflickr.com/800/600/${encodeURIComponent(d.name+' Indian restaurant food photography plated dish') }?lock=${d.id}`;
 export default function App(){
  const DEFAULT_REVIEW_URL='https://search.google.com/local/writereview?placeid=ChIJDU9HEBeNkzkRnaaKfc48gz4';
  const [googleReviewUrl,setGoogleReviewUrl]=useState(DEFAULT_REVIEW_URL);
