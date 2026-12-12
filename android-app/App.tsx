@@ -55,8 +55,8 @@ export default function App(){
     Alert.alert('Cloud Owner Login जरूरी है','Secure QR बनाने के लिए verified Cloud Owner session चाहिए। Offline PIN केवल app खोलता है। Approvals tab में Owner email और password से Cloud Owner Login करें, फिर QR Ordering में वापस आएँ।');
     return;
    }
-   const {data,error}=await supabase.functions.invoke('website-order-intake',{
-    body:{action:'issue_table_qr',tableLabel},
+   const {data,error}=await supabase.functions.invoke('table-qr-orders',{
+    body:{action:'create_table_qr',tableNumber:tableLabel},
     headers:{Authorization:'Bearer '+sessionData.session.access_token}
    });
    if(error)throw new Error(error.message||'QR service request failed');
@@ -92,8 +92,8 @@ export default function App(){
     Alert.alert('Cloud Owner Login जरूरी है','QR revoke करने के लिए verified Cloud Owner session चाहिए। Approvals tab में Cloud Owner Login करें।');
     return;
    }
-   const {data,error}=await supabase.functions.invoke('website-order-intake',{
-    body:{action:'revoke_table_qr',tableLabel},
+   const {data,error}=await supabase.functions.invoke('table-qr-orders',{
+    body:{action:'revoke_table_qr',tableNumber:tableLabel},
     headers:{Authorization:'Bearer '+sessionData.session.access_token}
    });
    if(error)throw new Error(error.message||'QR revoke request failed');
@@ -108,41 +108,37 @@ export default function App(){
   if(sessionError)throw sessionError;
   if(!sessionData.session)throw new Error('Cloud Owner/Staff Login जरूरी है। Website orders sync करने के लिए verified cloud session चाहिए।');
   const headers={Authorization:'Bearer '+sessionData.session.access_token};
-  const {data,error}=await supabase.functions.invoke('website-order-intake',{body:{action:'list_pending_orders'},headers});
+  const {data,error}=await supabase.functions.invoke('table-qr-orders',{body:{action:'staff_list'},headers});
   if(error)throw new Error('Website order queue: '+error.message);
   if(data?.error)throw new Error(String(data.error));
-  const incoming=Array.isArray(data?.orders)?data.orders:[];
+  const incoming=Array.isArray(data?.orders)?data.orders.filter((o:any)=>['qr_table','website'].includes(String(o.order_source||''))&&!['completed','cancelled'].includes(String(o.status||'').toLowerCase())):[];
   if(!incoming.length)return;
   const db=await dbPromise;
   await db.execAsync('CREATE TABLE IF NOT EXISTS website_order_imports(remote_order_id TEXT PRIMARY KEY,local_order_id INTEGER NOT NULL,imported_at TEXT NOT NULL);');
   let imported=0;
   for(const remote of incoming){
-   const remoteItems=Array.isArray(remote?.order_items)?remote.order_items:(Array.isArray(remote?.items)?remote.items:[]);
+   const remoteItems=Array.isArray(remote?.items)?remote.items:[];
    if(!remote?.id||!remoteItems.length)continue;
    let link=await db.getFirstAsync<any>('SELECT local_order_id FROM website_order_imports WHERE remote_order_id=?',String(remote.id));
    let localId=link?.local_order_id as number|undefined;
-   let newlyImported=false;
+   let createdTicket=false;
    if(!localId){
     const type=remote.order_type==='dine_in'?'dine_in':remote.order_type==='delivery'?'delivery':remote.order_type==='pickup'?'pickup':'takeaway';
-    const table=type==='dine_in'?String(remote.table_number||remote.notes||'').trim()||null:null;
-    const items=remoteItems.map((x:any)=>({name:String(x.item_name||x.name||'Item'),variant:String(x.variant||''),qty:Number(x.quantity||1),unitPrice:Number(x.unit_price??x.price??0)}));
-    const inserted=await db.runAsync('INSERT INTO orders(total_paise,created_at,status,items_json,fulfillment_type,table_number,notes,customer_name,customer_phone,order_source) VALUES(?,?,?,?,?,?,?,?,?,?)',Math.round(Number(remote.total_amount||0)*100),remote.created_at||new Date().toISOString(),'open',JSON.stringify(items),type,table,remote.notes||null,remote.customer_name||null,remote.phone||null,type==='dine_in'?'qr':'website');
+    const table=type==='dine_in'?String(remote.table_number||'').trim()||null:null;
+    const items=remoteItems.map((x:any)=>({name:String(x.item_name||'Item'),variant:String(x.variant||''),qty:Number(x.quantity||1),unitPrice:Number(x.unit_price||0)}));
+    const inserted=await db.runAsync('INSERT INTO orders(total_paise,created_at,status,items_json,fulfillment_type,table_number,notes,customer_name,customer_phone,order_source) VALUES(?,?,?,?,?,?,?,?,?,?)',Math.round(Number(remote.total_amount||0)*100),remote.created_at||new Date().toISOString(),'open',JSON.stringify(items),type,table,remote.notes||null,remote.customer_name||null,remote.phone||null,remote.order_source==='qr_table'?'qr':'website');
     localId=inserted.lastInsertRowId;
     await db.runAsync('INSERT INTO website_order_imports(remote_order_id,local_order_id,imported_at) VALUES(?,?,?)',String(remote.id),localId,new Date().toISOString());
-    newlyImported=true;
    }
    const existingTicket=await db.getFirstAsync<any>('SELECT id FROM kitchen_tickets WHERE order_id=? LIMIT 1',localId);
    if(!existingTicket){
-    const lines=remoteItems.map((x:any)=>({name:String(x.item_name||x.name||'Item')+(x.variant?' · '+String(x.variant):''),quantity:Number(x.quantity||1)}));
+    const lines=remoteItems.map((x:any)=>({name:String(x.item_name||'Item')+(x.variant?' · '+String(x.variant):''),quantity:Number(x.quantity||1)}));
     await createKitchenTicket(db,localId,lines,remote.notes||undefined);
-    newlyImported=true;
+    createdTicket=true;
    }
-   const {data:ackData,error:ackError}=await supabase.functions.invoke('website-order-intake',{body:{action:'ack_order',orderId:String(remote.id)},headers});
-   if(ackError)throw new Error('Order '+String(remote.id)+' imported locally, but cloud acknowledgement failed: '+ackError.message);
-   if(ackData?.error||ackData?.acknowledged!==true)throw new Error('Order '+String(remote.id)+' KOT बनाया गया, लेकिन server confirmation नहीं मिली।');
-   if(newlyImported)imported++;
+   if(createdTicket||!link)imported++;
   }
-  if(imported){await reload();await reloadOperations();Alert.alert('Website orders sent to KOT',imported+' new website order(s) imported into Orders and Kitchen.');}
+  if(imported){await reload();await reloadOperations();Alert.alert('Website orders sent to KOT',imported+' new website/QR order(s) imported into Orders and Kitchen.');}
  }
  async function refreshCloudSyncCounts(){
   try{const db=await dbPromise;const counts=await getCloudSyncCounts(db);setSyncCounts({pending:counts?.pending||0,failed:counts?.failed||0,synced:counts?.synced||0});}catch{}
