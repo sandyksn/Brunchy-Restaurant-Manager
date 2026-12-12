@@ -33,6 +33,9 @@ jobs:
       - name: Campaign eligibility tests
         working-directory: android-app
         run: npm run test:campaigns
+      - name: Brunchy Club catalogue tests
+        working-directory: android-app
+        run: npm run test:clubcatalog
       - name: TypeScript check
         working-directory: android-app
         run: npm run typecheck
