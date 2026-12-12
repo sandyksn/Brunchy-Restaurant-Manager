@@ -74,7 +74,8 @@ function renderCart(){const total=cart.reduce((s,x)=>s+x.price,0);document.getEl
 function removeItem(i){cart.splice(i,1);renderCart()}
 document.getElementById('mobileViewOrder').onclick=()=>document.getElementById('cart').scrollIntoView({behavior:'smooth',block:'start'});
 const WEBSITE_API="https://qdvxjqebpheikvzxtbel.supabase.co/functions/v1/table-qr-orders";
-constconst WEBSITE_KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9";ment.getElementById('sendOrder').onclick=async()=>{
+const WEBSITE_KEY="sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9";
+document.getElementById('sendOrder').onclick=async()=>{
  if(!cart.length){alert('पहले Cart में डिश जोड़ें।');return}
  const button=document.getElementById('sendOrder');
  const name=document.getElementById('custName').value.trim();
