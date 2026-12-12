@@ -68,15 +68,15 @@ jobs:
       - name: Generate native Android project
         working-directory: android-app
         env:
-          EXPO_PUBLIC_SUPABASE_URL: https://hjkecozaqafvknjaihbu.supabase.co
-          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_pmJ7uHl6BRNqTd52G_Fkng_gnaBbXEo
+          EXPO_PUBLIC_SUPABASE_URL: https://qdvxjqebpheikvzxtbel.supabase.co
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9
         run: npx expo prebuild --platform android --non-interactive
 
       - name: Build standalone release APK (bundles JavaScript)
         working-directory: android-app/android
         env:
-          EXPO_PUBLIC_SUPABASE_URL: https://hjkecozaqafvknjaihbu.supabase.co
-          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_pmJ7uHl6BRNqTd52G_Fkng_gnaBbXEo
+          EXPO_PUBLIC_SUPABASE_URL: https://qdvxjqebpheikvzxtbel.supabase.co
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon clean assembleRelease
