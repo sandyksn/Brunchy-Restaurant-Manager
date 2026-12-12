@@ -47,17 +47,39 @@ export default function App(){
  async function reloadOperations(){const db=await dbPromise;setPrinterProfiles(await listPrinterProfiles(db));setPrintJobs(await listPrintJobs(db,50));setRestaurantTables(await listRestaurantTables(db));setReservations(await listReservations(db));setTickets(await db.getAllAsync<any>(`SELECT t.id,t.order_id,t.status,t.notes,t.created_at, (SELECT GROUP_CONCAT(item_name || ' × ' || quantity || CASE WHEN notes IS NOT NULL AND notes<>'' THEN ' [' || notes || ']' ELSE '' END, ' · ') FROM kitchen_ticket_lines l WHERE l.ticket_id=t.id) AS lines FROM kitchen_tickets t ORDER BY t.id DESC LIMIT 100`));setIngredients(await db.getAllAsync<any>('SELECT id,name,unit,current_qty,low_stock_qty,cost_per_unit_paise FROM ingredients WHERE active=1 ORDER BY name'));setLowStock(await getLowStockIngredients(db));setRecipeLinesState(await getRecipeLines(db));}
  async function issueTableQr(tableLabel:string){
   try{
-   const {data,error}=await supabase.functions.invoke('website-order-intake',{body:{action:'issue_table_qr',tableLabel}});
-   if(error)throw error;
-   if(!data?.token)throw new Error(data?.error||'Secure QR could not be issued');
+   const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!sessionData.session){
+    setTab('Approvals');
+    Alert.alert('Cloud Owner Login जरूरी है','Secure QR बनाने के लिए verified Cloud Owner session चाहिए। Offline PIN केवल app खोलता है। Approvals tab में Owner email और password से Cloud Owner Login करें, फिर QR Ordering में वापस आएँ।');
+    return;
+   }
+   const {data,error}=await supabase.functions.invoke('website-order-intake',{
+    body:{action:'issue_table_qr',tableLabel},
+    headers:{Authorization:'Bearer '+sessionData.session.access_token}
+   });
+   if(error)throw new Error(error.message||'QR service request failed');
+   if(data?.error)throw new Error(String(data.error));
+   if(!data?.token)throw new Error('Secure QR token response is missing');
    setTableQrTokens(old=>({...old,[tableLabel]:String(data.token)}));
    Alert.alert('Secure QR ready',tableLabel+' का पुराना QR अब काम नहीं करेगा। नया QR share या print करें।');
   }catch(e:any){Alert.alert('QR generation failed',String(e?.message||e));}
  }
  async function revokeTableQr(tableLabel:string){
   try{
-   const {data,error}=await supabase.functions.invoke('website-order-intake',{body:{action:'revoke_table_qr',tableLabel}});
-   if(error)throw error;
+   const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!sessionData.session){
+    setTab('Approvals');
+    Alert.alert('Cloud Owner Login जरूरी है','QR revoke करने के लिए verified Cloud Owner session चाहिए। Approvals tab में Cloud Owner Login करें।');
+    return;
+   }
+   const {data,error}=await supabase.functions.invoke('website-order-intake',{
+    body:{action:'revoke_table_qr',tableLabel},
+    headers:{Authorization:'Bearer '+sessionData.session.access_token}
+   });
+   if(error)throw new Error(error.message||'QR revoke request failed');
+   if(data?.error)throw new Error(String(data.error));
    setTableQrTokens(old=>{const next={...old};delete next[tableLabel];return next;});
    Alert.alert('QR revoked',tableLabel+' का active QR बंद कर दिया गया।');
   }catch(e:any){Alert.alert('QR revoke failed',String(e?.message||e));}
