@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-<rect width="1024" height="1024" rx="220" fill="#10233F"/>
-<circle cx="512" cy="512" r="405" fill="#10233F" stroke="#C99A3B" stroke-width="34"/>
-<circle cx="512" cy="512" r="365" fill="none" stroke="#F7F2E8" stroke-opacity=".45" stroke-width="7"/>
-<path d="M310 330c-8-72 55-120 115-94 25-76 122-84 164-21 69-32 151 16 145 99v61H310z" fill="#F7F2E8" stroke="#C99A3B" stroke-width="18" stroke-linejoin="round"/>
-<path d="M332 674c108 66 252 66 360 0M370 716c87 44 197 44 284 0" fill="none" stroke="#C99A3B" stroke-width="23" stroke-linecap="round"/>
-<text x="512" y="632" text-anchor="middle" font-family="Georgia,serif" font-size="390" font-weight="bold" fill="#C99A3B">B</text>
+<rect width="1024" height="1024" rx="220" fill="#5A101B"/>
+<circle cx="512" cy="512" r="440" fill="none" stroke="#F6A23A" stroke-width="28"/>
+<circle cx="512" cy="512" r="405" fill="none" stroke="#FFF8F1" stroke-opacity=".25" stroke-width="7"/>
+<path d="M285 345c-10-91 69-151 145-118 31-96 154-106 207-27 87-40 190 20 183 125v75H285z" fill="#FFF8F1" stroke="#F6A23A" stroke-width="20" stroke-linejoin="round"/>
+<text x="512" y="575" text-anchor="middle" font-family="Georgia,serif" font-size="190" font-weight="bold" fill="#FFF8F1">Brunchy</text>
+<path d="M300 630H724" stroke="#F6A23A" stroke-width="12" stroke-linecap="round"/>
+<text x="512" y="725" text-anchor="middle" font-family="Arial,sans-serif" font-size="82" font-weight="700" letter-spacing="24" fill="#F6A23A">RESTAURANT</text>
 </svg>
