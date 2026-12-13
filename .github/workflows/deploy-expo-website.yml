@@ -1,0 +1,61 @@
+name: Deploy Brunchy website to Expo Hosting (Preview)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["release/prep-2027-01"]
+    paths:
+      - "index.html"
+      - "menu.html"
+      - "manager.html"
+      - "pos.html"
+      - "menu-master-data.js"
+      - ".github/workflows/deploy-expo-website.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brunchy-expo-website-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - name: Checkout release branch
+        uses: actions/checkout@v4
+        with:
+          ref: release/prep-2027-01
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify Expo token is configured
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::GitHub Actions secret EXPO_TOKEN is missing."
+            exit 1
+          fi
+
+      - name: Prepare static website files
+        run: |
+          rm -rf dist
+          mkdir -p dist
+          cp ../index.html ../menu.html ../manager.html ../pos.html ../menu-master-data.js dist/
+          test -s dist/index.html
+          test -s dist/menu.html
+          test -s dist/menu-master-data.js
+
+      - name: Verify Expo project authentication
+        run: npx --yes eas-cli@latest whoami
+
+      - name: Deploy website to Expo preview domain
+        run: npx --yes eas-cli@latest deploy --non-interactive --dev-domain brunchy
