@@ -250,9 +250,9 @@ async function startCloudPassPayment(method:'razorpay'|'upi_manual'|'payu'){
  try{
   if(!['owner','manager'].includes(role))throw new Error('केवल Owner या Manager cloud payment शुरू कर सकते हैं।');
   if(!cloudPaymentCampaignId)throw new Error('पहले Cloud Membership Plan चुनें।');
-  if(cloudPaymentName.trim().length<2||!/^\\d{10}$/.test(cloudPaymentPhone.replace(/\\D/g,'')))throw new Error('ग्राहक का नाम और 10 अंकों का मोबाइल नंबर भरें।');
+  if(cloudPaymentName.trim().length<2||!/^\d{10}$/.test(cloudPaymentPhone.replace(/\D/g,'')))throw new Error('ग्राहक का नाम और 10 अंकों का मोबाइल नंबर भरें।');
   setCloudPaymentBusy(true);setCloudPaymentStatus('');
-  const issued=await cloudCampaign({action:'issue_subscription',campaignId:cloudPaymentCampaignId,customerName:cloudPaymentName.trim(),customerPhone:cloudPaymentPhone.replace(/\\D/g,''),customerEmail:cloudPaymentEmail.trim(),paymentMethod:method,termsAccepted:true,termsVersion:'1.0',paymentNote:method==='upi_manual'?'Customer will pay using Brunchy UPI QR':method==='payu'?'PayU hosted checkout':'Razorpay Test Mode checkout'});
+  const issued=await cloudCampaign({action:'issue_subscription',campaignId:cloudPaymentCampaignId,customerName:cloudPaymentName.trim(),customerPhone:cloudPaymentPhone.replace(/\D/g,''),customerEmail:cloudPaymentEmail.trim(),paymentMethod:method,termsAccepted:true,termsVersion:'1.0',paymentNote:method==='upi_manual'?'Customer will pay using Brunchy UPI QR':method==='payu'?'PayU hosted checkout':'Razorpay Test Mode checkout'});
   if(!issued?.subscriptionId)throw new Error('Cloud subscription create नहीं हुई।');
   setCloudPaymentSubscriptionId(String(issued.subscriptionId));
   if(method==='razorpay'){
