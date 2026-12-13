@@ -10,6 +10,8 @@ on:
       - "manager.html"
       - "pos.html"
       - "menu-master-data.js"
+      - "android-app/app.json"
+      - "android-app/package.json"
       - ".github/workflows/deploy-expo-website.yml"
 
 permissions:
@@ -44,6 +46,9 @@ jobs:
             echo "::error::GitHub Actions secret EXPO_TOKEN is missing."
             exit 1
           fi
+
+      - name: Install Expo project dependencies
+        run: npm install --no-package-lock --no-audit --no-fund
 
       - name: Prepare static website files
         run: |
