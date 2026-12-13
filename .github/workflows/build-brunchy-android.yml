@@ -53,6 +53,17 @@ jobs:
         working-directory: android-app
         run: npm install --no-package-lock
 
+      - name: Disable unnecessary Foojay toolchain resolver
+        working-directory: android-app
+        run: |
+          SETTINGS_FILE="node_modules/@react-native/gradle-plugin/settings.gradle.kts"
+          if grep -q "foojay-resolver-convention" "$SETTINGS_FILE"; then
+            sed -i '/foojay-resolver-convention/d' "$SETTINGS_FILE"
+            echo "Removed Foojay resolver plugin; CI already provisions Java 17."
+          else
+            echo "Foojay resolver plugin is not present; no patch needed."
+          fi
+
       - name: Run app checks
         working-directory: android-app
         run: |
