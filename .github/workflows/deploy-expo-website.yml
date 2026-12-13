@@ -63,4 +63,4 @@ jobs:
         run: npx --yes eas-cli@latest whoami
 
       - name: Deploy website to Expo preview domain
-        run: npx --yes eas-cli@latest deploy --non-interactive --dev-domain brunchy
+        run: npx --yes eas-cli@latest deploy --non-interactive
