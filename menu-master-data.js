@@ -59,16 +59,6 @@ window.BRUNCHY_MENU_MASTER = {
           60
         ],
         [
-          "KitKat Shake",
-          "₹80",
-          80
-        ],
-        [
-          "Oreo Shake",
-          "₹80",
-          80
-        ],
-        [
           "Banana Shake",
           "₹80",
           80
@@ -80,8 +70,8 @@ window.BRUNCHY_MENU_MASTER = {
       "items": [
         [
           "Lemon Soda Mojito",
-          "₹80",
-          80
+          "₹70",
+          70
         ],
         [
           "Strawberry Mojito",
@@ -1060,12 +1050,5 @@ window.BRUNCHY_MENU_MASTER = {
       "A family-sized Brunchy treat",
       "₹999",
       999
-    ],
-    [
-      "Burger Date & Momo Combo",
-      "A date-night combo with burgers and momos",
-      "₹189",
-      189
-    ]
-  ]
+    ]]
 };
