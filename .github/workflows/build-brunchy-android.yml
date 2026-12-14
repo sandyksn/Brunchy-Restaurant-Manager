@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - release/prep-2027-01
+      - fix/notifications-whatsapp-business
     paths:
       - "android-app/**"
       - ".github/workflows/build-brunchy-android.yml"
