@@ -1,7 +1,7 @@
 name: Android TypeScript validation
 on:
   pull_request:
-    branches: ["main"]
+    branches: ["main", "release/prep-2027-01"]
     paths:
       - "android-app/**"
       - ".github/workflows/android-typecheck.yml"
