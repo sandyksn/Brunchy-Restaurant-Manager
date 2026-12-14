@@ -34,7 +34,7 @@ CREATE POLICY "active staff can read order acknowledgements"
       AND p.is_active = true
       AND p.role IN ('owner','manager','staff')
   ));
-DO $
+DO $brunchy$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_publication_tables
@@ -44,4 +44,4 @@ BEGIN
   ) THEN
     ALTER PUBLICATION supabase_realtime ADD TABLE public.order_acknowledgements;
   END IF;
-END $;
+END $brunchy$;
