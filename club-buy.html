@@ -26,7 +26,7 @@
 <div id="applicationStatus" class="status">नाम, मोबाइल और Email दर्ज करके आवेदन भेजें। Owner की पुष्टि के बाद भुगतान विकल्प खुलेंगे।</div>
 </section>
 <section class="card hidden" id="paymentPanel"><h2>2. भुगतान विकल्प</h2><p>Owner ने आपका आवेदन मंजूर कर दिया है। भुगतान पूरा होने और provider verification के बाद ही Pass सक्रिय होगा।</p>
-<div id="upiPanel" class="notice"><strong>UPI QR · Brunchy Restaurant</strong><div id="qrArea">UPI QR लोड हो रहा है…</div><button id="upiPaid" class="btn secondary">मैंने UPI से भुगतान कर दिया — Owner Verification</button></div>
+<div id="upiPanel" class="notice"><strong>UPI QR · Brunchy Restaurant</strong><div id="qrArea">UPI QR लोड हो रहा है…</div><label for="upiReference">UPI UTR / Transaction ID</label><input id="upiReference" maxlength="120" autocomplete="off" placeholder="UPI ऐप से 12-digit UTR दर्ज करें"><button id="upiPaid" class="btn secondary">UTR भेजें — Owner Verification</button><p class="small">UPI भुगतान के बाद ही UTR दर्ज करें। Brunchy Owner बैंक रिकॉर्ड से मिलान करके Pass सक्रिय करेगा।</p></div>
 <button id="razorpayBtn" class="btn">Pay with Razorpay</button>
 <button id="payuBtn" class="btn secondary">Pay with PayU</button>
 <div id="paymentStatus" class="status">एक भुगतान विकल्प चुनें। दो बार भुगतान न करें।</div>
@@ -131,8 +131,15 @@ async function createCheckout(method){
  currentSubscription=d.subscriptionId;return d.subscriptionId;
 }
 $("upiPaid").onclick=async()=>{
- try{await createCheckout("upi_manual");show("paymentStatus","UPI भुगतान का दावा दर्ज हुआ। Brunchy Owner आपके UTR/भुगतान की जाँच करके Pass सक्रिय करेगा।","success");}
- catch(e){show("paymentStatus","UPI verification request नहीं बनी: "+e.message,"error");}
+ const reference=$("upiReference").value.trim().replace(/\s+/g,"");
+ if(reference.length<6||reference.length>120){show("paymentStatus","UPI ऐप से सही UTR / Transaction ID दर्ज करें।","error");return;}
+ const b=$("upiPaid");b.disabled=true;
+ try{
+  if(!currentSubscription)await createCheckout("upi_manual");
+  const d=await invoke("customer-pass-workflow",{action:"submit_upi_reference",applicationId:currentApplication,reference});
+  show("paymentStatus","UTR दर्ज हो गया। आवेदन Owner Verification के लिए भेजा गया है। Pass अभी सक्रिय नहीं है।","success");
+  $("upiReference").disabled=true;b.textContent="UTR जमा हो गया";
+ }catch(e){show("paymentStatus","UPI UTR जमा नहीं हुआ: "+e.message,"error");b.disabled=false;}
 };
 $("razorpayBtn").onclick=async()=>{
  const b=$("razorpayBtn");b.disabled=true;
