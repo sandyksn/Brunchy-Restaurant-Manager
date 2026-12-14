@@ -87,7 +87,7 @@ Deno.serve(async (req: Request) => {
     email,
     password: pin,
     email_confirm: true,
-    user_metadata: { display_name: displayName, account_kind: "brunchy_staff" },
+    user_metadata: { display_name: displayName, account_kind: "brunchy_staff", app_role: appRole },
   });
   if (createError || !created.user) {
     const message = String(createError?.message || "");
