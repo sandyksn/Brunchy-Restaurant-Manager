@@ -112,7 +112,7 @@ Deno.serve(async (req: Request) => {
     if (action === "register_push_token") {
       const user = await staff();
       const token = cleanText(body?.expoPushToken, 200);
-      if (!/^ExponentPushToken\[[A-Za-z0-9+\\/=._-]+\]$/.test(token)) {
+      if (!/^ExponentPushToken\[[A-Za-z0-9+\/=._-]+\]$/.test(token)) {
         return json({ error: "invalid_expo_push_token" }, 400);
       }
       const platform = cleanText(body?.platform, 20);
