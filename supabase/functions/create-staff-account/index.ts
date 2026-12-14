@@ -48,9 +48,6 @@ Deno.serve(async (req: Request) => {
   if (ownerError) return reply(500, { error: "owner_lookup_failed" });
   if (owner?.role !== "owner" || owner.is_active !== true) return reply(403, { error: "owner_permission_required" });
 
-   let input: Record<string, unknown>;
-  try { input = await req.json(); } catch { return reply(400, { error: "invalid_json" }); }
-
   if (input.action === "list") {
     const { data, error } = await admin.from("staff_profiles")
       .select("user_id,username,display_name,role,app_role,is_active,created_at")
