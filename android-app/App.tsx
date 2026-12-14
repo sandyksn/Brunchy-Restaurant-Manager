@@ -190,8 +190,64 @@ export default function App(){
  const authKey=(user:string)=>'brunchy_auth_'+user.trim().toLowerCase().replace(/[^a-z0-9_.-]/g,'_');
  async function clearAuthFailures(user:string){const key=authKey(user);await SecureStore.deleteItemAsync(key+'_count');await SecureStore.deleteItemAsync(key+'_until');}
  async function recordAuthFailure(user:string){const key=authKey(user),count=Number(await SecureStore.getItemAsync(key+'_count')||'0')+1;await SecureStore.setItemAsync(key+'_count',String(count));if(count>=5){await SecureStore.setItemAsync(key+'_until',String(Date.now()+60000));await SecureStore.setItemAsync(key+'_count','0');}}
- async function login(){const user=loginUser.trim().toLowerCase();const key=authKey(user),until=Number(await SecureStore.getItemAsync(key+'_until')||'0');if(until>Date.now()){Alert.alert('Login temporarily locked',`Try again in ${Math.ceil((until-Date.now())/1000)} seconds.`);setPin('');return;}const ownerPin=await SecureStore.getItemAsync('brunchy_owner_pin');if(user==='owner'&&ownerPin===pin&&/^\d{6,}$/.test(pin)){await clearAuthFailures(user);setRole('owner');setUnlocked(true);setPin('');return;}const db=await dbPromise;const u=await db.getFirstAsync<any>('SELECT * FROM staff_users WHERE username=? AND active=1',user);let valid=false;if(u&&/^\d{6,}$/.test(pin)){const digest=await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256,u.pin_salt+pin);valid=digest===u.pin_hash;}if(valid){await clearAuthFailures(user);setRole(u.role);setUnlocked(true);setPin('');return;}await recordAuthFailure(user);await db.runAsync('INSERT INTO audit_log(action,detail,created_at,actor_role) VALUES(?,?,?,?)','auth_failed',JSON.stringify({username:user}),new Date().toISOString(),'unauthenticated');Alert.alert('Access denied','Username or PIN is incorrect. After 5 failed attempts, login is locked for 60 seconds.');setPin('');}
- async function addStaff(){if(role!=='owner'){Alert.alert('Permission denied','Only Owner can create staff accounts.');return;}const username=staffName.trim().toLowerCase().replace(/\s+/g,'.');if(!username||!/^\d{6,}$/.test(staffPin)){Alert.alert('Invalid staff details','Enter staff name and a numeric PIN of at least 6 digits.');return;}const salt=Crypto.randomUUID(),hash=await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256,salt+staffPin);const db=await dbPromise;try{await db.runAsync('INSERT INTO staff_users(username,display_name,role,pin_salt,pin_hash,created_at) VALUES(?,?,?,?,?,?)',username,staffName.trim(),staffRole,salt,hash,new Date().toISOString());await db.runAsync('INSERT INTO audit_log(action,detail,created_at,actor_role) VALUES(?,?,?,?)','staff_created',username,new Date().toISOString(),role);setStaffName('');setStaffPin('');setStaffRows(await db.getAllAsync<any>('SELECT id,username,display_name,role,active FROM staff_users ORDER BY display_name'));Alert.alert('Staff account created',username+' is ready to sign in.');}catch(e){Alert.alert('Could not create staff','Username may already exist. '+String(e));}}
+ async function login(){
+  const user=loginUser.trim().toLowerCase(),key=authKey(user),until=Number(await SecureStore.getItemAsync(key+'_until')||'0');
+  if(until>Date.now()){Alert.alert('Login temporarily locked',`Try again in ${Math.ceil((until-Date.now())/1000)} seconds.`);setPin('');return;}
+  const ownerPin=await SecureStore.getItemAsync('brunchy_owner_pin');
+  if(user==='owner'&&ownerPin===pin&&/^\d{6,}$/.test(pin)){await clearAuthFailures(user);setRole('owner');setUnlocked(true);setPin('');return;}
+  const db=await dbPromise;
+  const local=await db.getFirstAsync<any>('SELECT * FROM staff_users WHERE username=? AND active=1',user);
+  if(local&&/^\d{6,}$/.test(pin)){
+   const digest=await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256,local.pin_salt+pin);
+   if(digest===local.pin_hash){await clearAuthFailures(user);setRole(local.role);setUnlocked(true);setPin('');return;}
+  }
+  if(user!=='owner'&&/^\d{6,12}$/.test(pin)){
+   try{
+    const {data,error}=await supabase.auth.signInWithPassword({email:user+'@staff.brunchy.invalid',password:pin});
+    if(!error&&data.session){
+     const appRole=String(data.user.user_metadata?.app_role||'cashier') as Role;
+     const {data:orders,error:ordersError}=await supabase.functions.invoke('table-qr-orders',{body:{action:'staff_list'}});
+     if(ordersError||orders?.error)throw ordersError||new Error(String(orders?.error||'Staff account is inactive.'));
+     await clearAuthFailures(user);setRole(['manager','cashier','waiter','kitchen'].includes(appRole)?appRole:'cashier');setUnlocked(true);setPin('');return;
+    }
+   }catch(e){await supabase.auth.signOut().catch(()=>{});console.warn('Cloud staff login:',String(e));}
+  }
+  await recordAuthFailure(user);
+  await db.runAsync('INSERT INTO audit_log(action,detail,created_at,actor_role) VALUES(?,?,?,?)','auth_failed',JSON.stringify({username:user}),new Date().toISOString(),'unauthenticated');
+  Alert.alert('Access denied','Username or PIN is incorrect, or the cloud staff account is inactive. After 5 failed attempts, login is locked for 60 seconds.');setPin('');
+ }
+ async function addStaff(){
+  if(role!=='owner'){Alert.alert('Permission denied','Only Owner can create staff accounts.');return;}
+  const username=staffName.trim().toLowerCase().replace(/\s+/g,'.').replace(/[^a-z0-9._-]/g,'');
+  if(username.length<3||username.length>40||!/^\d{6,12}$/.test(staffPin)){Alert.alert('Invalid staff details','Enter staff name and a numeric PIN of 6–12 digits.');return;}
+  const db=await dbPromise;
+  try{
+   const {data:{session}}=await supabase.auth.getSession();
+   let cloudCreated=false;
+   if(session){
+    const {data,error}=await supabase.functions.invoke('create-staff-account',{body:{displayName:staffName.trim(),username,pin:staffPin,appRole:staffRole}});
+    if(error||data?.error)throw error||new Error(String(data?.error||'Cloud staff creation failed.'));
+    cloudCreated=true;
+   }
+   const salt=Crypto.randomUUID(),hash=await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256,salt+staffPin);
+   await db.runAsync('INSERT INTO staff_users(username,display_name,role,pin_salt,pin_hash,created_at) VALUES(?,?,?,?,?,?)',username,staffName.trim(),staffRole,salt,hash,new Date().toISOString());
+   await db.runAsync('INSERT INTO audit_log(action,detail,created_at,actor_role) VALUES(?,?,?,?)','staff_created',JSON.stringify({username,cloudCreated}),new Date().toISOString(),role);
+   setStaffName('');setStaffPin('');setStaffRows(await db.getAllAsync<any>('SELECT id,username,display_name,role,active FROM staff_users ORDER BY display_name'));
+   Alert.alert(cloudCreated?'Staff account created':'Local staff account created',cloudCreated?username+' is ready for Username + PIN cloud login.':'Owner is in offline mode. This account is local-only; sign in to Owner Cloud Authentication to enable server orders and push notifications.');
+  }catch(e){Alert.alert('Could not create staff',String(e));}
+ }
+ async function setStaffActive(id:number,active:number){
+  if(role!=='owner'){Alert.alert('Permission denied','Only Owner can change staff access.');return;}
+  const db=await dbPromise;const row=await db.getFirstAsync<any>('SELECT username,display_name FROM staff_users WHERE id=?',id);
+  try{
+   const {data:{session}}=await supabase.auth.getSession();
+   if(session){const {data,error}=await supabase.functions.invoke('create-staff-account',{body:{action:'set_active',username:row?.username,active:!active}});if(error||data?.error)throw error||new Error(String(data?.error));}
+   await db.runAsync('UPDATE staff_users SET active=? WHERE id=?',active?0:1,id);
+   await db.runAsync('INSERT INTO audit_log(action,detail,created_at,actor_role) VALUES(?,?,?,?)',active?'staff_disabled':'staff_enabled',JSON.stringify({id,username:row?.username,name:row?.display_name}),new Date().toISOString(),role);
+   setStaffRows(await db.getAllAsync<any>('SELECT id,username,display_name,role,active FROM staff_users ORDER BY display_name'));
+   if(!session)Alert.alert('Local-only change','Cloud staff access was not changed because Owner Cloud Authentication is not active.');
+  }catch(e){Alert.alert('Could not update staff access',String(e));}
+ }
  async function setStaffActive(id:number,active:number){if(role!=='owner'){Alert.alert('Permission denied','Only Owner can change staff access.');return;}const db=await dbPromise;const row=await db.getFirstAsync<any>('SELECT username,display_name FROM staff_users WHERE id=?',id);await db.runAsync('UPDATE staff_users SET active=? WHERE id=?',active?0:1,id);await db.runAsync('INSERT INTO audit_log(action,detail,created_at,actor_role) VALUES(?,?,?,?)',active?'staff_disabled':'staff_enabled',JSON.stringify({id,username:row?.username,name:row?.display_name}),new Date().toISOString(),role);setStaffRows(await db.getAllAsync<any>('SELECT id,username,display_name,role,active FROM staff_users ORDER BY display_name'));}
  useEffect(()=>{if(ready&&unlocked){reloadCampaigns().catch(e=>Alert.alert('Campaign load error',String(e)));}},[ready,unlocked]);
  useEffect(()=>{
