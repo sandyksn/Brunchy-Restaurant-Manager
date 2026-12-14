@@ -1,12 +1,12 @@
 name: Android TypeScript validation
 on:
   pull_request:
-    branches: ["main"]
+    branches: ["main", "release/prep-2027-01"]
     paths:
       - "android-app/**"
       - ".github/workflows/android-typecheck.yml"
   push:
-    branches: ["feat/phase1-custom-erp", "feat/phase2-menu-pos", "feat/phase3-kot-printer", "feat/universal-printer-phase4", "release/prep-2027-01"]
+    branches: ["feat/phase1-custom-erp", "feat/phase2-menu-pos", "feat/phase3-kot-printer", "feat/universal-printer-phase4", "release/prep-2027-01", "fix/repeating-order-voice-alerts", "feat/server-order-push-acknowledgements"]
     paths:
       - "android-app/**"
       - ".github/workflows/android-typecheck.yml"
