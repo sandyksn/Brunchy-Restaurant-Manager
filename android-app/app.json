@@ -11,13 +11,15 @@
       "versionCode": 9,
       "permissions": [
         "VIBRATE",
-        "CAMERA"
+        "CAMERA",
+        "POST_NOTIFICATIONS"
       ]
     },
     "plugins": [
       "expo-sqlite",
       "expo-secure-store",
-      "expo-camera"
+      "expo-camera",
+      "expo-notifications"
     ],
     "extra": {
       "eas": {
