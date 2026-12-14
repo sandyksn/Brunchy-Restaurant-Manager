@@ -250,7 +250,6 @@ export default function App(){
    if(!session)Alert.alert('Local-only change','Cloud staff access was not changed because Owner Cloud Authentication is not active.');
   }catch(e){Alert.alert('Could not update staff access',String(e));}
  }
- async function setStaffActive(id:number,active:number){if(role!=='owner'){Alert.alert('Permission denied','Only Owner can change staff access.');return;}const db=await dbPromise;const row=await db.getFirstAsync<any>('SELECT username,display_name FROM staff_users WHERE id=?',id);await db.runAsync('UPDATE staff_users SET active=? WHERE id=?',active?0:1,id);await db.runAsync('INSERT INTO audit_log(action,detail,created_at,actor_role) VALUES(?,?,?,?)',active?'staff_disabled':'staff_enabled',JSON.stringify({id,username:row?.username,name:row?.display_name}),new Date().toISOString(),role);setStaffRows(await db.getAllAsync<any>('SELECT id,username,display_name,role,active FROM staff_users ORDER BY display_name'));}
  useEffect(()=>{if(ready&&unlocked){reloadCampaigns().catch(e=>Alert.alert('Campaign load error',String(e)));}},[ready,unlocked]);
  useEffect(()=>{
   if(!ready||!unlocked)return;
