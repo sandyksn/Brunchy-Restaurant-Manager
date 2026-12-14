@@ -1,0 +1,46 @@
+name: Android APK validation
+on:
+  pull_request:
+    branches:
+      - feat/instant-web-order-alerts-remove-recipes
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-apk-validation.yml"
+  workflow_dispatch:
+jobs:
+  android-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: android-app/package.json
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript validation
+        run: npx tsc --noEmit
+      - name: Expo config validation
+        run: npx expo config --type public
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install --clean
+      - name: Build installable debug APK
+        run: cd android && ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: brunchy-restaurant-manager-debug-apk
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
