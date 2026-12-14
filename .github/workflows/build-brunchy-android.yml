@@ -12,6 +12,7 @@ on:
     branches:
       - release/prep-2027-01
       - fix/notifications-whatsapp-business
+      - fix/repeating-order-voice-alerts
     paths:
       - "android-app/**"
       - ".github/workflows/build-brunchy-android.yml"
