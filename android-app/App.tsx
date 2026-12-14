@@ -205,7 +205,9 @@ export default function App(){
    try{
     const {data,error}=await supabase.auth.signInWithPassword({email:user+'@staff.brunchy.invalid',password:pin});
     if(!error&&data.session){
-     const appRole=String(data.user.user_metadata?.app_role||'cashier') as Role;
+     const {data:profileData,error:profileError}=await supabase.functions.invoke('create-staff-account',{body:{action:'self'}});
+     if(profileError||!profileData?.ok||!profileData.staff?.is_active)throw profileError||new Error(String(profileData?.error||'Staff account is inactive.'));
+     const appRole=String(profileData.staff.app_role||'cashier') as Role;
      const {data:orders,error:ordersError}=await supabase.functions.invoke('table-qr-orders',{body:{action:'staff_list'}});
      if(ordersError||orders?.error)throw ordersError||new Error(String(orders?.error||'Staff account is inactive.'));
      await clearAuthFailures(user);setRole(['manager','cashier','waiter','kitchen'].includes(appRole)?appRole:'cashier');setUnlocked(true);setPin('');return;
