@@ -31,12 +31,24 @@ Deno.serve(async (req: Request) => {
   if (authError || !authData.user) return reply(401, { error: "invalid_session" });
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  let input: Record<string, unknown>;
+  try { input = await req.json(); } catch { return reply(400, { error: "invalid_json" }); }
+
+  if (input.action === "self") {
+    const { data: profile, error } = await admin.from("staff_profiles")
+      .select("username,display_name,role,app_role,is_active")
+      .eq("user_id", authData.user.id).maybeSingle();
+    if (error) return reply(500, { error: "staff_profile_lookup_failed" });
+    if (!profile || profile.is_active !== true) return reply(403, { error: "staff_account_inactive" });
+    return reply(200, { ok: true, staff: profile });
+  }
+
   const { data: owner, error: ownerError } = await admin.from("staff_profiles")
     .select("role,is_active").eq("user_id", authData.user.id).maybeSingle();
   if (ownerError) return reply(500, { error: "owner_lookup_failed" });
   if (owner?.role !== "owner" || owner.is_active !== true) return reply(403, { error: "owner_permission_required" });
 
-  let input: Record<string, unknown>;
+   let input: Record<string, unknown>;
   try { input = await req.json(); } catch { return reply(400, { error: "invalid_json" }); }
 
   if (input.action === "list") {
