@@ -24,4 +24,24 @@ CREATE INDEX IF NOT EXISTS order_acknowledgements_actor_idx
   ON public.order_acknowledgements(acknowledged_by, acknowledged_at DESC);
 ALTER TABLE public.order_acknowledgements ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.order_acknowledgements FROM anon, authenticated;
+GRANT SELECT ON TABLE public.order_acknowledgements TO authenticated;
 GRANT ALL ON TABLE public.order_acknowledgements TO service_role;
+CREATE POLICY "active staff can read order acknowledgements"
+  ON public.order_acknowledgements FOR SELECT TO authenticated
+  USING (EXISTS (
+    SELECT 1 FROM public.staff_profiles p
+    WHERE p.user_id = (SELECT auth.uid())
+      AND p.is_active = true
+      AND p.role IN ('owner','manager','staff')
+  ));
+DO $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_publication_tables
+    WHERE pubname = 'supabase_realtime'
+      AND schemaname = 'public'
+      AND tablename = 'order_acknowledgements'
+  ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.order_acknowledgements;
+  END IF;
+END $;
