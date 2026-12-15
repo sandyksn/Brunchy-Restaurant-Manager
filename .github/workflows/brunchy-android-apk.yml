@@ -1,4 +1,5 @@
 name: Brunchy Android APK validation
+# Supabase credentials are injected from repository Actions secrets at build time.
 on:
   push:
     branches:
