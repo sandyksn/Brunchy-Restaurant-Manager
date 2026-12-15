@@ -28,6 +28,7 @@ type Dish={id:number;name:string;category:string;price:number;available:number};
 type Order={id:number;total:number;created_at:string;status:string;items:string;discount_paise?:number;tax_paise?:number;payments_json?:string;customer_id?:number|null;customer_name?:string|null;customer_phone?:string|null;fulfillment_type?:string;table_number?:string|null;table_closed_at?:string|null;notes?:string|null;order_source?:'pos'|'qr'|'website'};
 const dbPromise=SQLite.openDatabaseAsync('brunchy.db');
 const C={navy:'#10233F',gold:'#D6AD45',cream:'#F7F2E6',white:'#FFFFFF',ink:'#17243A',muted:'#718096',line:'#E4DDCE'};
+// Brunchy brand baseline: Premium Navy Blue, Gold, Cream and White.
 const money=(n:number)=>'₹'+(n/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 // Stable, dish-specific food-photo lookup. Each menu item gets its own query and cache key.
 const dishPhoto=(d:Dish)=>`https://loremflickr.com/800/600/${encodeURIComponent(d.name+' Indian restaurant food photography plated dish') }?lock=${d.id}`;
