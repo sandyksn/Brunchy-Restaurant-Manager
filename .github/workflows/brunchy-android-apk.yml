@@ -16,6 +16,9 @@ on:
 jobs:
   android-apk:
     runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
     defaults:
       run:
         working-directory: android-app
@@ -37,6 +40,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin
+      - name: Validate Supabase build configuration
+        run: |
+          test -n "$EXPO_PUBLIC_SUPABASE_URL" || (echo "::error::Missing EXPO_PUBLIC_SUPABASE_URL repository secret" && exit 1)
+          test -n "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY" || (echo "::error::Missing EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY repository secret" && exit 1)
+          case "$EXPO_PUBLIC_SUPABASE_URL" in https://*.supabase.co) ;; *) echo "::error::Supabase URL must be the HTTPS project URL ending in .supabase.co"; exit 1 ;; esac
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Generate branded Android icon
