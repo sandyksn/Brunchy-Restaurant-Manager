@@ -1,0 +1,69 @@
+name: Brunchy Android APK validation
+# Supabase credentials are injected from repository Actions secrets at build time.
+on:
+  push:
+    branches:
+      - fix/restore-latest-brunchy-ui-apk
+    paths:
+      - "android-app/**"
+      - ".github/workflows/brunchy-android-apk.yml"
+  pull_request:
+    branches:
+      - release/prep-2027-01
+    paths:
+      - "android-app/**"
+      - ".github/workflows/brunchy-android-apk.yml"
+  workflow_dispatch:
+jobs:
+  android-apk:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: android-app/package.json
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install SVG conversion utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+      - name: Validate Supabase build configuration
+        run: |
+          test -n "$EXPO_PUBLIC_SUPABASE_URL" || (echo "::error::Missing EXPO_PUBLIC_SUPABASE_URL repository secret" && exit 1)
+          test -n "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY" || (echo "::error::Missing EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY repository secret" && exit 1)
+          case "$EXPO_PUBLIC_SUPABASE_URL" in https://*.supabase.co) ;; *) echo "::error::Supabase URL must be the HTTPS project URL ending in .supabase.co"; exit 1 ;; esac
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate branded Android icon
+        run: rsvg-convert -w 1024 -h 1024 assets/brunchy-icon.svg -o assets/brunchy-icon.png
+      - name: TypeScript validation
+        run: npx tsc --noEmit
+      - name: Unit tests
+        run: npm test
+      - name: Expo config validation
+        run: npx expo config --type public
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install --clean
+      - name: Build standalone APK
+        run: cd android && ./gradlew assembleRelease
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: brunchy-restaurant-manager-branded-release-apk
+          path: android-app/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
