@@ -1,0 +1,60 @@
+name: Brunchy Android APK validation
+on:
+  push:
+    branches:
+      - fix/restore-latest-brunchy-ui-apk
+    paths:
+      - "android-app/**"
+      - ".github/workflows/brunchy-android-apk.yml"
+  pull_request:
+    branches:
+      - fix/restore-latest-brunchy-ui-apk
+    paths:
+      - "android-app/**"
+      - ".github/workflows/brunchy-android-apk.yml"
+  workflow_dispatch:
+jobs:
+  android-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: android-app/package.json
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install SVG conversion utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate branded Android icon
+        run: rsvg-convert -w 1024 -h 1024 assets/brunchy-icon.svg -o assets/brunchy-icon.png
+      - name: TypeScript validation
+        run: npx tsc --noEmit
+      - name: Unit tests
+        run: npm test
+      - name: Expo config validation
+        run: npx expo config --type public
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install --clean
+      - name: Build standalone APK
+        run: cd android && ./gradlew assembleRelease
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: brunchy-restaurant-manager-branded-release-apk
+          path: android-app/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
