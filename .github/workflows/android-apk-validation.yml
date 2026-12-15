@@ -1,6 +1,12 @@
 name: Android APK validation
 # CI runs against the feature base branch so draft PR changes are validated.
 on:
+  push:
+    branches:
+      - feat/android-push-token-registration-listener
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-apk-validation.yml"
   pull_request:
     branches:
       - feat/instant-web-order-alerts-remove-recipes
