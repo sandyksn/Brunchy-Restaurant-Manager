@@ -2,13 +2,13 @@ name: Brunchy Android APK validation
 on:
   push:
     branches:
-      - release/prep-2027-01
+      - fix/restore-latest-brunchy-ui-apk
     paths:
       - "android-app/**"
       - ".github/workflows/brunchy-android-apk.yml"
   pull_request:
     branches:
-      - fix/restore-latest-brunchy-ui-apk
+      - release/prep-2027-01
     paths:
       - "android-app/**"
       - ".github/workflows/brunchy-android-apk.yml"
