@@ -5,6 +5,7 @@ import {Alert,Linking,Modal,SafeAreaView,ScrollView,StatusBar,StyleSheet,Text,Te
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import * as Speech from 'expo-speech';
+// Push registration is authenticated; spoken alerts are deduplicated per order.
 import Svg,{Circle,Path,Text as SvgText} from 'react-native-svg';
 import {CameraView,useCameraPermissions} from 'expo-camera';
 import QRCode from 'react-native-qrcode-svg';
