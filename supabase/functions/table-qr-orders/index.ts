@@ -58,12 +58,30 @@ Deno.serve(async (req: Request) => {
         data: { orderId: order.id, tokenNumber: order.token_number || null, type: "new_order" },
       }));
       for (let i = 0; i < messages.length; i += 100) {
+        const batch = messages.slice(i, i + 100);
         const response = await fetch("https://exp.host/--/api/v2/push/send", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(messages.slice(i, i + 100)),
+          body: JSON.stringify(batch),
         });
-        if (!response.ok) console.error("Expo push request failed", response.status, await response.text());
+        if (!response.ok) {
+          console.error("Expo push request failed", response.status, await response.text());
+          continue;
+        }
+        const result = await response.json();
+        const tickets = Array.isArray(result?.data) ? result.data : [];
+        for (let index = 0; index < tickets.length; index++) {
+          const ticket = tickets[index];
+          if (ticket?.status === "error") {
+            console.error("Expo push ticket failed", ticket.message, ticket.details || {});
+            if (ticket.details?.error === "DeviceNotRegistered" && batch[index]?.to) {
+              const { error: disableError } = await admin.from("staff_push_tokens")
+                .update({ is_active: false, updated_at: new Date().toISOString() })
+                .eq("expo_push_token", batch[index].to);
+              if (disableError) console.error("Could not deactivate invalid push token", disableError);
+            }
+          }
+        }
       }
     } catch (error) {
       console.error("Order push delivery failed", error);
