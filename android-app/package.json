@@ -21,7 +21,7 @@
     "react-native-url-polyfill": "^2.0.0",
     "react-native-get-random-values": "^1.11.0",
     "react-native-webview": "^13.16.1",
-    "expo-notifications": "*",
+    "expo-notifications": "~58.1.11",
     "expo-constants": "~58.0.16",
     "expo-speech": "~58.0.4"
   },
