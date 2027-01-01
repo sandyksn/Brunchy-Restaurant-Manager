@@ -71,6 +71,20 @@ jobs:
           npm run test
           npm run typecheck
 
+      - name: Validate fresh Supabase build configuration
+        working-directory: android-app
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          test -n "$EXPO_PUBLIC_SUPABASE_URL" || { echo "Missing GitHub Actions variable EXPO_PUBLIC_SUPABASE_URL"; exit 1; }
+          test "$EXPO_PUBLIC_SUPABASE_URL" = "https://hjkecozaqafvknjaihbu.supabase.co" || { echo "Refusing non-fresh Supabase URL"; exit 1; }
+          test -n "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY" || { echo "Missing GitHub Actions variable EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY"; exit 1; }
+          case "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY" in
+            sb_publishable_*) echo "Fresh Supabase public client configuration validated." ;;
+            *) echo "Expected a Supabase publishable key; refusing legacy or secret key."; exit 1 ;;
+          esac
+
       - name: Render Brunchy launcher icon from brand artwork
         working-directory: android-app
         run: |
@@ -80,15 +94,15 @@ jobs:
       - name: Generate native Android project
         working-directory: android-app
         env:
-          EXPO_PUBLIC_SUPABASE_URL: https://qdvxjqebpheikvzxtbel.supabase.co
-          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
         run: npx expo prebuild --platform android --non-interactive
 
       - name: Build standalone release APK (bundles JavaScript)
         working-directory: android-app/android
         env:
-          EXPO_PUBLIC_SUPABASE_URL: https://qdvxjqebpheikvzxtbel.supabase.co
-          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_urwVGjhx1I-8_YU8R_Ibpg_bZqzkZS9
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon clean assembleRelease
