@@ -9,17 +9,14 @@ const ExpoSecureStoreAdapter = {
   removeItem: (key: string) => SecureStore.deleteItemAsync(key),
 };
 
-// Configure EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-// in the local .env file and the EAS environment before building.
-// Never place a service-role or secret key in this mobile client.
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const supabasePublishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+// Cloud credentials are optional for local/offline POS startup. Never crash the
+// entire app at module import when the build has no Supabase environment.
+const configuredUrl = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
+const configuredKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+export const supabaseConfigured = Boolean(configuredUrl && configuredKey);
 
-if (!supabaseUrl || !supabasePublishableKey) {
-  throw new Error(
-    'Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY before starting Brunchy Restaurant Manager.',
-  );
-}
+const supabaseUrl = configuredUrl || 'https://not-configured.supabase.co';
+const supabasePublishableKey = configuredKey || 'not-configured-publishable-key';
 
 export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   auth: {
