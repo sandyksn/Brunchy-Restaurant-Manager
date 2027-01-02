@@ -2,27 +2,35 @@
   "expo": {
     "name": "Brunchy Restaurant Manager",
     "slug": "brunchy-restaurant-manager",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "brunchy",
     "android": {
       "package": "in.befolksy.brunchyrestaurant",
-      "versionCode": 8,
+      "versionCode": 9,
       "permissions": [
         "VIBRATE",
-        "CAMERA"
-      ]
+        "CAMERA",
+        "POST_NOTIFICATIONS"
+      ],
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brunchy-icon.png",
+        "backgroundColor": "#10233F"
+      }
     },
     "plugins": [
       "expo-sqlite",
       "expo-secure-store",
-      "expo-camera"
+      "expo-camera",
+      "expo-notifications"
     ],
     "extra": {
       "eas": {
         "projectId": "537cdc32-1ab7-480c-bd45-eabdd9f3083d"
       }
-    }
+    },
+    "icon": "./assets/brunchy-icon.png"
   }
 }
