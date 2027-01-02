@@ -9,20 +9,23 @@ const ExpoSecureStoreAdapter = {
   removeItem: (key: string) => SecureStore.deleteItemAsync(key),
 };
 
-// Cloud credentials are optional for local/offline POS startup. Never crash the
-// entire app at module import when the build has no Supabase environment.
-const configuredUrl = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
-const configuredKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
-export const supabaseConfigured = Boolean(configuredUrl && configuredKey);
+// Cloud configuration must never prevent the offline-first POS app from launching.
+// When build secrets are absent, keep the client inert and expose a flag so cloud
+// actions can report a configuration message instead of crashing at module import.
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
+const supabasePublishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
 
-const supabaseUrl = configuredUrl || 'https://not-configured.supabase.co';
-const supabasePublishableKey = configuredKey || 'not-configured-publishable-key';
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey);
 
-export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
-  auth: {
-    storage: ExpoSecureStoreAdapter,
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: false,
+export const supabase = createClient(
+  supabaseUrl || 'https://offline-placeholder.supabase.co',
+  supabasePublishableKey || 'offline-placeholder-key',
+  {
+    auth: {
+      storage: ExpoSecureStoreAdapter,
+      autoRefreshToken: isSupabaseConfigured,
+      persistSession: true,
+      detectSessionInUrl: false,
+    },
   },
-});
+);
