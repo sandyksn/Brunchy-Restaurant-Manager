@@ -19,7 +19,11 @@
     "react-native-qrcode-svg": "^6.3.15",
     "@supabase/supabase-js": "^2.90.0",
     "react-native-url-polyfill": "^2.0.0",
-    "react-native-get-random-values": "^1.11.0"
+    "react-native-get-random-values": "^1.11.0",
+    "react-native-webview": "^13.16.1",
+    "expo-notifications": "~58.1.11",
+    "expo-constants": "~58.0.16",
+    "expo-speech": "~58.0.4"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
@@ -33,9 +37,10 @@
     "typecheck": "tsc --noEmit",
     "test:pos": "node --experimental-strip-types --test tests/posMath.test.mjs",
     "test:printer": "node --experimental-strip-types --test tests/printer.test.mjs",
-    "test": "npm run test:pos && npm run test:printer && npm run test:tables",
+    "test": "npm run test:pos && npm run test:printer && npm run test:tables && npm run test:campaigns && npm run test:clubcatalog",
     "test:tables": "node --experimental-strip-types --test tests/tables.test.mjs",
-    "build:android:release": "cd android && ./gradlew --no-daemon assembleRelease"
+    "test:campaigns": "node --experimental-strip-types --test tests/campaignRules.test.mjs",
+    "test:clubcatalog": "node --experimental-strip-types --test tests/clubCatalog.test.mjs"
   },
   "private": true
 }
